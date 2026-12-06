@@ -131,9 +131,9 @@ export function Table({ head, children }: { head: ReactNode[]; children: ReactNo
   );
 }
 
-export function Td({ children, right, muted, className = "" }: { children?: ReactNode; right?: boolean; muted?: boolean; className?: string }) {
+export function Td({ children, right, muted, className = "", colSpan }: { children?: ReactNode; right?: boolean; muted?: boolean; className?: string; colSpan?: number }) {
   return (
-    <td className={`px-3 py-2 align-top ${right ? "text-right tabular-nums" : ""} ${muted ? "text-slate-500" : "text-slate-800"} ${className}`}>
+    <td colSpan={colSpan} className={`px-3 py-2 align-top ${right ? "text-right tabular-nums" : ""} ${muted ? "text-slate-500" : "text-slate-800"} ${className}`}>
       {children}
     </td>
   );
