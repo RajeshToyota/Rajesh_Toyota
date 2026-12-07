@@ -41,7 +41,15 @@ MODELS = {
         ("Enticing Silver", f"{S3}/glanza-v3/colors/splendid_silver_2000x1138px.webp"),
     ]),
     "urban-cruiser-taisor": dict(id=145, brochure=f"{DOCS}/urban-cruiser-taisor/e-brochure-uc-taisor.pdf",
-                                 accessories=f"{DOCS}/urban-cruiser-taisor/acc-brochure-urbancruiser-taisor.pdf", colours=[]),
+                                 accessories=f"{DOCS}/urban-cruiser-taisor/acc-brochure-urbancruiser-taisor.pdf", colours=[
+        (name, f"{S3}/d27/colors/D27_{file}_All_color_1920x625px.webp") for name, file in [
+            ("Lucent Orange", "Lucent_Orange"), ("Cafe White", "Cafe_white"), ("Enticing Silver", "Enticing_silver"),
+            ("Gaming Grey", "Gaming_grey"), ("Sportin Red", "Sportin_red"), ("Bluish Black", "Blueish_Black"),
+            ("Sportin Red with Midnight Black", "Sportin_red_dualtone"),
+            ("Enticing Silver with Midnight Black", "Enticing_silver_dual_tone"),
+            ("Cafe White with Midnight Black", "Cafe_white_dual_tone"),
+        ]
+    ]),
     "urban-cruiser-hyryder": dict(id=141, brochure=f"{DOCS}/e-brochure-urbancruiser-hyryder.pdf", accessories=f"{DOCS}/hyryder-accessories-brochure.pdf", colours=[
         (n, f"{S1}/urbancruiser-hyryder/colors/{f}.webp") for n, f in [
             ("Cafe White", "cafe-white"), ("Enticing Silver", "enticing-silver"), ("Gaming Grey", "gaming-grey"),
@@ -102,7 +110,8 @@ MODELS = {
             ("Attitude Black", "attitude-black"), ("Dark Blue", "dark-blue"), ("Emotional Red", "emotional-red"),
         ]
     ]),
-    "vellfire": dict(id=135, brochure=None, accessories=None, colours=[
+    # Toyota's site has no Vellfire brochure; the dealer's copy is hosted with the site.
+    "vellfire": dict(id=135, brochure="/brochures/e-brochure-vellfire.pdf", accessories=None, colours=[
         ("Platinum White Pearl", f"{S3}/vellfire/colors/new-vellfire-white.webp"),
         ("Black", f"{S3}/vellfire/colors/new-vellfire-black.webp"),
     ]),

@@ -47,7 +47,44 @@ export const MEDIA: Record<string, ModelMedia> = {
     "car": "/cars/urban-cruiser-taisor/car.webp",
     "brochure": "https://www.toyotabharat.com/documents/brochures/urban-cruiser-taisor/e-brochure-uc-taisor.pdf",
     "accessoriesBrochure": "https://www.toyotabharat.com/documents/brochures/urban-cruiser-taisor/acc-brochure-urbancruiser-taisor.pdf",
-    "colours": []
+    "colours": [
+      {
+        "name": "Lucent Orange",
+        "image": "/cars/urban-cruiser-taisor/colours/lucent-orange.webp"
+      },
+      {
+        "name": "Cafe White",
+        "image": "/cars/urban-cruiser-taisor/colours/cafe-white.webp"
+      },
+      {
+        "name": "Enticing Silver",
+        "image": "/cars/urban-cruiser-taisor/colours/enticing-silver.webp"
+      },
+      {
+        "name": "Gaming Grey",
+        "image": "/cars/urban-cruiser-taisor/colours/gaming-grey.webp"
+      },
+      {
+        "name": "Sportin Red",
+        "image": "/cars/urban-cruiser-taisor/colours/sportin-red.webp"
+      },
+      {
+        "name": "Bluish Black",
+        "image": "/cars/urban-cruiser-taisor/colours/bluish-black.webp"
+      },
+      {
+        "name": "Sportin Red with Midnight Black",
+        "image": "/cars/urban-cruiser-taisor/colours/sportin-red-with-midnight-black.webp"
+      },
+      {
+        "name": "Enticing Silver with Midnight Black",
+        "image": "/cars/urban-cruiser-taisor/colours/enticing-silver-with-midnight-black.webp"
+      },
+      {
+        "name": "Cafe White with Midnight Black",
+        "image": "/cars/urban-cruiser-taisor/colours/cafe-white-with-midnight-black.webp"
+      }
+    ]
   },
   "urban-cruiser-hyryder": {
     "car": "/cars/urban-cruiser-hyryder/car.webp",
@@ -311,7 +348,7 @@ export const MEDIA: Record<string, ModelMedia> = {
   },
   "vellfire": {
     "car": "/cars/vellfire/car.webp",
-    "brochure": null,
+    "brochure": "/brochures/e-brochure-vellfire.pdf",
     "accessoriesBrochure": null,
     "colours": [
       {

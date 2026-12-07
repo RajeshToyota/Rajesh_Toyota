@@ -77,7 +77,8 @@ One build serves both, as on techwheels.in (`web/src/main.tsx` picks by path):
   `python3 scripts/site/fetch_toyota_media.py` from the pages rajeshtoyota.com uses (Toyota India's model
   and colour pictures, brochure and accessories-brochure PDFs). The pictures are hosted with the site in
   `web/public/cars/<model>/` (run with `--download`; pictures already copied are kept, so delete one to
-  refresh it); the brochure PDFs are linked from Toyota's site. Without `--download`, `media.ts` points at
+  refresh it); the brochure PDFs are linked from Toyota's site, except the Vellfire's, which Toyota does not
+  publish and is hosted at `web/public/brochures/e-brochure-vellfire.pdf`. Without `--download`, `media.ts` points at
   Toyota's servers, which fail often.
   `web/src/site/photos.ts` matches a database colour name to its picture (e.g. "Attitude Black Mc" →
   "Attitude Black Mica"); `CarPhoto` retries a picture that fails, then shows the model's brochure picture,
