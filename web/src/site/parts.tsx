@@ -1,8 +1,12 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/lib/supabase/client";
 import type { BodyType, CarModel } from "./models";
 import { MODEL_NAMES } from "./models";
+import { MEDIA } from "./media";
+import { carPhoto } from "./photos";
+
+export { carPhoto, colourPhoto } from "./photos";
 
 // ---------- showrooms (live from the outlets master, public fields only) ----------
 
@@ -54,6 +58,33 @@ export function CarArt({ body, className = "" }: { body: BodyType; className?: s
   );
 }
 
+// ---------- car photos (Toyota's own model and colour pictures, see media.ts) ----------
+
+/** A car photo. Toyota's image servers fail now and then, so each picture is tried twice, then
+ *  Toyota's brochure picture of the model, then the drawn silhouette. */
+export function CarPhoto({ slug, body, src, alt, className = "", artClassName = "" }: {
+  slug: string; body: BodyType; src?: string | null; alt: string; className?: string; artClassName?: string;
+}) {
+  const tries = useMemo(() => {
+    const urls = [...new Set([src ?? carPhoto(slug), MEDIA[slug]?.car].filter((u): u is string => Boolean(u)))];
+    return urls.flatMap((u) => [u, `${u}${u.includes("?") ? "&" : "?"}retry=1`]);
+  }, [slug, src]);
+  const [n, setN] = useState(0);
+  const [waiting, setWaiting] = useState(false); // between a failed try and the next: hide the broken-image icon
+  useEffect(() => setN(0), [tries]);
+  if (n >= tries.length) return <CarArt body={body} className={artClassName || `${className} ${tintFor(slug)}`} />;
+  return (
+    <img src={tries[n]} alt={alt} decoding="async" className={`object-contain ${waiting ? "invisible" : ""} ${className}`}
+      onError={() => {
+        setWaiting(true);
+        setTimeout(() => {
+          setWaiting(false);
+          setN((x) => x + 1);
+        }, n % 2 === 0 ? 800 : 0);
+      }} />
+  );
+}
+
 const TINTS = ["text-red-600", "text-slate-700", "text-zinc-400", "text-slate-900", "text-red-800", "text-stone-500"];
 export const tintFor = (slug: string) => TINTS[[...slug].reduce((a, c) => a + c.charCodeAt(0), 0) % TINTS.length];
 
@@ -63,8 +94,8 @@ export function ModelCard({ m }: { m: CarModel }) {
       to={`/cars/${m.slug}`}
       className="group flex flex-col rounded-2xl border border-slate-200 bg-white p-5 transition hover:-translate-y-0.5 hover:border-red-200 hover:shadow-lg"
     >
-      <div className="rounded-xl bg-gradient-to-b from-slate-50 to-slate-100 px-4 py-6">
-        <CarArt body={m.body} className={`mx-auto h-24 w-full ${tintFor(m.slug)}`} />
+      <div className="flex aspect-[16/9] items-center justify-center overflow-hidden rounded-xl bg-gradient-to-b from-slate-50 to-slate-100 px-2">
+        <CarPhoto slug={m.slug} body={m.body} alt={m.name} className="h-full w-full transition duration-300 group-hover:scale-105" artClassName={`mx-auto h-24 w-full ${tintFor(m.slug)}`} />
       </div>
       <div className="mt-4 flex items-baseline justify-between gap-2">
         <h3 className="text-lg font-semibold text-slate-900">{m.name}</h3>
@@ -77,7 +108,10 @@ export function ModelCard({ m }: { m: CarModel }) {
         ))}
         <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-700">{m.seats} seats</span>
       </div>
-      <span className="mt-4 text-sm font-semibold text-red-600 group-hover:underline">Explore →</span>
+      <div className="mt-4 flex items-center justify-between text-sm font-semibold">
+        <span className="text-red-600 group-hover:underline">Explore →</span>
+        <span className="text-slate-500">{(MEDIA[m.slug]?.colours.length ?? 0) > 1 ? `${MEDIA[m.slug].colours.length} colours` : ""}</span>
+      </div>
     </Link>
   );
 }

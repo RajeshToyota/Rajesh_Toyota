@@ -18,7 +18,7 @@ export default function Revisions() {
     if (!modelId) return [] as Scheme[];
     let q = supabase
       .from("schemes")
-      .select("id, name, model_id, suffix_scope_list, valid_from, valid_to, models(name), scheme_line_items(id, line_type, scheme_master_code, tkm_share, dealer_share, prev_my_tkm_share, prev_my_dealer_share, is_customer_facing)")
+      .select("id, name, model_id, suffix_scope_list, valid_from, valid_to, models(name), scheme_line_items(id, line_type, scheme_master_code, tkm_share, dealer_share, prev_my_tkm_share, prev_my_dealer_share, is_customer_facing, is_foc)")
       .eq("model_id", modelId)
       .order("name")
       .order("valid_from", { ascending: false });
@@ -56,6 +56,7 @@ export default function Revisions() {
                           {l.scheme_master_code && <span className="text-slate-400"> [{l.scheme_master_code}]</span>}: TKM {inr(l.tkm_share)} + dealer {inr(l.dealer_share)}
                           {l.prev_my_tkm_share != null && <span className="text-slate-400"> · prev MY TKM {inr(l.prev_my_tkm_share)}</span>}
                           {!l.is_customer_facing && <span className="text-slate-400"> · dealer only</span>}
+                          {l.is_foc && <span className="text-slate-400"> · FOC</span>}
                         </div>
                       ))}
                     </Td>
@@ -128,6 +129,9 @@ function RevisionForm({ modelId, editing, onDone }: { modelId: string; editing?:
             <input className={`${inputCls} w-28`} type="number" placeholder="Prev MY dealer" value={l.prev_my_dealer_share ?? ""} onChange={(e) => set(i, { prev_my_dealer_share: numOrNull(e.target.value) })} />
             <label className="flex items-center gap-1 text-xs">
               <input type="checkbox" checked={l.is_customer_facing} onChange={(e) => set(i, { is_customer_facing: e.target.checked })} /> Customer
+            </label>
+            <label className="flex items-center gap-1 text-xs" title="Free kit or accessory: charged at its value on the quote, then given back as FOC">
+              <input type="checkbox" checked={l.is_foc} onChange={(e) => set(i, { is_foc: e.target.checked })} /> FOC
             </label>
             {lines.length > 1 && (
               <button type="button" className="text-xs text-red-600" onClick={() => setLines(lines.filter((_, j) => j !== i))}>

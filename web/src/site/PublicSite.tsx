@@ -3,7 +3,8 @@ import { Link, NavLink, Outlet, Route, Routes, useLocation, useParams } from "re
 import { ADMIN_BASE, isLegacyStaffPath } from "@/base";
 import { SITE, telHref } from "./config";
 import { BODY_TYPES, MODELS, modelBySlug, type BodyType } from "./models";
-import { CarArt, LeadForm, ModelCard, PageHero, Section, outletShortName, tintFor, useOutlets } from "./parts";
+import { CarPhoto, LeadForm, ModelCard, PageHero, Section, outletShortName, useOutlets } from "./parts";
+import { MEDIA } from "./media";
 import { PricePage } from "./price";
 
 // The customer-facing website at rajeshmotors.in. The staff app is at /admin (see src/main.tsx).
@@ -231,7 +232,9 @@ function Home() {
           </div>
           <div className="relative">
             <div className="absolute inset-x-6 bottom-6 h-24 rounded-full bg-red-600/30 blur-3xl" />
-            <CarArt body={hero.body} className="relative mx-auto w-full max-w-lg text-slate-100" />
+            <div className="relative mx-auto max-w-xl overflow-hidden rounded-2xl bg-white p-4 shadow-2xl">
+              <CarPhoto slug={hero.slug} body={hero.body} alt={hero.name} className="aspect-[16/9] w-full" artClassName="mx-auto w-full max-w-lg text-slate-700" />
+            </div>
             <p className="relative mt-2 text-center text-sm text-slate-400">{hero.name}: {hero.tagline}</p>
           </div>
         </div>
@@ -354,9 +357,10 @@ function CarDetail() {
               </Link>
             </div>
           </div>
-          <CarArt body={m.body} className={`mx-auto w-full max-w-lg ${tintFor(m.slug)}`} />
+          <ColourGallery slug={m.slug} body={m.body} name={m.name} />
         </div>
       </div>
+      <Brochures slug={m.slug} name={m.name} />
       <Section title="Highlights">
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {m.highlights.map((h) => (
@@ -374,6 +378,77 @@ function CarDetail() {
         </Link>
       </Section>
     </>
+  );
+}
+
+// The car in every colour Toyota has a picture of; tap a colour to see it.
+function ColourGallery({ slug, body, name }: { slug: string; body: BodyType; name: string }) {
+  const colours = MEDIA[slug]?.colours ?? [];
+  const [i, setI] = useState(0);
+  const pick = colours[i] ?? null;
+  return (
+    <div>
+      <div className="relative flex aspect-[16/9] items-center justify-center">
+        <div className="absolute inset-x-10 bottom-4 h-10 rounded-full bg-slate-900/10 blur-2xl" />
+        <CarPhoto key={pick?.image ?? "car"} slug={slug} body={body} src={pick?.image} alt={pick ? `${name} in ${pick.name}` : name}
+          className="relative h-full w-full" artClassName="mx-auto w-full max-w-lg text-slate-700" />
+      </div>
+      {colours.length > 1 && (
+        <div className="mt-2">
+          <p className="text-center text-sm text-slate-600">
+            <span className="font-semibold text-slate-900">{pick?.name}</span> · {colours.length} colours
+          </p>
+          <div className="mt-3 flex flex-wrap justify-center gap-2">
+            {colours.map((c, n) => (
+              <button key={c.image} type="button" onClick={() => setI(n)} title={c.name} aria-label={c.name} aria-pressed={n === i}
+                className={`h-14 w-20 overflow-hidden rounded-lg border bg-white p-0.5 transition ${n === i ? "border-red-600 ring-2 ring-red-200" : "border-slate-200 hover:border-red-300"}`}>
+                <CarPhoto slug={slug} body={body} src={c.image} alt="" className="h-full w-full" artClassName="h-full w-full text-slate-400" />
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Brochures({ slug, name }: { slug: string; name: string }) {
+  const md = MEDIA[slug];
+  if (!md?.brochure && !md?.accessoriesBrochure) return null;
+  const link = "flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-5 py-4 text-left transition hover:border-red-300 hover:shadow-md";
+  return (
+    <div className="mx-auto max-w-6xl px-4 sm:px-6">
+      <div className="grid gap-3 sm:grid-cols-2">
+        {md.brochure && (
+          <a href={md.brochure} target="_blank" rel="noopener noreferrer" className={link}>
+            <PdfIcon />
+            <span>
+              <span className="block font-semibold text-slate-900">{name} brochure</span>
+              <span className="text-sm text-slate-500">Features, specifications and variants (PDF)</span>
+            </span>
+          </a>
+        )}
+        {md.accessoriesBrochure && (
+          <a href={md.accessoriesBrochure} target="_blank" rel="noopener noreferrer" className={link}>
+            <PdfIcon />
+            <span>
+              <span className="block font-semibold text-slate-900">Accessories brochure</span>
+              <span className="text-sm text-slate-500">Genuine Toyota accessories for the {name} (PDF)</span>
+            </span>
+          </a>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function PdfIcon() {
+  return (
+    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-red-50 text-red-600" aria-hidden>
+      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14" />
+      </svg>
+    </span>
   );
 }
 
@@ -402,7 +477,7 @@ function PriceIndex() {
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {MODELS.map((m) => (
             <Link key={m.slug} to={`/cars/${m.slug}/price`} className="flex items-center gap-4 rounded-xl border border-slate-200 p-4 transition hover:border-red-200 hover:shadow-md">
-              <CarArt body={m.body} className={`h-12 w-24 shrink-0 ${tintFor(m.slug)}`} />
+              <CarPhoto slug={m.slug} body={m.body} alt={m.name} className="h-16 w-28 shrink-0" artClassName="h-12 w-24 shrink-0" />
               <span>
                 <span className="block font-semibold text-slate-900">{m.name}</span>
                 <span className="text-sm text-red-600">See price →</span>

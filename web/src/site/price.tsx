@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { supabase } from "@/lib/supabase/client";
 import { SITE, telHref } from "./config";
 import type { CarModel } from "./models";
-import { outletShortName, useOutlets } from "./parts";
+import { CarPhoto, carPhoto, colourPhoto, outletShortName, useOutlets } from "./parts";
 
 // On-road price and online booking, as on techwheels.in. The customer gives a mobile number first;
 // every number shown comes from the database (website_price_quote → calculate_price), never from
@@ -154,7 +154,7 @@ export function PricePage({ m }: { m: CarModel }) {
   if (!session) {
     return (
       <Gate
-        model={m.name}
+        m={m}
         onStart={(s) => {
           saveSession(s);
           setSession(s);
@@ -172,7 +172,7 @@ export function PricePage({ m }: { m: CarModel }) {
       </Notice>
     );
   }
-  return <Builder catalogue={catalogue} session={session} onExpired={expire} />;
+  return <Builder m={m} catalogue={catalogue} session={session} onExpired={expire} />;
 }
 
 function Notice({ children, tone = "slate" }: { children: ReactNode; tone?: "slate" | "red" }) {
@@ -183,7 +183,8 @@ function Notice({ children, tone = "slate" }: { children: ReactNode; tone?: "sla
 
 // ---------- step 1: mobile number first ----------
 
-function Gate({ model, onStart }: { model: string; onStart: (s: Session) => void }) {
+function Gate({ m, onStart }: { m: CarModel; onStart: (s: Session) => void }) {
+  const model = m.name;
   const outlets = useOutlets();
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -215,10 +216,26 @@ function Gate({ model, onStart }: { model: string; onStart: (s: Session) => void
   }
 
   return (
-    <form onSubmit={submit} className="mx-auto max-w-xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-      <h3 className="text-lg font-semibold text-slate-900">See the on-road price now</h3>
+    <div className="mx-auto grid max-w-5xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm lg:grid-cols-2">
+      <div className="flex flex-col justify-between bg-gradient-to-b from-slate-50 to-slate-100 p-4 lg:p-6">
+        <CarPhoto slug={m.slug} body={m.body} alt={model} className="aspect-[16/9] w-full" artClassName="mx-auto w-full max-w-sm text-slate-600" />
+        <ol className="mt-6 hidden space-y-3 text-sm text-slate-700 lg:block">
+          {[
+            ["Tell us who you are", "Just your name and mobile number. No OTP, no spam."],
+            ["Pick variant and colour", `Every ${model} variant with its ex-showroom price and today's offers.`],
+            ["See the full on-road price", "Registration, insurance and offers worked out. Book online if you like."],
+          ].map(([t, n], i) => (
+            <li key={t} className="flex gap-3">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-red-600 text-xs font-semibold text-white">{i + 1}</span>
+              <span><span className="block font-semibold text-slate-900">{t}</span>{n}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    <form onSubmit={submit} className="p-6">
+      <h3 className="text-lg font-semibold text-slate-900">See the {model} on-road price now</h3>
       <p className="mt-1 text-sm text-slate-600">
-        Enter your name and mobile number to see the full on-road price of every {model} variant, with today's offers.
+        Takes less than a minute. Your price appears on this page straight away.
       </p>
       <div className="mt-5 grid gap-3 sm:grid-cols-2">
         <label className="block">
@@ -247,7 +264,13 @@ function Gate({ model, onStart }: { model: string; onStart: (s: Session) => void
       <button type="submit" disabled={sending} className="mt-4 w-full rounded-lg bg-red-600 px-5 py-3 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-60">
         {sending ? "Please wait…" : "Show me the price"}
       </button>
+      {SITE.salesPhone && (
+        <p className="mt-3 text-center text-xs text-slate-500">
+          Prefer to talk? <a href={telHref(SITE.salesPhone)} className="font-semibold text-red-600">Call {SITE.salesPhone}</a>
+        </p>
+      )}
     </form>
+    </div>
   );
 }
 
@@ -269,7 +292,7 @@ function defaultChoices(v: Variant, prev?: Choices): Choices {
   };
 }
 
-function Builder({ catalogue, session, onExpired }: { catalogue: Catalogue; session: Session; onExpired: () => void }) {
+function Builder({ m, catalogue, session, onExpired }: { m: CarModel; catalogue: Catalogue; session: Session; onExpired: () => void }) {
   const variants = catalogue.variants;
   const [choices, setChoices] = useState<Choices>(() => defaultChoices(variants[0]));
   const [quote, setQuote] = useState<Quote | null>(null);
@@ -306,9 +329,18 @@ function Builder({ catalogue, session, onExpired }: { catalogue: Catalogue; sess
 
   const set = (patch: Partial<Choices>) => setChoices((c) => ({ ...c, ...patch }));
   const pickVariant = (v: Variant) => setChoices((c) => defaultChoices(v, c));
+  const colour = variant.colours.find((c) => c.id === choices.color_id);
+  const colourPic = colourPhoto(m.slug, colour?.name);
+  const photo = colourPic ?? carPhoto(m.slug);
+  const summaryRef = useRef<HTMLDivElement>(null);
+  const toSummary = () => summaryRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const book = () => {
+    setBooking(true);
+    setTimeout(toSummary, 50);
+  };
 
   return (
-    <div className="grid gap-8 lg:grid-cols-5">
+    <div className="grid gap-8 pb-24 lg:grid-cols-5 lg:pb-0">
       <div className="space-y-8 lg:col-span-3">
         <Step n={1} title="Variant">
           {fuels.length > 1 && (
@@ -334,11 +366,16 @@ function Builder({ catalogue, session, onExpired }: { catalogue: Catalogue; sess
           </div>
         </Step>
 
-        <Step n={2} title="Colour">
+        <Step n={2} title="Colour" note={colour ? `${colour.name}${Number(colour.extra_cost) > 0 ? `, ${inr(colour.extra_cost)} extra` : ""}` : undefined}>
+          <div className="mb-4 flex aspect-[16/9] items-center justify-center rounded-2xl bg-gradient-to-b from-slate-50 to-slate-100 p-2">
+            <CarPhoto key={photo ?? "car"} slug={m.slug} body={m.body} src={photo} alt={`${m.name}${colour ? ` in ${colour.name}` : ""}`}
+              className="h-full w-full" artClassName="mx-auto w-full max-w-md text-slate-600" />
+          </div>
+          {photo && !colourPic && <p className="-mt-2 mb-3 text-center text-xs text-slate-500">No photo of this colour yet; the picture shows another colour.</p>}
           <div className="flex flex-wrap gap-2">
             {variant.colours.map((c) => (
               <button key={c.id} type="button" onClick={() => set({ color_id: c.id })}
-                className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm ${c.id === choices.color_id ? "border-red-600 ring-1 ring-red-600" : "border-slate-300 hover:border-red-300"}`}>
+                className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm ${c.id === choices.color_id ? "border-red-600 bg-red-50 ring-1 ring-red-600" : "border-slate-300 hover:border-red-300"}`}>
                 <span className="h-4 w-4 rounded-full border border-slate-300" style={{ background: c.hex ?? "#e2e8f0" }} />
                 {c.name}
                 {Number(c.extra_cost) > 0 && <span className="text-xs text-slate-500">+{inr(c.extra_cost)}</span>}
@@ -406,7 +443,10 @@ function Builder({ catalogue, session, onExpired }: { catalogue: Catalogue; sess
       </div>
 
       <div className="lg:col-span-2">
-        <div className="sticky top-24 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div ref={summaryRef} className="sticky top-24 scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div className="-mt-2 mb-3 hidden aspect-[16/9] lg:block">
+            <CarPhoto key={photo ?? "car"} slug={m.slug} body={m.body} src={photo} alt="" className="h-full w-full" artClassName="mx-auto h-full text-slate-600" />
+          </div>
           <p className="text-sm text-slate-500">On-road price, {catalogue.model.name}</p>
           {quote && <p className="font-semibold text-slate-900">{quote.variant} · {quote.colour}</p>}
           {quoteError && <p className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">{quoteError}</p>}
@@ -427,6 +467,7 @@ function Builder({ catalogue, session, onExpired }: { catalogue: Catalogue; sess
                 <span className="text-2xl font-bold text-slate-900">{inr(quote.total)}</span>
               </div>
               {Number(quote.savings) > 0 && <p className="mt-1 text-right text-sm font-semibold text-emerald-700">You save {inr(quote.savings)} with offers</p>}
+              <Emi total={quote.total} />
               <p className="mt-3 text-xs text-slate-500">
                 Price for Rajasthan as of {new Date(quote.as_of).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}.
                 Offers are subject to eligibility and documents; the price on the invoice date applies.
@@ -438,7 +479,7 @@ function Builder({ catalogue, session, onExpired }: { catalogue: Catalogue; sess
           {quote && !booking && (
             <div className="mt-5 space-y-2">
               {Number(quote.booking_amount) > 0 && (
-                <button type="button" onClick={() => setBooking(true)} disabled={quoting || Boolean(quoteError)}
+                <button type="button" onClick={book} disabled={quoting || Boolean(quoteError)}
                   className="w-full rounded-lg bg-red-600 px-5 py-3 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-60">
                   Book online for {inr(quote.booking_amount)}
                 </button>
@@ -447,6 +488,10 @@ function Builder({ catalogue, session, onExpired }: { catalogue: Catalogue; sess
                 className="block w-full rounded-lg border border-slate-300 px-5 py-3 text-center text-sm font-semibold text-slate-800 hover:border-red-300">
                 Book a test drive
               </Link>
+              <a href={shareLink(quote)} target="_blank" rel="noopener noreferrer"
+                className="block w-full rounded-lg border border-emerald-300 px-5 py-3 text-center text-sm font-semibold text-emerald-700 hover:bg-emerald-50">
+                Share this price on WhatsApp
+              </a>
               {SITE.salesPhone && <a href={telHref(SITE.salesPhone)} className="block text-center text-sm font-semibold text-red-600">Talk to sales: {SITE.salesPhone}</a>}
             </div>
           )}
@@ -456,8 +501,61 @@ function Builder({ catalogue, session, onExpired }: { catalogue: Catalogue; sess
           )}
         </div>
       </div>
+
+      {quote && !booking && (
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-4 py-3 shadow-[0_-4px_16px_rgba(0,0,0,0.08)] backdrop-blur lg:hidden">
+          <div className="mx-auto flex max-w-xl items-center gap-3">
+            <button type="button" onClick={toSummary} className="min-w-0 flex-1 text-left">
+              <span className="block truncate text-xs text-slate-500">{quote.variant} · on-road</span>
+              <span className={`block text-lg font-bold text-slate-900 ${quoting ? "opacity-50" : ""}`}>{inr(quote.total)}</span>
+              <span className="text-xs font-semibold text-red-600">See breakdown ↓</span>
+            </button>
+            {Number(quote.booking_amount) > 0 && (
+              <button type="button" onClick={book} disabled={quoting || Boolean(quoteError)}
+                className="shrink-0 rounded-lg bg-red-600 px-4 py-3 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-60">
+                Book for {inr(quote.booking_amount)}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
+}
+
+// A rough monthly instalment, so the price reads in the terms most buyers think in. The bank sets
+// the real one; the finance page lets the customer change the numbers.
+const EMI_SHARE = 0.8;
+const EMI_RATE = 9; // % a year
+const EMI_YEARS = 5;
+function Emi({ total }: { total: number }) {
+  const loan = Number(total) * EMI_SHARE;
+  const r = EMI_RATE / 1200;
+  const n = EMI_YEARS * 12;
+  const emi = (loan * r * (1 + r) ** n) / ((1 + r) ** n - 1);
+  if (!Number.isFinite(emi) || emi <= 0) return null;
+  return (
+    <div className="mt-4 rounded-lg bg-slate-50 p-3 text-sm">
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="text-slate-600">EMI from</span>
+        <span className="font-semibold text-slate-900">{inr(emi)}/month</span>
+      </div>
+      <p className="mt-1 text-xs text-slate-500">
+        On a loan of {inr(loan)} ({EMI_SHARE * 100}% of on-road) for {EMI_YEARS} years at {EMI_RATE}% a year. Indicative only.{" "}
+        <Link to="/finance" className="font-semibold text-red-600">Finance options</Link>
+      </p>
+    </div>
+  );
+}
+
+function shareLink(q: Quote) {
+  const lines = [
+    `${q.model} ${q.variant.replace(q.model, "").trim()} (${q.colour})`,
+    `On-road price in Rajasthan: ${inr(q.total)}`,
+    Number(q.savings) > 0 ? `Including offers of ${inr(q.savings)}` : "",
+    `From ${SITE.brand}: ${window.location.origin}${window.location.pathname}`,
+  ].filter(Boolean);
+  return `https://wa.me/?text=${encodeURIComponent(lines.join("\n"))}`;
 }
 
 function Step({ n, title, note, children }: { n: number; title: string; note?: string; children: ReactNode }) {
