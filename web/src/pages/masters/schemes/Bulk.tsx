@@ -5,7 +5,8 @@ import { useCanWriteMaster } from "../shared";
 import { useCategories, useModels, type Line } from "./common";
 
 // CSV columns: model, scheme, valid_from, suffixes, category, line, tkm_share, dealer_share,
-// prev_my_tkm_share, prev_my_dealer_share, customer_facing. Rows with the same model + scheme +
+// prev_my_tkm_share, prev_my_dealer_share, customer_facing, foc (yes for a free kit or
+// accessory). Rows with the same model + scheme +
 // valid_from become one revision.
 export default function Bulk() {
   const canWrite = useCanWriteMaster("schemes");
@@ -41,13 +42,14 @@ export default function Bulk() {
         prev_my_tkm_share: num("prev_my_tkm_share"),
         prev_my_dealer_share: num("prev_my_dealer_share"),
         is_customer_facing: !/^(n|no|false|0)$/i.test(col(r, "customer_facing")),
+        is_foc: /^(y|yes|true|1)$/i.test(col(r, "foc")),
       });
     }
     return [...groups.values()];
   }, [rows, models.data]);
 
   return (
-    <Card title="Bulk scheme entry" note="Columns: model, scheme, valid_from (YYYY-MM-DD), suffixes, category, line, tkm_share, dealer_share, prev_my_tkm_share, prev_my_dealer_share, customer_facing.">
+    <Card title="Bulk scheme entry" note="Columns: model, scheme, valid_from (YYYY-MM-DD), suffixes, category, line, tkm_share, dealer_share, prev_my_tkm_share, prev_my_dealer_share, customer_facing, foc (yes = free kit / accessory).">
       <div className="space-y-2 px-3 py-2 text-sm">
         <input
           type="file"
