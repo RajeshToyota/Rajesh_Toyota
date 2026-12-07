@@ -84,7 +84,7 @@ export default function QuoteBuilder({ onSaved }: { onSaved: () => void }) {
   const options = useQuery(async () => {
     if (!variant) return null;
     const [acc, vas, ceramic, insurers, list, colours, interiors] = await Promise.all([
-      rpcRows<{ id: string; name: string; price: number; is_top: boolean }>("accessories_for_variant", { p_variant_id: variant.id }),
+      rpcRows<{ id: string; name: string; price: number; is_top: boolean; image_url: string | null }>("accessories_for_variant", { p_variant_id: variant.id }),
       supabase.from("vas_products").select("id, name, price, model_id").eq("is_active", true).order("name"),
       supabase.from("ceramic_coating_prices").select("id, name, price").eq("model_id", variant.model_id).eq("is_active", true),
       rpcRows<{ provider_id: string; provider: string; premium: number; is_cheapest: boolean }>("insurance_quotes", { p_variant_id: variant.id }),
@@ -212,6 +212,7 @@ export default function QuoteBuilder({ onSaved }: { onSaved: () => void }) {
               {options.data.accessories.map((a) => (
                 <label key={a.id} className="flex items-center gap-1">
                   <input type="checkbox" checked={accessoryIds.includes(a.id)} onChange={() => toggle(accessoryIds, a.id, setAccessoryIds)} />
+                  {a.image_url && <img src={a.image_url} alt="" loading="lazy" className="h-8 w-10 rounded object-cover" />}
                   {a.name} <span className="text-slate-400">{inr(a.price)}</span>
                   {a.is_top && <span className="text-xs text-amber-700">top</span>}
                 </label>

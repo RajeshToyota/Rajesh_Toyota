@@ -436,6 +436,7 @@ export const entityGroups: { title: string; entities: EntityConfig[] }[] = [
           { key: "part_no", label: "Part No.", type: "text" },
           { key: "category", label: "Category", type: "text" },
           { key: "price", label: "Price", type: "number", step: "0.01", required: true },
+          { key: "image_url", label: "Picture URL", type: "text", hideInTable: true },
           { key: "sort_order", label: "Order-form S.No", type: "number", hideInTable: true },
           { key: "is_universal", label: "Universal (all models)", type: "boolean", hideInTable: true },
           { key: "excluded_model_ids", label: "Excluded model ids (universal only, comma-separated)", type: "text_array", hideInTable: true },

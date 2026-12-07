@@ -3,7 +3,7 @@ import { useQuery } from "@/lib/query";
 import { Card, EmptyRow, Loaded, Select, Table, Td, inr, rpcRows, titleCase } from "@/ui";
 import { useVariants, variantLabel } from "../shared";
 
-type Acc = { id: string; name: string; part_no: string | null; price: number; is_top: boolean; is_pack: boolean; is_universal: boolean; variant_group: string | null };
+type Acc = { id: string; name: string; part_no: string | null; price: number; image_url: string | null; is_top: boolean; is_pack: boolean; is_universal: boolean; variant_group: string | null };
 
 // What a consultant can sell on one variant: its model's accessories plus universal ones not excluded.
 export default function AccessoriesByVariant() {
@@ -22,12 +22,13 @@ export default function AccessoriesByVariant() {
       <Card title="Accessories offered">
         <Loaded q={rows}>
           {(list) => (
-            <Table head={["Accessory", "Part no.", "Price", ""]}>
+            <Table head={["", "Accessory", "Part no.", "Price", ""]}>
               {list.length === 0 ? (
-                <EmptyRow cols={4} text={variantId ? "No accessories for this variant." : "Pick a variant."} />
+                <EmptyRow cols={5} text={variantId ? "No accessories for this variant." : "Pick a variant."} />
               ) : (
                 list.map((a) => (
                   <tr key={a.id}>
+                    <Td>{a.image_url && <img src={a.image_url} alt="" loading="lazy" className="h-10 w-12 rounded object-cover" />}</Td>
                     <Td>{a.name}</Td>
                     <Td muted>{a.part_no}</Td>
                     <Td right>{inr(a.price)}</Td>
