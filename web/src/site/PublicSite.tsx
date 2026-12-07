@@ -4,6 +4,7 @@ import { ADMIN_BASE, isLegacyStaffPath } from "@/base";
 import { SITE, telHref } from "./config";
 import { BODY_TYPES, MODELS, modelBySlug, type BodyType } from "./models";
 import { CarArt, LeadForm, ModelCard, PageHero, Section, outletShortName, tintFor, useOutlets } from "./parts";
+import { PricePage } from "./price";
 
 // The customer-facing website at rajeshmotors.in. The staff app is at /admin (see src/main.tsx).
 export default function PublicSite() {
@@ -13,6 +14,9 @@ export default function PublicSite() {
         <Route index element={<Home />} />
         <Route path="cars" element={<Cars />} />
         <Route path="cars/:slug" element={<CarDetail />} />
+        <Route path="cars/:slug/price" element={<CarPrice />} />
+        <Route path="price" element={<PriceIndex />} />
+        <Route path="booking-terms" element={<BookingTerms />} />
         <Route path="test-drive" element={<TestDrive />} />
         <Route path="service" element={<Service />} />
         <Route path="finance" element={<Finance />} />
@@ -87,7 +91,7 @@ function Layout() {
             ))}
           </nav>
           <div className="flex items-center gap-2">
-            <Link to="/contact#enquire" className="hidden rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 sm:inline-block">
+            <Link to="/price" className="hidden rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 sm:inline-block">
               Get on-road price
             </Link>
             <button
@@ -110,7 +114,7 @@ function Layout() {
                 {n.label}
               </NavLink>
             ))}
-            <Link to="/contact#enquire" className="mt-2 block rounded-lg bg-red-600 px-4 py-2.5 text-center text-sm font-semibold text-white">
+            <Link to="/price" className="mt-2 block rounded-lg bg-red-600 px-4 py-2.5 text-center text-sm font-semibold text-white">
               Get on-road price
             </Link>
           </nav>
@@ -187,6 +191,7 @@ function Footer() {
           <p>© {new Date().getFullYear()} {SITE.legalName}. Toyota and the Toyota model names are trademarks of their owners.</p>
           <div className="flex gap-4">
             <Link to="/privacy" className="hover:text-white">Privacy</Link>
+            <Link to="/booking-terms" className="hover:text-white">Booking terms</Link>
             <a href={`${ADMIN_BASE}/`} className="hover:text-white">Staff login</a>
           </div>
         </div>
@@ -199,7 +204,7 @@ function Footer() {
 
 const QUICK = [
   { to: "/test-drive", title: "Book a test drive", note: "At the showroom or at your doorstep" },
-  { to: "/contact#enquire", title: "Get on-road price", note: "A full quote with offers" },
+  { to: "/price", title: "Get on-road price", note: "Instant price with offers, book online" },
   { to: "/service", title: "Book a service", note: "Pick your date and workshop" },
   { to: "/exchange", title: "Exchange your car", note: "Best value for your old car" },
 ];
@@ -343,7 +348,7 @@ function CarDetail() {
               <div><dt className="text-slate-500">Seats</dt><dd className="font-semibold">{m.seats}</dd></div>
             </dl>
             <div className="mt-8 flex flex-wrap gap-3">
-              <a href="#quote" className="rounded-lg bg-red-600 px-6 py-3 text-sm font-semibold text-white hover:bg-red-700">Get on-road price</a>
+              <Link to={`/cars/${m.slug}/price`} className="rounded-lg bg-red-600 px-6 py-3 text-sm font-semibold text-white hover:bg-red-700">Get on-road price</Link>
               <Link to={`/test-drive?model=${encodeURIComponent(m.name)}`} className="rounded-lg border border-slate-300 px-6 py-3 text-sm font-semibold text-slate-800 hover:border-red-300">
                 Book a test drive
               </Link>
@@ -363,9 +368,67 @@ function CarDetail() {
         </ul>
         <p className="mt-4 text-xs text-slate-500">Features vary by variant. Ask us for the full specification and variant list.</p>
       </Section>
-      <Section id="quote" tone="grey" title={`On-road price for the ${m.name}`} note="Ex-showroom, registration, insurance and current offers for your city, sent to you by our sales team.">
-        <div className="max-w-3xl">
-          <LeadForm kind="enquiry" model={m.name} submitLabel="Get my quote" showDate dateLabel="When are you planning to buy?" showMessage messageLabel="Variant, colour or questions" />
+      <Section id="quote" tone="grey" title={`On-road price for the ${m.name}`} note="Every variant and colour, with registration, insurance and today's offers. See it instantly and book online.">
+        <Link to={`/cars/${m.slug}/price`} className="inline-block rounded-lg bg-red-600 px-6 py-3 text-sm font-semibold text-white hover:bg-red-700">
+          See the {m.name} on-road price
+        </Link>
+      </Section>
+    </>
+  );
+}
+
+function CarPrice() {
+  const { slug } = useParams();
+  const m = modelBySlug(slug);
+  useTitle(m ? `${m.name} on-road price` : "Car not found");
+  if (!m) return <NotFound />;
+  return (
+    <>
+      <PageHero title={`${m.name} on-road price`} note="Ex-showroom, registration, insurance and today's offers, worked out for you. Book online in a few minutes." />
+      <Section>
+        <Link to={`/cars/${m.slug}`} className="mb-6 inline-block text-sm text-slate-500 hover:text-red-600">← About the {m.name}</Link>
+        <PricePage m={m} />
+      </Section>
+    </>
+  );
+}
+
+function PriceIndex() {
+  useTitle("On-road price");
+  return (
+    <>
+      <PageHero title="On-road price" note="Choose a model to see the full on-road price of every variant, with today's offers." />
+      <Section>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {MODELS.map((m) => (
+            <Link key={m.slug} to={`/cars/${m.slug}/price`} className="flex items-center gap-4 rounded-xl border border-slate-200 p-4 transition hover:border-red-200 hover:shadow-md">
+              <CarArt body={m.body} className={`h-12 w-24 shrink-0 ${tintFor(m.slug)}`} />
+              <span>
+                <span className="block font-semibold text-slate-900">{m.name}</span>
+                <span className="text-sm text-red-600">See price →</span>
+              </span>
+            </Link>
+          ))}
+        </div>
+      </Section>
+    </>
+  );
+}
+
+function BookingTerms() {
+  useTitle("Booking terms");
+  return (
+    <>
+      <PageHero title="Online booking terms" />
+      <Section>
+        <div className="max-w-3xl space-y-4 text-sm text-slate-700">
+          <p>These terms apply when you book a new Toyota on this website and pay the booking amount online to {SITE.legalName}.</p>
+          <p><strong>Booking amount.</strong> The booking amount is adjusted against the price of the car at invoicing. It is not an extra charge.</p>
+          <p><strong>Price and offers.</strong> The on-road price shown on this website is worked out from the price list, registration charges, insurance premiums and offers in force on the day you see it. The price and offers in force on the date of invoice apply. Offers depend on eligibility and the documents needed for them (for example exchange, corporate or loyalty proof).</p>
+          <p><strong>Delivery.</strong> Delivery dates depend on stock and on the manufacturer's supply of your chosen variant and colour. Our sales team will confirm the expected date after your booking.</p>
+          <p><strong>Cancellation and refund.</strong> You can cancel your booking before the car is invoiced by contacting your showroom{SITE.email ? ` or writing to ${SITE.email}` : ""}. The booking amount is then refunded to the account or card you paid from, after any deductions set out in the showroom's booking form.</p>
+          <p><strong>Payments.</strong> Online payments are processed securely by Razorpay. We do not see or store your card or bank details.</p>
+          <p>Questions? {SITE.salesPhone ? <>Call our sales team on <a href={telHref(SITE.salesPhone)} className="font-semibold text-red-600">{SITE.salesPhone}</a>.</> : "Contact your nearest showroom."}</p>
         </div>
       </Section>
     </>

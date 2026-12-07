@@ -55,6 +55,23 @@ One build serves both, as on techwheels.in (`web/src/main.tsx` picks by path):
   `basename`), so `/admin/enquiries` is the old `/enquiries`, and masters are at `/admin/admin/<entity>`.
   Old addresses `/login`, `/auth/set-password` and `/verify/receipt` redirect to `/admin/…`.
 - Staff work website requests on CRM → Website Leads (`/admin/website-leads`).
+- On-road price and online booking (as on techwheels.in), migration `20261208000001_website_price_booking.sql`:
+  - `/price` and `/cars/<model>/price` (`web/src/site/price.tsx`). The customer gives a name and mobile
+    number first (`website_price_start`, no OTP); that is a `price` lead and a 7-day session token.
+  - `website_price_catalogue` (variants, colours, insurance options, current offers) and
+    `website_price_quote` need the token. The quote is `calculate_price` with no dealer discount, coupon
+    or MR; offers are customer-facing scheme lines chosen by the server from the customer's ticks
+    (exchange, corporate, existing Toyota, scrap registration). Margins never leave the database. The
+    last quote is kept on the lead and shown on Website Leads.
+  - Offers need a scheme category in Masters → Schemes: a line with no category and an exclusive group is
+    kept off the website. Accessories appear only when marked Top or Pack in Masters → Accessories.
+  - Booking: the `website-booking` edge function (`verify_jwt = false`) prices again, opens a Razorpay
+    order for `pricing_config.website_booking_amount` (₹21,000 to start), checks Checkout's signature,
+    captures and marks it paid; a paid booking is a new `booking` lead with the payment. Secrets:
+    `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, and `RAZORPAY_WEBHOOK_SECRET` for the webhook (Razorpay →
+    Webhooks → `https://<project>.supabase.co/functions/v1/website-booking`, events `payment.captured`
+    and `order.paid`). Without the key pair the site takes a call-back request instead.
+  - Booking terms page: `/booking-terms` (review the cancellation and refund wording).
 - Supabase → Authentication → URL Configuration must allow `https://rajeshmotors.in/admin/auth/set-password`.
 
 ## Dashboard environment (old Next.js app)
@@ -87,7 +104,7 @@ engine in `supabase/migrations/` (Phase 1) for the shared `calculate_price` impl
   and staff names, so it goes to `data/private/` (git-ignored) and is applied straight to the
   database — never committed.
 - Local check: `PGHOST=/tmp PGPORT=54329 PGUSER=postgres scripts/localdb/apply.sh` then
-  `psql -d rt_crm_test -f supabase/tests/price_list_pricing.sql` (and `enquiries.sql`, `ctdms_sync.sql`, `staged_quotes.sql`, `welcome_dockets.sql`, `stock_allotment.sql`, `finance_cases.sql`, `payments_delivery.sql`, `hold_cancel.sql`, `employee_management.sql`, `pipeline_reports.sql`, `stock_allotment_pool.sql`, `access_studio_depth.sql`, `catalog_pricing_masters.sql`, `quotes_workbench.sql`, `booking_docs_refunds.sql`, `stock_yard_form22.sql`, `pool_extras.sql`, `finance_claims.sql`, `ops_billing_screens.sql`, `pdi_delivery_flow.sql`, `payroll.sql`, `used_cars_reception.sql`, `lost_sales.sql`). `scripts/localdb/test.sh` runs every file.
+  `psql -d rt_crm_test -f supabase/tests/price_list_pricing.sql` (and `enquiries.sql`, `ctdms_sync.sql`, `staged_quotes.sql`, `welcome_dockets.sql`, `stock_allotment.sql`, `finance_cases.sql`, `payments_delivery.sql`, `hold_cancel.sql`, `employee_management.sql`, `pipeline_reports.sql`, `stock_allotment_pool.sql`, `access_studio_depth.sql`, `catalog_pricing_masters.sql`, `quotes_workbench.sql`, `booking_docs_refunds.sql`, `stock_yard_form22.sql`, `pool_extras.sql`, `finance_claims.sql`, `ops_billing_screens.sql`, `pdi_delivery_flow.sql`, `payroll.sql`, `used_cars_reception.sql`, `lost_sales.sql`, `website_price_booking.sql`). `scripts/localdb/test.sh` runs every file.
 - The live project was migrated with `apply_migration`, which stamps its own version numbers, so
   live version numbers differ from these filenames. `20260918000002`–`000004` are live as
   `20260918101317`, `20260918101353` and `20260918101905`.

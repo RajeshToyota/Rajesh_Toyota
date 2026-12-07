@@ -1,1 +1,6 @@
 project_id = "zayuhrajnaenwuiutcpq"
+
+# Public site online booking: visitors are not signed in; the price session token and Razorpay's
+# signatures authorise each call (see the function's header).
+[functions.website-booking]
+verify_jwt = false

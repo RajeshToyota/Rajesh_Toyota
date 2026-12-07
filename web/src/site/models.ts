@@ -1,5 +1,6 @@
 // The Toyota range on the website. Kept in the code (not read from the catalog) so the public site
-// needs no access to staff data; prices are never shown here, customers ask for an on-road quote.
+// needs no access to staff data. Prices come from the database on the price page (src/site/price.tsx),
+// after the customer gives a mobile number.
 export type BodyType = "Hatchback" | "SUV" | "MPV" | "Sedan" | "Pickup";
 export type CarModel = {
   slug: string;
