@@ -4,10 +4,11 @@ export const SITE = {
   brand: "Rajesh Toyota",
   legalName: "Rajesh Motors",
   tagline: "Authorised Toyota dealer in Rajasthan",
-  salesPhone: "", // e.g. "+91 98xxxxxxxx"
-  servicePhone: "",
+  salesPhone: "+91 91191 99900",
+  servicePhone: "+91 91191 99911",
   whatsapp: "", // digits only with country code, e.g. "9198xxxxxxxx"
-  email: "",
+  email: "tkm.crsales@rajeshmotors.com", // sales
+  serviceEmail: "tkm.crservice@rajeshmotors.com",
   facebook: "",
   instagram: "",
   youtube: "",

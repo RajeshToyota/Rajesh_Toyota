@@ -145,7 +145,12 @@ function Footer() {
         <div>
           <p className="text-lg font-bold text-white">{SITE.brand}</p>
           <p className="mt-2 text-sm">{SITE.tagline}. Sales, service, genuine parts and accessories, finance, insurance and exchange under one roof.</p>
-          {SITE.email && <a href={`mailto:${SITE.email}`} className="mt-3 block text-sm hover:text-white">{SITE.email}</a>}
+          <div className="mt-3 space-y-1 text-sm">
+            {SITE.salesPhone && <a href={telHref(SITE.salesPhone)} className="block hover:text-white">Sales: {SITE.salesPhone}</a>}
+            {SITE.servicePhone && <a href={telHref(SITE.servicePhone)} className="block hover:text-white">Service: {SITE.servicePhone}</a>}
+            {SITE.email && <a href={`mailto:${SITE.email}`} className="block hover:text-white">{SITE.email}</a>}
+            {SITE.serviceEmail && <a href={`mailto:${SITE.serviceEmail}`} className="block hover:text-white">{SITE.serviceEmail}</a>}
+          </div>
         </div>
         <div>
           <p className="text-sm font-semibold uppercase tracking-wider text-white">Cars</p>
@@ -402,6 +407,7 @@ function Service() {
           </div>
           <Aside
             title="Our workshops offer"
+            phone={SITE.servicePhone}
             points={["Toyota-trained technicians", "Genuine parts and oils", "Pick-up and drop on request", "Cashless accident repairs with major insurers"]}
           />
         </div>
@@ -468,7 +474,7 @@ function Exchange() {
   );
 }
 
-function Aside({ title, points }: { title: string; points: string[] }) {
+function Aside({ title, points, phone = SITE.salesPhone }: { title: string; points: string[]; phone?: string }) {
   return (
     <aside className="rounded-2xl bg-slate-50 p-6">
       <p className="font-semibold text-slate-900">{title}</p>
@@ -477,8 +483,8 @@ function Aside({ title, points }: { title: string; points: string[] }) {
           <li key={p} className="flex gap-2"><span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-red-600" />{p}</li>
         ))}
       </ul>
-      {SITE.salesPhone && (
-        <a href={telHref(SITE.salesPhone)} className="mt-6 block text-sm font-semibold text-red-600">Prefer to call? {SITE.salesPhone}</a>
+      {phone && (
+        <a href={telHref(phone)} className="mt-6 block text-sm font-semibold text-red-600">Prefer to call? {phone}</a>
       )}
     </aside>
   );
@@ -538,7 +544,8 @@ function Contact() {
           <aside className="space-y-4 rounded-2xl bg-slate-50 p-6 text-sm">
             {SITE.salesPhone && <p><span className="block text-slate-500">Sales</span><a href={telHref(SITE.salesPhone)} className="text-base font-semibold">{SITE.salesPhone}</a></p>}
             {SITE.servicePhone && <p><span className="block text-slate-500">Service</span><a href={telHref(SITE.servicePhone)} className="text-base font-semibold">{SITE.servicePhone}</a></p>}
-            {SITE.email && <p><span className="block text-slate-500">Email</span><a href={`mailto:${SITE.email}`} className="text-base font-semibold">{SITE.email}</a></p>}
+            {SITE.email && <p><span className="block text-slate-500">Sales email</span><a href={`mailto:${SITE.email}`} className="break-all text-base font-semibold">{SITE.email}</a></p>}
+            {SITE.serviceEmail && <p><span className="block text-slate-500">Service email</span><a href={`mailto:${SITE.serviceEmail}`} className="break-all text-base font-semibold">{SITE.serviceEmail}</a></p>}
             <p><span className="block text-slate-500">Visit</span><Link to="/locations" className="font-semibold text-red-600">Find your nearest showroom →</Link></p>
           </aside>
         </div>
