@@ -9,333 +9,333 @@ export type ModelMedia = {
 
 export const MEDIA: Record<string, ModelMedia> = {
   "glanza": {
-    "car": "https://dealer.toyotabharat.com/dealerV11/images/models/brochure/140.jpg",
+    "car": "/cars/glanza/car.webp",
     "brochure": "https://www.toyotabharat.com/documents/brochures/e-brochure-glanza.pdf",
     "accessoriesBrochure": "https://www.toyotabharat.com/documents/brochures/accessories-brochure-glanza.pdf",
     "colours": [
       {
         "name": "Sportin Red",
-        "image": "https://static3.toyotabharat.com/images/showroom/glanza-v3/colors/opulent_red_2000x1138px.webp"
+        "image": "/cars/glanza/colours/sportin-red.webp"
       },
       {
         "name": "Cafe White",
-        "image": "https://static3.toyotabharat.com/images/showroom/glanza-v3/colors/arctic_white_2000x1138px.webp"
+        "image": "/cars/glanza/colours/cafe-white.webp"
       },
       {
         "name": "Bluish Black",
-        "image": "https://static3.toyotabharat.com/images/showroom/glanza-v3/colors/bluish_black_2000x1138px.webp"
+        "image": "/cars/glanza/colours/bluish-black.webp"
       },
       {
         "name": "Digital Teal Green",
-        "image": "https://static3.toyotabharat.com/images/showroom/glanza-v3/colors/digital_teal_2000x1138px.webp"
+        "image": "/cars/glanza/colours/digital-teal-green.webp"
       },
       {
         "name": "Gaming Grey",
-        "image": "https://static3.toyotabharat.com/images/showroom/glanza-v3/colors/grandeur_grey_2000x1138px.webp"
+        "image": "/cars/glanza/colours/gaming-grey.webp"
       },
       {
         "name": "Insta Blue",
-        "image": "https://static3.toyotabharat.com/images/showroom/glanza-v3/colors/midnight_blue_2000x1138px.webp"
+        "image": "/cars/glanza/colours/insta-blue.webp"
       },
       {
         "name": "Enticing Silver",
-        "image": "https://static3.toyotabharat.com/images/showroom/glanza-v3/colors/splendid_silver_2000x1138px.webp"
+        "image": "/cars/glanza/colours/enticing-silver.webp"
       }
     ]
   },
   "urban-cruiser-taisor": {
-    "car": "https://dealer.toyotabharat.com/dealerV11/images/models/brochure/145.jpg",
+    "car": "/cars/urban-cruiser-taisor/car.webp",
     "brochure": "https://www.toyotabharat.com/documents/brochures/urban-cruiser-taisor/e-brochure-uc-taisor.pdf",
     "accessoriesBrochure": "https://www.toyotabharat.com/documents/brochures/urban-cruiser-taisor/acc-brochure-urbancruiser-taisor.pdf",
     "colours": []
   },
   "urban-cruiser-hyryder": {
-    "car": "https://dealer.toyotabharat.com/dealerV11/images/models/brochure/141.jpg",
+    "car": "/cars/urban-cruiser-hyryder/car.webp",
     "brochure": "https://www.toyotabharat.com/documents/brochures/e-brochure-urbancruiser-hyryder.pdf",
     "accessoriesBrochure": "https://www.toyotabharat.com/documents/brochures/hyryder-accessories-brochure.pdf",
     "colours": [
       {
         "name": "Cafe White",
-        "image": "https://static.toyotabharat.com/images/showroom/urbancruiser-hyryder/colors/cafe-white.webp"
+        "image": "/cars/urban-cruiser-hyryder/colours/cafe-white.webp"
       },
       {
         "name": "Enticing Silver",
-        "image": "https://static.toyotabharat.com/images/showroom/urbancruiser-hyryder/colors/enticing-silver.webp"
+        "image": "/cars/urban-cruiser-hyryder/colours/enticing-silver.webp"
       },
       {
         "name": "Gaming Grey",
-        "image": "https://static.toyotabharat.com/images/showroom/urbancruiser-hyryder/colors/gaming-grey.webp"
+        "image": "/cars/urban-cruiser-hyryder/colours/gaming-grey.webp"
       },
       {
         "name": "Midnight Black",
-        "image": "https://static.toyotabharat.com/images/showroom/urbancruiser-hyryder/colors/midnight-black.webp"
+        "image": "/cars/urban-cruiser-hyryder/colours/midnight-black.webp"
       },
       {
         "name": "Cave Black",
-        "image": "https://static.toyotabharat.com/images/showroom/urbancruiser-hyryder/colors/cave-black.webp"
+        "image": "/cars/urban-cruiser-hyryder/colours/cave-black.webp"
       },
       {
         "name": "Speedy Blue",
-        "image": "https://static.toyotabharat.com/images/showroom/urbancruiser-hyryder/colors/speedy-blue.webp"
+        "image": "/cars/urban-cruiser-hyryder/colours/speedy-blue.webp"
       },
       {
         "name": "Sportin Red",
-        "image": "https://static.toyotabharat.com/images/showroom/urbancruiser-hyryder/colors/sporting-red.webp"
+        "image": "/cars/urban-cruiser-hyryder/colours/sportin-red.webp"
       },
       {
         "name": "Cafe White with Midnight Black",
-        "image": "https://static.toyotabharat.com/images/showroom/urbancruiser-hyryder/colors/cafe-white-midnight-black.webp"
+        "image": "/cars/urban-cruiser-hyryder/colours/cafe-white-with-midnight-black.webp"
       },
       {
         "name": "Enticing Silver with Midnight Black",
-        "image": "https://static.toyotabharat.com/images/showroom/urbancruiser-hyryder/colors/enticing-silver-midnight.webp"
+        "image": "/cars/urban-cruiser-hyryder/colours/enticing-silver-with-midnight-black.webp"
       },
       {
         "name": "Speedy Blue with Midnight Black",
-        "image": "https://static.toyotabharat.com/images/showroom/urbancruiser-hyryder/colors/speedy-blue-midnight-black.webp"
+        "image": "/cars/urban-cruiser-hyryder/colours/speedy-blue-with-midnight-black.webp"
       },
       {
         "name": "Sportin Red with Midnight Black",
-        "image": "https://static.toyotabharat.com/images/showroom/urbancruiser-hyryder/colors/sporting-red-midnight-black.webp"
+        "image": "/cars/urban-cruiser-hyryder/colours/sportin-red-with-midnight-black.webp"
       }
     ]
   },
   "urban-cruiser-ebella": {
-    "car": "https://dealer.toyotabharat.com/dealerV11/images/models/brochure/146.jpg",
+    "car": "/cars/urban-cruiser-ebella/car.webp",
     "brochure": "https://www.toyotabharat.com/documents/brochures/e-brochure-urbancruiser-ebella.pdf",
     "accessoriesBrochure": "https://www.toyotabharat.com/documents/brochures/urbancruiser-ebella-accessory-brochure.pdf",
     "colours": [
       {
         "name": "Cafe White",
-        "image": "https://static3.toyotabharat.com/images/showroom/a32/colors/Artic-White-MT-1050x350.webp"
+        "image": "/cars/urban-cruiser-ebella/colours/cafe-white.webp"
       },
       {
         "name": "Bluish Black",
-        "image": "https://static3.toyotabharat.com/images/showroom/a32/colors/Bluish-Black-MT-1050x350.webp"
+        "image": "/cars/urban-cruiser-ebella/colours/bluish-black.webp"
       },
       {
         "name": "Gaming Grey",
-        "image": "https://static3.toyotabharat.com/images/showroom/a32/colors/Grandeur-Grey-MT-1050x350.webp"
+        "image": "/cars/urban-cruiser-ebella/colours/gaming-grey.webp"
       },
       {
         "name": "Enticing Silver",
-        "image": "https://static3.toyotabharat.com/images/showroom/a32/colors/Splendid-Silver-MT-1050x350.webp"
+        "image": "/cars/urban-cruiser-ebella/colours/enticing-silver.webp"
       },
       {
         "name": "Sportin Red",
-        "image": "https://static3.toyotabharat.com/images/showroom/a32/colors/Opulent-Red-MT-1050x350.webp"
+        "image": "/cars/urban-cruiser-ebella/colours/sportin-red.webp"
       },
       {
         "name": "Cafe White Dual Tone",
-        "image": "https://static3.toyotabharat.com/images/showroom/a32/colors/Artic-White%20DT-1050x350.webp"
+        "image": "/cars/urban-cruiser-ebella/colours/cafe-white-dual-tone.webp"
       },
       {
         "name": "Sportin Red Dual Tone",
-        "image": "https://static3.toyotabharat.com/images/showroom/a32/colors/Opulent-Red-DT-1050x350.webp"
+        "image": "/cars/urban-cruiser-ebella/colours/sportin-red-dual-tone.webp"
       },
       {
         "name": "Land Breeze Green Dual Tone",
-        "image": "https://static3.toyotabharat.com/images/showroom/a32/colors/Landbreeze-Green-DT-1050x350.webp"
+        "image": "/cars/urban-cruiser-ebella/colours/land-breeze-green-dual-tone.webp"
       },
       {
         "name": "Enticing Silver Dual Tone",
-        "image": "https://static3.toyotabharat.com/images/showroom/a32/colors/Splendid-Silver-DT-1050x350.webp"
+        "image": "/cars/urban-cruiser-ebella/colours/enticing-silver-dual-tone.webp"
       }
     ]
   },
   "rumion": {
-    "car": "https://dealer.toyotabharat.com/dealerV11/images/models/brochure/143.jpg",
+    "car": "/cars/rumion/car.webp",
     "brochure": "https://www.toyotabharat.com/documents/brochures/e-brochure-rumion.pdf",
     "accessoriesBrochure": "https://www.toyotabharat.com/documents/brochures/rumion-accessory-brochure.pdf",
     "colours": [
       {
         "name": "Spunky Blue",
-        "image": "https://static3.toyotabharat.com/images/showroom/rumion/car-color/monotone/spunky-blue.webp"
+        "image": "/cars/rumion/colours/spunky-blue.webp"
       },
       {
         "name": "Rustic Brown",
-        "image": "https://static3.toyotabharat.com/images/showroom/rumion/car-color/monotone/rustic-brown.webp"
+        "image": "/cars/rumion/colours/rustic-brown.webp"
       },
       {
         "name": "Iconic Grey",
-        "image": "https://static3.toyotabharat.com/images/showroom/rumion/car-color/monotone/iconic-grey.webp"
+        "image": "/cars/rumion/colours/iconic-grey.webp"
       },
       {
         "name": "Cafe White",
-        "image": "https://static3.toyotabharat.com/images/showroom/rumion/car-color/monotone/cafe-white.webp"
+        "image": "/cars/rumion/colours/cafe-white.webp"
       },
       {
         "name": "Enticing Silver",
-        "image": "https://static3.toyotabharat.com/images/showroom/rumion/car-color/monotone/enticing-silver.webp"
+        "image": "/cars/rumion/colours/enticing-silver.webp"
       },
       {
         "name": "Midnight Black",
-        "image": "https://static3.toyotabharat.com/images/showroom/rumion/car-color/monotone/midnight-black.webp"
+        "image": "/cars/rumion/colours/midnight-black.webp"
       }
     ]
   },
   "innova-crysta": {
-    "car": "https://dealer.toyotabharat.com/dealerV11/images/models/brochure/117.jpg",
+    "car": "/cars/innova-crysta/car.webp",
     "brochure": "https://www.toyotabharat.com/documents/brochures/innova-mmc/e-brochure-innova-crysta.pdf",
     "accessoriesBrochure": "https://www.toyotabharat.com/documents/brochures/innova-mmc/inc-accessory-brochure.pdf",
     "colours": [
       {
         "name": "Platinum White Pearl",
-        "image": "https://static3.toyotabharat.com/images/showroom/innova-mmc/white-pearl-crystal-color-1600x600.webp"
+        "image": "/cars/innova-crysta/colours/platinum-white-pearl.webp"
       },
       {
         "name": "Super White",
-        "image": "https://static3.toyotabharat.com/images/showroom/innova-mmc/super-white-color-1600x600.webp"
+        "image": "/cars/innova-crysta/colours/super-white.webp"
       },
       {
         "name": "Attitude Black Mica",
-        "image": "https://static3.toyotabharat.com/images/showroom/innova-mmc/attitude-black-color-1600x600.webp"
+        "image": "/cars/innova-crysta/colours/attitude-black-mica.webp"
       }
     ]
   },
   "innova-hycross": {
-    "car": "https://dealer.toyotabharat.com/dealerV11/images/models/brochure/142.jpg",
+    "car": "/cars/innova-hycross/car.webp",
     "brochure": "https://www.toyotabharat.com/documents/brochures/e-brochure-hycross.pdf",
     "accessoriesBrochure": null,
     "colours": [
       {
         "name": "Blackish Ageha Glass Flake",
-        "image": "https://static3.toyotabharat.com/images/showroom/innova-hycross-v2/colour-blackish-ageha-1600x910.webp"
+        "image": "/cars/innova-hycross/colours/blackish-ageha-glass-flake.webp"
       },
       {
         "name": "Attitude Black Mica",
-        "image": "https://static3.toyotabharat.com/images/showroom/innova-hycross-v2/colour-attitude-black-1600x910.webp"
+        "image": "/cars/innova-hycross/colours/attitude-black-mica.webp"
       },
       {
         "name": "Silver Metallic",
-        "image": "https://static3.toyotabharat.com/images/showroom/innova-hycross-v2/colour-silver-metallic-1600x910.webp"
+        "image": "/cars/innova-hycross/colours/silver-metallic.webp"
       },
       {
         "name": "Platinum White Pearl",
-        "image": "https://static3.toyotabharat.com/images/showroom/innova-hycross-v2/colour-platinum-white-pearl-1600x910.webp"
+        "image": "/cars/innova-hycross/colours/platinum-white-pearl.webp"
       },
       {
         "name": "Super White",
-        "image": "https://static3.toyotabharat.com/images/showroom/innova-hycross-v2/colour-super-white-1600x910.webp"
+        "image": "/cars/innova-hycross/colours/super-white.webp"
       }
     ]
   },
   "fortuner": {
-    "car": "https://dealer.toyotabharat.com/dealerV11/images/models/brochure/131.jpg",
+    "car": "/cars/fortuner/car.webp",
     "brochure": "https://www.toyotabharat.com/documents/brochures/fortuner-mmc/combined-brochure-mobile.pdf",
     "accessoriesBrochure": "https://www.toyotabharat.com/documents/brochures/fortuner-mmc/fortuner-accessory-brochure.pdf",
     "colours": [
       {
         "name": "Platinum White Pearl",
-        "image": "https://static3.toyotabharat.com/images/showroom/fortuner/fortuner-mmc/car-001.webp"
+        "image": "/cars/fortuner/colours/platinum-white-pearl.webp"
       },
       {
         "name": "Sparkling Black Crystal Shine",
-        "image": "https://static3.toyotabharat.com/images/showroom/fortuner/fortuner-mmc/car-01.webp"
+        "image": "/cars/fortuner/colours/sparkling-black-crystal-shine.webp"
       },
       {
         "name": "Super White",
-        "image": "https://static3.toyotabharat.com/images/showroom/fortuner/fortuner-mmc/car-03.webp"
+        "image": "/cars/fortuner/colours/super-white.webp"
       },
       {
         "name": "Attitude Black",
-        "image": "https://static3.toyotabharat.com/images/showroom/fortuner/fortuner-mmc/car-04.webp"
+        "image": "/cars/fortuner/colours/attitude-black.webp"
       },
       {
         "name": "Avant Garde Bronze",
-        "image": "https://static3.toyotabharat.com/images/showroom/fortuner/fortuner-mmc/car-05.webp"
+        "image": "/cars/fortuner/colours/avant-garde-bronze.webp"
       }
     ]
   },
   "hilux": {
-    "car": "https://dealer.toyotabharat.com/dealerV11/images/models/brochure/147.jpg",
+    "car": "/cars/hilux/car.webp",
     "brochure": "https://www.toyotabharat.com/documents/brochures/e-brochure-hilux.pdf",
     "accessoriesBrochure": "https://www.toyotabharat.com/documents/brochures/accessories-brochure-hilux.pdf",
     "colours": [
       {
         "name": "Sulphur Metallic",
-        "image": "https://static3.toyotabharat.com/images/showroom/hilux-v1/colors/car-sulphur-metallic-1349x759.webp"
+        "image": "/cars/hilux/colours/sulphur-metallic.webp"
       },
       {
         "name": "Emotional Red",
-        "image": "https://static3.toyotabharat.com/images/showroom/hilux-v1/colors/car-emotional-red-1349x759.webp"
+        "image": "/cars/hilux/colours/emotional-red.webp"
       },
       {
         "name": "Platinum Pearl White Metallic",
-        "image": "https://static3.toyotabharat.com/images/showroom/hilux-v1/colors/car-platinum-pearl-white-metallic-1349x759.webp"
+        "image": "/cars/hilux/colours/platinum-pearl-white-metallic.webp"
       },
       {
         "name": "Ash",
-        "image": "https://static3.toyotabharat.com/images/showroom/hilux-v1/colors/car-ash-1349x759.webp"
+        "image": "/cars/hilux/colours/ash.webp"
       },
       {
         "name": "Attitude Black",
-        "image": "https://static3.toyotabharat.com/images/showroom/hilux-v1/colors/car-attitude-black-1349x759.webp"
+        "image": "/cars/hilux/colours/attitude-black.webp"
       },
       {
         "name": "Super White",
-        "image": "https://static3.toyotabharat.com/images/showroom/hilux-v1/colors/car-super-white-1349x759.webp"
+        "image": "/cars/hilux/colours/super-white.webp"
       }
     ]
   },
   "camry-hybrid": {
-    "car": "https://dealer.toyotabharat.com/dealerV11/images/models/brochure/129.jpg",
+    "car": "/cars/camry-hybrid/car.webp",
     "brochure": "https://www.toyotabharat.com/documents/brochures/e-brochure-camry-hybrid.pdf",
     "accessoriesBrochure": null,
     "colours": [
       {
         "name": "Platinum White Pearl",
-        "image": "https://static.toyotabharat.com/images/showroom/new-camry/platinum-white-1920x850.webp"
+        "image": "/cars/camry-hybrid/colours/platinum-white-pearl.webp"
       },
       {
         "name": "Precious Metal",
-        "image": "https://static.toyotabharat.com/images/showroom/new-camry/precious-metal-1920x850.webp"
+        "image": "/cars/camry-hybrid/colours/precious-metal.webp"
       },
       {
         "name": "Cement Grey",
-        "image": "https://static.toyotabharat.com/images/showroom/new-camry/cement-grey-1920x850.webp"
+        "image": "/cars/camry-hybrid/colours/cement-grey.webp"
       },
       {
         "name": "Attitude Black",
-        "image": "https://static.toyotabharat.com/images/showroom/new-camry/attitude-black-1920x850.webp"
+        "image": "/cars/camry-hybrid/colours/attitude-black.webp"
       },
       {
         "name": "Dark Blue",
-        "image": "https://static.toyotabharat.com/images/showroom/new-camry/dark-blue-1920x850.webp"
+        "image": "/cars/camry-hybrid/colours/dark-blue.webp"
       },
       {
         "name": "Emotional Red",
-        "image": "https://static.toyotabharat.com/images/showroom/new-camry/emotional-red-1920x850.webp"
+        "image": "/cars/camry-hybrid/colours/emotional-red.webp"
       }
     ]
   },
   "vellfire": {
-    "car": "https://dealer.toyotabharat.com/dealerV11/images/models/brochure/135.jpg",
+    "car": "/cars/vellfire/car.webp",
     "brochure": null,
     "accessoriesBrochure": null,
     "colours": [
       {
         "name": "Platinum White Pearl",
-        "image": "https://static3.toyotabharat.com/images/showroom/vellfire/colors/new-vellfire-white.webp"
+        "image": "/cars/vellfire/colours/platinum-white-pearl.webp"
       },
       {
         "name": "Black",
-        "image": "https://static3.toyotabharat.com/images/showroom/vellfire/colors/new-vellfire-black.webp"
+        "image": "/cars/vellfire/colours/black.webp"
       }
     ]
   },
   "land-cruiser-300": {
-    "car": "https://dealer.toyotabharat.com/dealerV11/images/models/brochure/144.jpg",
+    "car": "/cars/land-cruiser-300/car.webp",
     "brochure": "https://www.toyotabharat.com/documents/brochures/e-brochure-lc-300.pdf",
     "accessoriesBrochure": null,
     "colours": [
       {
         "name": "Precious White Pearl",
-        "image": "https://static3.toyotabharat.com/images/showroom/lc300/lc300-LX-EXT-W-1250x750.webp"
+        "image": "/cars/land-cruiser-300/colours/precious-white-pearl.webp"
       },
       {
         "name": "Attitude Black",
-        "image": "https://static3.toyotabharat.com/images/showroom/lc300/lc300-LX-EXT-B-1250x750.webp"
+        "image": "/cars/land-cruiser-300/colours/attitude-black.webp"
       }
     ]
   }

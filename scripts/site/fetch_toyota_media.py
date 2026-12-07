@@ -16,6 +16,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.request
 
 
@@ -114,13 +115,25 @@ MODELS = {
 UA = {"User-Agent": "Mozilla/5.0"}
 
 
-def fetch(url):
-    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
-        return r.read()
+def fetch(url, tries=6):
+    # Toyota's image servers answer 502 now and then: try again with a growing pause.
+    for n in range(tries):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
+                return r.read()
+        except Exception:  # noqa: BLE001
+            if n == tries - 1:
+                raise
+            time.sleep(1.5 * (n + 1))
 
 
-def save_webp(data, path, width):
+def save_webp(url, path, width):
+    """Copy a picture as webp, at most `width` wide. A picture already copied is kept (delete it to refresh)."""
     from PIL import Image  # only needed with --download
+
+    if os.path.exists(path):
+        return
+    data = fetch(url)
 
     img = Image.open(io.BytesIO(data))
     img = img.convert("RGBA") if img.mode in ("P", "LA", "RGBA") else img.convert("RGB")
@@ -144,13 +157,13 @@ def main():
                  "colours": [{"name": n, "image": u} for n, u in m["colours"]]}
         if download:
             try:
-                save_webp(fetch(car_url), os.path.join(PUBLIC, slug, "car.webp"), 1000)
+                save_webp(car_url, os.path.join(PUBLIC, slug, "car.webp"), 1000)
                 entry["car"] = f"/cars/{slug}/car.webp"
             except Exception as e:  # noqa: BLE001
                 failures.append(f"{slug} car: {e}")
             for c in entry["colours"]:
                 try:
-                    save_webp(fetch(c["image"]), os.path.join(PUBLIC, slug, "colours", f"{file_slug(c['name'])}.webp"), 1200)
+                    save_webp(c["image"], os.path.join(PUBLIC, slug, "colours", f"{file_slug(c['name'])}.webp"), 1200)
                     c["image"] = f"/cars/{slug}/colours/{file_slug(c['name'])}.webp"
                 except Exception as e:  # noqa: BLE001
                     failures.append(f"{slug} {c['name']}: {e}")
