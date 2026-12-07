@@ -20,6 +20,7 @@ type Variant = {
   fuel: string | null;
   transmission: string | null;
   ex_showroom: number;
+  booking_amount: number;
   insurance_options: Record<string, number>;
   extended_warranty: number | null;
   special_registration: boolean;
@@ -27,7 +28,7 @@ type Variant = {
   offers: Offer[];
   accessories: Accessory[];
 };
-type Catalogue = { model: { id: string; name: string }; as_of: string; booking_amount: number; variants: Variant[] };
+type Catalogue = { model: { id: string; name: string }; as_of: string; variants: Variant[] };
 type Line = { type: string; label: string; amount: number };
 type Quote = {
   model: string;
@@ -39,6 +40,7 @@ type Quote = {
   savings: number;
   ex_showroom: number;
   total: number;
+  booking_amount: number; // by ex-showroom slab, set in the database
 };
 type Choices = {
   variant_id: string;
@@ -435,10 +437,10 @@ function Builder({ catalogue, session, onExpired }: { catalogue: Catalogue; sess
 
           {quote && !booking && (
             <div className="mt-5 space-y-2">
-              {catalogue.booking_amount > 0 && (
+              {Number(quote.booking_amount) > 0 && (
                 <button type="button" onClick={() => setBooking(true)} disabled={quoting || Boolean(quoteError)}
                   className="w-full rounded-lg bg-red-600 px-5 py-3 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-60">
-                  Book online for {inr(catalogue.booking_amount)}
+                  Book online for {inr(quote.booking_amount)}
                 </button>
               )}
               <Link to={`/test-drive?model=${encodeURIComponent(catalogue.model.name)}`}
@@ -449,7 +451,7 @@ function Builder({ catalogue, session, onExpired }: { catalogue: Catalogue; sess
             </div>
           )}
           {quote && booking && (
-            <BookPanel session={session} choices={choices} quote={quote} amount={catalogue.booking_amount}
+            <BookPanel session={session} choices={choices} quote={quote} amount={quote.booking_amount}
               onCancel={() => setBooking(false)} onExpired={onExpired} />
           )}
         </div>

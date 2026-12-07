@@ -3,6 +3,7 @@
 --   - the quote is calculate_price's, with no dealer discount, coupon or MR, and never shows margins
 --   - offers follow what the customer qualifies for; one per exclusive group; non-customer-facing lines never apply
 --   - the last quote is kept on the lead; the same mobile reuses its lead
+--   - booking amount by ex-showroom slab (5,100 / 11,000 / 1,00,000)
 --   - only the service role (edge function) books; a paid booking raises a 'booking' lead once, at the right amount
 --   psql -v ON_ERROR_STOP=1 -f supabase/tests/website_price_booking.sql
 begin;
@@ -49,7 +50,7 @@ declare
 begin
   if jsonb_array_length(c->'variants') = 0 then raise exception 'no variants'; end if;
   if jsonb_array_length(v->'colours') = 0 then raise exception 'no colours'; end if;
-  if (c->>'booking_amount')::numeric <> 21000 then raise exception 'booking amount'; end if;
+  if (v->>'booking_amount')::numeric <> 5100 then raise exception 'booking amount %', v->>'booking_amount'; end if;
   if (select count(*) from jsonb_array_elements(v->'offers')) <> 3 then raise exception 'expected 3 customer offers, got %', v->'offers'; end if;
   if (v->'offers')::text like '%TFS%' then raise exception 'dealer-only line shown'; end if;
   if c::text ~* 'margin|purchase' then raise exception 'catalogue leaks margin'; end if;
@@ -78,6 +79,7 @@ begin
     raise exception 'insurance shown when the customer chose none';
   end if;
   if (q1->>'total')::numeric <= (q1->>'ex_showroom')::numeric then raise exception 'on-road below ex-showroom'; end if;
+  if (q1->>'booking_amount')::numeric <> 5100 then raise exception 'quote booking amount %', q1->>'booking_amount'; end if;
 end $$;
 
 select pg_temp.expect_error($$select website_price_quote((select v::uuid from t where k = 'token'),
@@ -128,6 +130,14 @@ begin
   end if;
 end $$;
 
+-- Booking amount slabs on ex-showroom: up to 25 lakh 5,100; up to 50 lakh 11,000; above 1,00,000.
+do $$ begin
+  if website_booking_amount_for(2500000) <> 5100 or website_booking_amount_for(2500001) <> 11000
+     or website_booking_amount_for(5000000) <> 11000 or website_booking_amount_for(5000001) <> 100000 then
+    raise exception 'booking slabs wrong';
+  end if;
+end $$;
+
 -- ===== Edge function (service role) =====
 insert into t select 'outlet', id::text from outlets where is_active order by name limit 1;
 set local role service_role;
@@ -141,14 +151,14 @@ insert into t select 'b', website_booking_start((select v::uuid from t where k =
 select website_booking_set_order(((select v::jsonb from t where k = 'b')->>'id')::uuid, 'order_TEST1');
 
 select pg_temp.expect_error($$select website_booking_paid('order_TEST1', 'pay_TEST1', 100)$$, 'does not match');
-select website_booking_paid('order_TEST1', 'pay_TEST1', 2100000);
-select website_booking_paid('order_TEST1', 'pay_TEST1', 2100000);
+select website_booking_paid('order_TEST1', 'pay_TEST1', 510000);
+select website_booking_paid('order_TEST1', 'pay_TEST1', 510000);
 reset role;
 
 do $$
 declare b jsonb := (select v::jsonb from t where k = 'b');
 begin
-  if (b->>'amount')::numeric <> 21000 or b->>'ref' not like 'RTW%' then raise exception 'booking start %', b; end if;
+  if (b->>'amount')::numeric <> 5100 or b->>'ref' not like 'RTW%' then raise exception 'booking start %', b; end if;
   if (select count(*) from website_leads where kind = 'booking') <> 1 then raise exception 'expected one booking lead'; end if;
   if (select status from website_bookings) <> 'paid' then raise exception 'not paid'; end if;
 end $$;

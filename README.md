@@ -66,7 +66,8 @@ One build serves both, as on techwheels.in (`web/src/main.tsx` picks by path):
   - Offers need a scheme category in Masters → Schemes: a line with no category and an exclusive group is
     kept off the website. Accessories appear only when marked Top or Pack in Masters → Accessories.
   - Booking: the `website-booking` edge function (`verify_jwt = false`) prices again, opens a Razorpay
-    order for `pricing_config.website_booking_amount` (₹21,000 to start), checks Checkout's signature,
+    order for the booking amount by ex-showroom (colour extra included): up to ₹25 lakh ₹5,100, up to ₹50 lakh
+    ₹11,000, above ₹1,00,000 (`pricing_config` `website_booking_slab*` rows, migration `20261208000002`), checks Checkout's signature,
     captures and marks it paid; a paid booking is a new `booking` lead with the payment. Secrets:
     `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, and `RAZORPAY_WEBHOOK_SECRET` for the webhook (Razorpay →
     Webhooks → `https://<project>.supabase.co/functions/v1/website-booking`, events `payment.captured`
@@ -162,4 +163,5 @@ engine in `supabase/migrations/` (Phase 1) for the shared `calculate_price` impl
   - `20261120000001` → `20261120103858` lost_sales_saved_dumps (uploaded RTO / enquiry dumps are saved; comments stripped)
   - `20261120020001` → `20261120110120` lost_sales_officer_enquiries (total enquiries per sales officer)
   - `20261208000001` → `20261207094625` website_price_booking (on-road price and online booking on the website); edge function `website-booking` deployed with verify_jwt off
+  - `20261208000002` → `20261207095158` website_booking_slabs (booking amount by ex-showroom slab)
   - The us-east-1 fallback (`dvcjynxvqpcydcphdcst`) does not have these.
