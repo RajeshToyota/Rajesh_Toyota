@@ -87,4 +87,8 @@ export const phaseRoutes: { path: string; module?: string; Component: ComponentT
 
   // Lost to Competition: RTO registration dump matched to the enquiry dump on mobile number
   { path: "/reports/lost-sales", module: "rpt_lost_sales", Component: lazy(() => import("@/pages/crm/LostSales")) },
+
+  // Techwheels' RTO Lost Sales and RTO Pincode Sales, over the same RTO dumps (pages/crm/rto)
+  { path: "/reports/rto-lost-sales", module: "rpt_rto_lost_sales", Component: lazy(() => import("@/pages/crm/rto/RtoLostSalesPage")) },
+  { path: "/reports/rto-pincode-sales", module: "rpt_rto_pincode", Component: lazy(() => import("@/pages/crm/rto/RtoPincodeSalesPage")) },
 ];
