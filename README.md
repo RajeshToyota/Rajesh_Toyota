@@ -164,4 +164,5 @@ engine in `supabase/migrations/` (Phase 1) for the shared `calculate_price` impl
   - `20261120020001` → `20261120110120` lost_sales_officer_enquiries (total enquiries per sales officer)
   - `20261208000001` → `20261207094625` website_price_booking (on-road price and online booking on the website); edge function `website-booking` deployed with verify_jwt off
   - `20261208000002` → `20261207095158` website_booking_slabs (booking amount by ex-showroom slab)
+  - `20261208000003` → `20261207102715` schemes_dec_2026 (TKM North 2 December 2026 scheme letter: Hyryder, Taisor, Rumion, Camry, Vellfire, LC ZX; 1–31 Dec)
   - The us-east-1 fallback (`dvcjynxvqpcydcphdcst`) does not have these.
