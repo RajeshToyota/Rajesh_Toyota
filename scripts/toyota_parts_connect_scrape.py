@@ -1,6 +1,6 @@
 # Scrapes the Accessories category of toyotapartsconnect.in (part no, name, price, picture URL)
 # and which car models each part is listed for. Usage: python3 scripts/toyota_parts_connect_scrape.py out.json
-# Resumable: re-running with the same file skips models already fetched. Used for migration 20261208000004.
+# Resumable: re-running with the same file skips models already fetched. Used for migration 20261208000006.
 import re, sys, json, time, html, urllib.request, urllib.parse, http.cookiejar
 BASE='https://www.toyotapartsconnect.in'
 CAT='/product-catalog?category-id=qql%2fwt2H2ZZvTqoauouarA%3d%3d&hash=1594FDEB985F661B3626DD3714EF64117DF576D4F4CF188DDA275BC650CF6AB6'
