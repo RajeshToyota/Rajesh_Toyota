@@ -10,6 +10,7 @@ export type Line = {
   prev_my_tkm_share: number | null;
   prev_my_dealer_share: number | null;
   is_customer_facing: boolean;
+  is_foc: boolean;
 };
 export type Scheme = {
   id: string;
@@ -39,4 +40,5 @@ export const emptyLine = (): Line => ({
   prev_my_tkm_share: null,
   prev_my_dealer_share: null,
   is_customer_facing: true,
+  is_foc: false,
 });
