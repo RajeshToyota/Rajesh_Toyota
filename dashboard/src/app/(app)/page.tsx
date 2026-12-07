@@ -45,7 +45,7 @@ export default async function DashboardHome({ searchParams }: { searchParams: Pr
     refundsOverdue,
     financeOpen,
   ] = await Promise.all([
-    supabase.from("outlets").select("id, name").eq("is_active", true).order("name"),
+    supabase.from("outlets").select("id, name").eq("is_active", true).order("sort_order").order("name"),
     loadActivity(supabase, period.from, period.to, outletId),
     loadSnapshot(supabase, outletId),
     loadAgeing(supabase, outletId),

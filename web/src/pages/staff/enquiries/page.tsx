@@ -55,7 +55,7 @@ export default async function EnquiriesPage({
   const canAssign = employee?.roleRank != null && employee.roleRank <= ASSIGN_MAX_RANK;
 
   const [{ data: outlets }, { data: employees }] = await Promise.all([
-    supabase.from("outlets").select("id, name").eq("is_active", true).order("name"),
+    supabase.from("outlets").select("id, name").eq("is_active", true).order("sort_order").order("name"),
     supabase.from("employees").select("id, name, roles(rank)").eq("is_active", true).order("name"),
   ]);
 

@@ -11,6 +11,6 @@ export default async function StockImportPage() {
     .from("outlets")
     .select("id, name, city, ctdms_dealer_code")
     .eq("is_active", true)
-    .order("name");
+    .order("sort_order").order("name");
   return <StockImportPanel outlets={outlets ?? []} defaultOutletId={employee?.outletId ?? null} />;
 }

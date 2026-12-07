@@ -15,7 +15,7 @@ export default async function VnaPage({ searchParams }: { searchParams: Promise<
   const supabase = await createClient();
   const [{ data: config }, { data: outlets }, { data, error }] = await Promise.all([
     supabase.from("pool_config").select("*").maybeSingle(),
-    supabase.from("outlets").select("id, name").eq("is_active", true).order("name"),
+    supabase.from("outlets").select("id, name").eq("is_active", true).order("sort_order").order("name"),
     supabase.rpc("pool_vna_demand", { p_outlet_id: outlet }),
   ]);
   const rows = (data ?? []) as VnaRow[];

@@ -30,7 +30,7 @@ export default async function StockAgeingPage({ searchParams }: { searchParams: 
   const supabase = await createClient();
   const source = params.source === "transit" || params.source === "physical" ? params.source : null;
   const [{ data: outlets }, all] = await Promise.all([
-    supabase.from("outlets").select("id, name").order("name"),
+    supabase.from("outlets").select("id, name").order("sort_order").order("name"),
     loadAgeing(supabase, null),
   ]);
   const rows = source ? all.filter((r) => r.source === source) : all;

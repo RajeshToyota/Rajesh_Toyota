@@ -8,7 +8,7 @@ type Client = Awaited<ReturnType<typeof createClient>>;
 export async function staffOptions(supabase: Client, employee: CurrentEmployee | null) {
   const [{ data: roles }, { data: outlets }, { data: staff }] = await Promise.all([
     supabase.from("roles").select("id, name, rank").order("rank").order("name"),
-    supabase.from("outlets").select("id, name").eq("is_active", true).order("name"),
+    supabase.from("outlets").select("id, name").eq("is_active", true).order("sort_order").order("name"),
     supabase.from("employees").select("id, name, designation, roles(name)").eq("is_active", true).order("name"),
   ]);
   const topRoleAllowed = employee?.roleRank != null && employee.roleRank <= 1;

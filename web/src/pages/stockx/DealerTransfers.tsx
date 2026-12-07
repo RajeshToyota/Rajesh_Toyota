@@ -110,7 +110,7 @@ function NewTransfer() {
   const masters = useQuery(async () => {
     const [dealers, outlets, variants, colors] = await Promise.all([
       supabase.from("other_dealers").select("id, name").eq("is_active", true).order("name"),
-      supabase.from("outlets").select("id, name").eq("is_active", true).order("name"),
+      supabase.from("outlets").select("id, name").eq("is_active", true).order("sort_order").order("name"),
       supabase.from("variants").select("id, name, tkm_suffix_code").eq("is_active", true).order("name"),
       supabase.from("colors").select("id, name").order("name"),
     ]);

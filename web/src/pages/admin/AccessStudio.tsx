@@ -57,7 +57,7 @@ export default function AccessStudio() {
         .order("sort_order"),
       supabase.from("roles").select("id, name, rank, department_code").order("rank").order("name"),
       supabase.from("employees").select("id, name, role_id, is_active, outlet_id").eq("is_active", true).order("name"),
-      supabase.from("outlets").select("id, name").order("name"),
+      supabase.from("outlets").select("id, name").order("sort_order").order("name"),
       supabase.from("financiers").select("id, name").eq("is_active", true).order("name"),
       supabase.from("departments").select("code, name").eq("is_active", true).order("sort_order"),
     ]);

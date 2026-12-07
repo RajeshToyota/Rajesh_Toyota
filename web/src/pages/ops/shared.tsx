@@ -35,7 +35,7 @@ export function StageChip({ stage, state }: { stage: string; state?: StageState 
 export type Outlet = { id: string; name: string };
 
 export function useOutlets() {
-  return useQuery(async () => must(await supabase.from("outlets").select("id, name").eq("is_active", true).order("name")) as Outlet[], []);
+  return useQuery(async () => must(await supabase.from("outlets").select("id, name").eq("is_active", true).order("sort_order").order("name")) as Outlet[], []);
 }
 
 export function OutletPicker({ value, onChange }: { value: string; onChange: (v: string) => void }) {

@@ -129,7 +129,7 @@ type Cell = {
 // customer (logged, with a warning when the slot has changed since).
 export function DeliveryDayBoard() {
   const me = useCurrentEmployee();
-  const outlets = useQuery(async () => must(await supabase.from("outlets").select("id, name").eq("is_active", true).order("name")) as { id: string; name: string }[], []);
+  const outlets = useQuery(async () => must(await supabase.from("outlets").select("id, name").eq("is_active", true).order("sort_order").order("name")) as { id: string; name: string }[], []);
   const [outlet, setOutlet] = useState("");
   const [date, setDate] = useState(todayIst());
   const oid = outlet || me?.outletId || outlets.data?.[0]?.id || "";

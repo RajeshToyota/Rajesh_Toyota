@@ -87,7 +87,7 @@ export default function Planning() {
 
 function OpenOrders({ outlet, plans }: { outlet: string; plans: Plan[] }) {
   const canEdit = useRightGate("stock_planning", "edit");
-  const outlets = useQuery(async () => must(await supabase.from("outlets").select("id, name").eq("is_active", true).order("name")) as { id: string; name: string }[], []);
+  const outlets = useQuery(async () => must(await supabase.from("outlets").select("id, name").eq("is_active", true).order("sort_order").order("name")) as { id: string; name: string }[], []);
   const variants = useQuery(async () => must(await supabase.from("variants").select("id, name, tkm_suffix_code").eq("is_active", true).order("name")) as { id: string; name: string; tkm_suffix_code: string | null }[], []);
   const colors = useQuery(async () => must(await supabase.from("colors").select("id, name").order("name")) as { id: string; name: string }[], []);
   const q = useQuery(async () => {

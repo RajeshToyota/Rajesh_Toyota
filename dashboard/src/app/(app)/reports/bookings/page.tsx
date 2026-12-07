@@ -13,7 +13,7 @@ export default async function BookingsReportPage({
   const supabase = await createClient();
 
   const [{ data: outlets }, { data: employees }] = await Promise.all([
-    supabase.from("outlets").select("id, name").order("name"),
+    supabase.from("outlets").select("id, name").order("sort_order").order("name"),
     supabase.from("employees").select("id, name").order("name"),
   ]);
 

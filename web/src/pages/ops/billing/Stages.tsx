@@ -520,7 +520,7 @@ function FitmentPanel({ row }: { row: Row }) {
 type Sale = { id: string; customer_name: string; customer_mobile: string | null; items: { name: string; qty: number; price: number }[]; total: number; payment_mode: string; sold_at: string };
 
 function CounterSales() {
-  const outlets = useQuery(async () => must(await supabase.from("outlets").select("id, name").eq("is_active", true).order("name")) as { id: string; name: string }[], []);
+  const outlets = useQuery(async () => must(await supabase.from("outlets").select("id, name").eq("is_active", true).order("sort_order").order("name")) as { id: string; name: string }[], []);
   const q = useQuery(async () => must(await supabase.from("counter_accessory_sales").select("id, customer_name, customer_mobile, items, total, payment_mode, sold_at").order("sold_at", { ascending: false }).limit(100)) as Sale[], []);
   const [lines, setLines] = useState<{ name: string; qty: number; price: number }[]>([{ name: "", qty: 1, price: 0 }]);
   const total = lines.reduce((s, l) => s + l.qty * l.price, 0);

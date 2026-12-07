@@ -37,7 +37,7 @@ export default function QuoteBuilder({ onSaved }: { onSaved: () => void }) {
   const navigate = useNavigate();
   const masters = useQuery(async () => {
     const [outlets, variants, colors, rto, financiers] = await Promise.all([
-      supabase.from("outlets").select("id, name").eq("is_active", true).order("name"),
+      supabase.from("outlets").select("id, name").eq("is_active", true).order("sort_order").order("name"),
       // TKM stock codes (FRNBK…) are reached through their sales variant + interior.
       supabase.from("variants").select("id, name, model_id, tkm_suffix_code, models(name)").eq("is_active", true).is("sales_variant_id", null).order("name"),
       supabase.from("colors").select("id, name").order("name"),

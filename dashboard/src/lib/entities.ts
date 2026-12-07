@@ -394,11 +394,12 @@ export const entityGroups: { title: string; entities: EntityConfig[] }[] = [
         slug: "outlets",
         table: "outlets",
         title: "Outlets",
-        orderBy: "name",
+        orderBy: "sort_order",
         fields: [
           { key: "name", label: "Name", type: "text", required: true },
           { key: "dealer_code", label: "Dealer Code", type: "text" },
           { key: "ctdms_dealer_code", label: "CTDMS Dealer Code (e.g. JP05A)", type: "text" },
+          { key: "sort_order", label: "Display order (1 = first)", type: "number" },
           { key: "city", label: "City", type: "text" },
           { key: "state", label: "State", type: "text" },
           { key: "address", label: "Address", type: "textarea" },

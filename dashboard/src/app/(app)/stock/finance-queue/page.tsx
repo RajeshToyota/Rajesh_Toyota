@@ -36,7 +36,7 @@ export default async function FinanceQueuePage({ searchParams }: { searchParams:
 
   const [{ data: config }, { data: outlets }, { data, error }] = await Promise.all([
     supabase.from("pool_config").select("*").maybeSingle(),
-    supabase.from("outlets").select("id, name").eq("is_active", true).order("name"),
+    supabase.from("outlets").select("id, name").eq("is_active", true).order("sort_order").order("name"),
     tab === "pool"
       ? supabase.rpc("pool_finance_queue", { p_outlet_id: outlet })
       : supabase.rpc("pool_non_pool_bookings", { p_outlet_id: outlet }),

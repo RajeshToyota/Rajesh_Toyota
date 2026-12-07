@@ -39,7 +39,7 @@ export default async function HrPage({ searchParams }: { searchParams: Promise<R
       .eq("is_active", !showLeft)
       .order("name")
       .limit(2000),
-    supabase.from("outlets").select("id, name").eq("is_active", true).order("name"),
+    supabase.from("outlets").select("id, name").eq("is_active", true).order("sort_order").order("name"),
     supabase.from("employee_tasks").select("employee_id, kind, status"),
     supabase.from("employee_assets").select("employee_id").is("returned_on", null),
   ]);

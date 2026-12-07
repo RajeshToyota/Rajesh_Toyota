@@ -12,7 +12,7 @@ export default async function SourcesReportPage({ searchParams }: { searchParams
   const period = resolvePeriod(params);
   const supabase = await createClient();
   const [{ data: outlets }, rows] = await Promise.all([
-    supabase.from("outlets").select("id, name").eq("is_active", true).order("name"),
+    supabase.from("outlets").select("id, name").eq("is_active", true).order("sort_order").order("name"),
     loadBreakdowns(supabase, period.from, period.to, period.outletId),
   ]);
   const of = (kind: Breakdown["kind"]) => rows.filter((r) => r.kind === kind).sort(byTotal);

@@ -12,7 +12,7 @@ export default async function ConsultantsReportPage({ searchParams }: { searchPa
   const supabase = await createClient();
 
   const [{ data: outlets }, { data: people }, activity, snapshot] = await Promise.all([
-    supabase.from("outlets").select("id, name").eq("is_active", true).order("name"),
+    supabase.from("outlets").select("id, name").eq("is_active", true).order("sort_order").order("name"),
     supabase.from("employees").select("id, name, roles(name), outlets(name)"),
     loadActivity(supabase, period.from, period.to, period.outletId),
     loadSnapshot(supabase, period.outletId),
