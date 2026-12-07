@@ -42,6 +42,21 @@ npm install && npm run dev
 - The pages were moved over from `dashboard/` unchanged and run through a small Next.js
   compatibility layer (`web/src/compat/README.md`). New pages are plain React, as in Techwheels.
 
+## Domain: rajeshmotors.in (public site + staff app)
+
+One build serves both, as on techwheels.in (`web/src/main.tsx` picks by path):
+
+- `rajeshmotors.in/` — the customer-facing website (`web/src/site/`): models, test drive, on-road price,
+  service, finance (EMI calculator), exchange, showrooms, contact. Contact numbers live in
+  `web/src/site/config.ts`; showrooms come from the outlets master through `public_outlets()`.
+  Every form calls `submit_website_lead()` (anon, validated, de-duplicated), migration
+  `20261207000002_website_leads.sql`.
+- `rajeshmotors.in/admin/…` — the staff app. Its routes are written without `/admin` (router
+  `basename`), so `/admin/enquiries` is the old `/enquiries`, and masters are at `/admin/admin/<entity>`.
+  Old addresses `/login`, `/auth/set-password` and `/verify/receipt` redirect to `/admin/…`.
+- Staff work website requests on CRM → Website Leads (`/admin/website-leads`).
+- Supabase → Authentication → URL Configuration must allow `https://rajeshmotors.in/admin/auth/set-password`.
+
 ## Dashboard environment (old Next.js app)
 
 - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`: the project URL and publishable key.

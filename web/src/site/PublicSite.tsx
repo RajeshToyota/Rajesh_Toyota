@@ -1,0 +1,612 @@
+import { useEffect, useMemo, useState } from "react";
+import { Link, NavLink, Outlet, Route, Routes, useLocation, useParams } from "react-router-dom";
+import { ADMIN_BASE, isLegacyStaffPath } from "@/base";
+import { SITE, telHref } from "./config";
+import { BODY_TYPES, MODELS, modelBySlug, type BodyType } from "./models";
+import { CarArt, LeadForm, ModelCard, PageHero, Section, outletShortName, tintFor, useOutlets } from "./parts";
+
+// The customer-facing website at rajeshmotors.in. The staff app is at /admin (see src/main.tsx).
+export default function PublicSite() {
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<Home />} />
+        <Route path="cars" element={<Cars />} />
+        <Route path="cars/:slug" element={<CarDetail />} />
+        <Route path="test-drive" element={<TestDrive />} />
+        <Route path="service" element={<Service />} />
+        <Route path="finance" element={<Finance />} />
+        <Route path="exchange" element={<Exchange />} />
+        <Route path="locations" element={<Locations />} />
+        <Route path="contact" element={<Contact />} />
+        <Route path="about" element={<About />} />
+        <Route path="privacy" element={<Privacy />} />
+        <Route path="*" element={<NotFound />} />
+      </Route>
+    </Routes>
+  );
+}
+
+function useTitle(title?: string) {
+  useEffect(() => {
+    document.title = title ? `${title} | ${SITE.brand}` : `${SITE.brand} | ${SITE.tagline}`;
+  }, [title]);
+}
+
+// ---------- layout ----------
+
+const NAV = [
+  { to: "/cars", label: "Cars" },
+  { to: "/test-drive", label: "Test Drive" },
+  { to: "/service", label: "Service" },
+  { to: "/finance", label: "Finance" },
+  { to: "/exchange", label: "Exchange" },
+  { to: "/locations", label: "Locations" },
+  { to: "/contact", label: "Contact" },
+];
+
+function Layout() {
+  const { pathname, hash } = useLocation();
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    setMenuOpen(false);
+    if (!hash) window.scrollTo(0, 0);
+  }, [pathname, hash]);
+
+  return (
+    <div className="flex min-h-screen flex-col bg-white text-slate-900">
+      {(SITE.salesPhone || SITE.servicePhone) && (
+        <div className="bg-slate-900 text-xs text-slate-200">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-end gap-x-5 gap-y-1 px-4 py-1.5 sm:px-6">
+            {SITE.salesPhone && <a href={telHref(SITE.salesPhone)} className="hover:text-white">Sales: {SITE.salesPhone}</a>}
+            {SITE.servicePhone && <a href={telHref(SITE.servicePhone)} className="hover:text-white">Service: {SITE.servicePhone}</a>}
+          </div>
+        </div>
+      )}
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+          <Link to="/" className="flex items-center gap-2.5">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-red-600 text-sm font-black text-white">RT</span>
+            <span className="leading-tight">
+              <span className="block text-base font-bold tracking-tight">{SITE.brand}</span>
+              <span className="block text-[11px] text-slate-500">{SITE.tagline}</span>
+            </span>
+          </Link>
+          <nav className="hidden items-center gap-1 lg:flex">
+            {NAV.map((n) => (
+              <NavLink
+                key={n.to}
+                to={n.to}
+                className={({ isActive }) =>
+                  `rounded-md px-3 py-2 text-sm font-medium ${isActive ? "text-red-600" : "text-slate-700 hover:text-red-600"}`
+                }
+              >
+                {n.label}
+              </NavLink>
+            ))}
+          </nav>
+          <div className="flex items-center gap-2">
+            <Link to="/contact#enquire" className="hidden rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 sm:inline-block">
+              Get on-road price
+            </Link>
+            <button
+              type="button"
+              onClick={() => setMenuOpen((o) => !o)}
+              className="rounded-md p-2 text-slate-700 hover:bg-slate-100 lg:hidden"
+              aria-label="Menu"
+              aria-expanded={menuOpen}
+            >
+              <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2">
+                {menuOpen ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+              </svg>
+            </button>
+          </div>
+        </div>
+        {menuOpen && (
+          <nav className="border-t border-slate-200 bg-white px-4 py-2 lg:hidden">
+            {NAV.map((n) => (
+              <NavLink key={n.to} to={n.to} className="block rounded-md px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">
+                {n.label}
+              </NavLink>
+            ))}
+            <Link to="/contact#enquire" className="mt-2 block rounded-lg bg-red-600 px-4 py-2.5 text-center text-sm font-semibold text-white">
+              Get on-road price
+            </Link>
+          </nav>
+        )}
+      </header>
+
+      <main className="flex-1">
+        <Outlet />
+      </main>
+
+      <Footer />
+
+      {SITE.whatsapp && (
+        <a
+          href={`https://wa.me/${SITE.whatsapp}`}
+          target="_blank"
+          rel="noreferrer"
+          className="fixed bottom-5 right-5 z-30 rounded-full bg-emerald-500 px-4 py-3 text-sm font-semibold text-white shadow-lg hover:bg-emerald-600"
+        >
+          WhatsApp us
+        </a>
+      )}
+    </div>
+  );
+}
+
+function Footer() {
+  const outlets = useOutlets();
+  return (
+    <footer className="bg-slate-900 text-slate-300">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
+        <div>
+          <p className="text-lg font-bold text-white">{SITE.brand}</p>
+          <p className="mt-2 text-sm">{SITE.tagline}. Sales, service, genuine parts and accessories, finance, insurance and exchange under one roof.</p>
+          {SITE.email && <a href={`mailto:${SITE.email}`} className="mt-3 block text-sm hover:text-white">{SITE.email}</a>}
+        </div>
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-wider text-white">Cars</p>
+          <ul className="mt-3 space-y-1.5 text-sm">
+            {MODELS.slice(0, 8).map((m) => (
+              <li key={m.slug}><Link to={`/cars/${m.slug}`} className="hover:text-white">{m.name}</Link></li>
+            ))}
+            <li><Link to="/cars" className="hover:text-white">All models →</Link></li>
+          </ul>
+        </div>
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-wider text-white">Owners & buyers</p>
+          <ul className="mt-3 space-y-1.5 text-sm">
+            <li><Link to="/test-drive" className="hover:text-white">Book a test drive</Link></li>
+            <li><Link to="/service" className="hover:text-white">Book a service</Link></li>
+            <li><Link to="/finance" className="hover:text-white">Finance & EMI</Link></li>
+            <li><Link to="/exchange" className="hover:text-white">Exchange your car</Link></li>
+            <li><Link to="/about" className="hover:text-white">About us</Link></li>
+            <li><Link to="/contact" className="hover:text-white">Contact us</Link></li>
+          </ul>
+        </div>
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-wider text-white">Showrooms</p>
+          <ul className="mt-3 space-y-1.5 text-sm">
+            {outlets.map((o) => (
+              <li key={o.id}>{outletShortName(o.name)}{o.city && !o.name.toLowerCase().includes(o.city.toLowerCase()) ? `, ${o.city}` : ""}</li>
+            ))}
+            <li><Link to="/locations" className="hover:text-white">Find us →</Link></li>
+          </ul>
+        </div>
+      </div>
+      <div className="border-t border-slate-800">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-5 text-xs text-slate-400 sm:px-6">
+          <p>© {new Date().getFullYear()} {SITE.legalName}. Toyota and the Toyota model names are trademarks of their owners.</p>
+          <div className="flex gap-4">
+            <Link to="/privacy" className="hover:text-white">Privacy</Link>
+            <a href={`${ADMIN_BASE}/`} className="hover:text-white">Staff login</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+// ---------- home ----------
+
+const QUICK = [
+  { to: "/test-drive", title: "Book a test drive", note: "At the showroom or at your doorstep" },
+  { to: "/contact#enquire", title: "Get on-road price", note: "A full quote with offers" },
+  { to: "/service", title: "Book a service", note: "Pick your date and workshop" },
+  { to: "/exchange", title: "Exchange your car", note: "Best value for your old car" },
+];
+
+function Home() {
+  useTitle();
+  const hero = modelBySlug("innova-hycross")!;
+  return (
+    <>
+      <div className="relative overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-red-950 text-white">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:py-24">
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-widest text-red-400">{SITE.tagline}</p>
+            <h1 className="mt-3 text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">
+              Drive home your Toyota with {SITE.brand}
+            </h1>
+            <p className="mt-4 max-w-xl text-lg text-slate-300">
+              Every Toyota, from Glanza to Land Cruiser. Test drives, on-road quotes, finance, exchange and service, near you.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link to="/cars" className="rounded-lg bg-red-600 px-6 py-3 text-sm font-semibold text-white hover:bg-red-700">Explore cars</Link>
+              <Link to="/test-drive" className="rounded-lg border border-white/30 px-6 py-3 text-sm font-semibold text-white hover:bg-white/10">Book a test drive</Link>
+            </div>
+          </div>
+          <div className="relative">
+            <div className="absolute inset-x-6 bottom-6 h-24 rounded-full bg-red-600/30 blur-3xl" />
+            <CarArt body={hero.body} className="relative mx-auto w-full max-w-lg text-slate-100" />
+            <p className="relative mt-2 text-center text-sm text-slate-400">{hero.name}: {hero.tagline}</p>
+          </div>
+        </div>
+      </div>
+
+      <div className="relative z-10 mx-auto -mt-8 max-w-6xl px-4 sm:px-6">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {QUICK.map((q) => (
+            <Link key={q.to} to={q.to} className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-red-200 hover:shadow-md">
+              <p className="font-semibold text-slate-900">{q.title}</p>
+              <p className="mt-1 text-sm text-slate-500">{q.note}</p>
+            </Link>
+          ))}
+        </div>
+      </div>
+
+      <Section title="Find your Toyota" note="Hatchbacks, SUVs, MPVs, hybrids and electric. Tap a model for details and an on-road quote.">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {MODELS.filter((m) => !m.luxury).slice(0, 6).map((m) => <ModelCard key={m.slug} m={m} />)}
+        </div>
+        <div className="mt-8 text-center">
+          <Link to="/cars" className="inline-block rounded-lg border border-slate-300 px-6 py-3 text-sm font-semibold text-slate-800 hover:border-red-300 hover:text-red-600">
+            See all {MODELS.length} models
+          </Link>
+        </div>
+      </Section>
+
+      <Section tone="grey" title={`Why ${SITE.brand}`}>
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            ["Every Toyota, one dealer", "The full range in stock or on order, with transparent on-road prices."],
+            ["Finance made easy", "Loans from leading banks, quick approval and help with paperwork."],
+            ["Certified service", "Toyota-trained technicians, genuine parts and quick turnaround."],
+            ["Fair exchange", "An honest valuation of your old car, any brand, set against your new Toyota."],
+          ].map(([t, n]) => (
+            <div key={t} className="rounded-xl bg-white p-6 shadow-sm">
+              <div className="mb-3 h-1 w-10 rounded bg-red-600" />
+              <p className="font-semibold text-slate-900">{t}</p>
+              <p className="mt-2 text-sm text-slate-600">{n}</p>
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      <Section title="Hybrid and electric" note="Toyota self-charging hybrids never need plugging in, and the Urban Cruiser Ebella is fully electric.">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {MODELS.filter((m) => m.fuels.some((f) => f === "Strong Hybrid" || f === "Electric")).slice(0, 4).map((m) => <ModelCard key={m.slug} m={m} />)}
+        </div>
+      </Section>
+
+      <OutletsSection tone="grey" />
+
+      <Section id="enquire" title="Talk to us" note="Leave your number and we will call you with prices, offers and availability.">
+        <div className="max-w-3xl">
+          <LeadForm kind="enquiry" submitLabel="Request a call" showMessage compact />
+        </div>
+      </Section>
+    </>
+  );
+}
+
+// ---------- cars ----------
+
+function Cars() {
+  useTitle("Cars");
+  const [body, setBody] = useState<BodyType | "">("");
+  const [fuel, setFuel] = useState("");
+  const fuels = useMemo(() => [...new Set(MODELS.flatMap((m) => m.fuels))], []);
+  const list = MODELS.filter((m) => (!body || m.body === body) && (!fuel || m.fuels.includes(fuel)));
+  const chip = (on: boolean) =>
+    `rounded-full border px-3 py-1.5 text-sm ${on ? "border-red-600 bg-red-600 text-white" : "border-slate-300 text-slate-700 hover:border-red-300"}`;
+
+  return (
+    <>
+      <PageHero title="The Toyota range" note="Compare models and ask for an on-road price for any of them." />
+      <Section>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className={chip(!body)} onClick={() => setBody("")}>All</button>
+          {BODY_TYPES.map((b) => (
+            <button key={b} type="button" className={chip(body === b)} onClick={() => setBody(b)}>{b}</button>
+          ))}
+        </div>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button type="button" className={chip(!fuel)} onClick={() => setFuel("")}>Any fuel</button>
+          {fuels.map((f) => (
+            <button key={f} type="button" className={chip(fuel === f)} onClick={() => setFuel(f)}>{f}</button>
+          ))}
+        </div>
+        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {list.map((m) => <ModelCard key={m.slug} m={m} />)}
+        </div>
+        {list.length === 0 && <p className="py-10 text-center text-slate-500">No model matches these filters.</p>}
+      </Section>
+    </>
+  );
+}
+
+function CarDetail() {
+  const { slug } = useParams();
+  const m = modelBySlug(slug);
+  useTitle(m?.name ?? "Car not found");
+  if (!m) return <NotFound />;
+  return (
+    <>
+      <div className="bg-gradient-to-b from-slate-100 to-white">
+        <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-12 sm:px-6 lg:grid-cols-2">
+          <div>
+            <Link to="/cars" className="text-sm text-slate-500 hover:text-red-600">← All cars</Link>
+            <h1 className="mt-3 text-4xl font-extrabold tracking-tight text-slate-900">{m.name}</h1>
+            <p className="mt-3 text-lg text-slate-600">{m.tagline}</p>
+            <dl className="mt-6 grid grid-cols-3 gap-4 text-sm">
+              <div><dt className="text-slate-500">Body</dt><dd className="font-semibold">{m.body}</dd></div>
+              <div><dt className="text-slate-500">Fuel</dt><dd className="font-semibold">{m.fuels.join(", ")}</dd></div>
+              <div><dt className="text-slate-500">Seats</dt><dd className="font-semibold">{m.seats}</dd></div>
+            </dl>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <a href="#quote" className="rounded-lg bg-red-600 px-6 py-3 text-sm font-semibold text-white hover:bg-red-700">Get on-road price</a>
+              <Link to={`/test-drive?model=${encodeURIComponent(m.name)}`} className="rounded-lg border border-slate-300 px-6 py-3 text-sm font-semibold text-slate-800 hover:border-red-300">
+                Book a test drive
+              </Link>
+            </div>
+          </div>
+          <CarArt body={m.body} className={`mx-auto w-full max-w-lg ${tintFor(m.slug)}`} />
+        </div>
+      </div>
+      <Section title="Highlights">
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {m.highlights.map((h) => (
+            <li key={h} className="rounded-xl border border-slate-200 p-5">
+              <div className="mb-3 h-1 w-8 rounded bg-red-600" />
+              <p className="font-medium text-slate-800">{h}</p>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-4 text-xs text-slate-500">Features vary by variant. Ask us for the full specification and variant list.</p>
+      </Section>
+      <Section id="quote" tone="grey" title={`On-road price for the ${m.name}`} note="Ex-showroom, registration, insurance and current offers for your city, sent to you by our sales team.">
+        <div className="max-w-3xl">
+          <LeadForm kind="enquiry" model={m.name} submitLabel="Get my quote" showDate dateLabel="When are you planning to buy?" showMessage messageLabel="Variant, colour or questions" />
+        </div>
+      </Section>
+    </>
+  );
+}
+
+// ---------- request pages ----------
+
+function TestDrive() {
+  useTitle("Book a test drive");
+  const model = new URLSearchParams(useLocation().search).get("model") ?? undefined;
+  return (
+    <>
+      <PageHero title="Book a test drive" note="Choose a model and a day. We will confirm the time by phone, at the showroom or at your doorstep." />
+      <Section>
+        <div className="grid gap-10 lg:grid-cols-3">
+          <div className="lg:col-span-2">
+            <LeadForm kind="test_drive" model={model} submitLabel="Book test drive" showDate dateLabel="Preferred day" showMessage messageLabel="Home test drive? Tell us your area" />
+          </div>
+          <Aside
+            title="What to bring"
+            points={["A valid driving licence", "About 30 minutes for the drive and questions", "Family members who will use the car"]}
+          />
+        </div>
+      </Section>
+    </>
+  );
+}
+
+function Service() {
+  useTitle("Book a service");
+  return (
+    <>
+      <PageHero title="Book a service" note="Periodic maintenance, repairs, body and paint, and accident repairs with cashless insurance claims." />
+      <Section>
+        <div className="grid gap-10 lg:grid-cols-3">
+          <div className="lg:col-span-2">
+            <LeadForm kind="service" submitLabel="Book service" showDate dateLabel="Preferred date" showReg showMessage messageLabel="What does your car need?" />
+          </div>
+          <Aside
+            title="Our workshops offer"
+            points={["Toyota-trained technicians", "Genuine parts and oils", "Pick-up and drop on request", "Cashless accident repairs with major insurers"]}
+          />
+        </div>
+      </Section>
+    </>
+  );
+}
+
+function Finance() {
+  useTitle("Finance & EMI");
+  const [amount, setAmount] = useState(1000000);
+  const [rate, setRate] = useState(9);
+  const [years, setYears] = useState(5);
+  const n = years * 12;
+  const r = rate / 1200;
+  const emi = r === 0 ? amount / n : (amount * r * (1 + r) ** n) / ((1 + r) ** n - 1);
+  const fmt = (v: number) => `₹${Math.round(v).toLocaleString("en-IN")}`;
+  return (
+    <>
+      <PageHero title="Car finance" note="Loans from leading banks and NBFCs, with quick approval and help with documents." />
+      <Section>
+        <div className="grid gap-10 lg:grid-cols-2">
+          <div className="rounded-2xl border border-slate-200 p-6">
+            <h3 className="text-lg font-semibold">EMI calculator</h3>
+            <Slider label="Loan amount" value={amount} min={100000} max={10000000} step={50000} onChange={setAmount} show={fmt(amount)} />
+            <Slider label="Interest rate (% a year)" value={rate} min={6} max={16} step={0.1} onChange={setRate} show={`${rate.toFixed(1)}%`} />
+            <Slider label="Tenure (years)" value={years} min={1} max={8} step={1} onChange={setYears} show={`${years} years`} />
+            <div className="mt-6 rounded-xl bg-slate-900 p-5 text-white">
+              <p className="text-sm text-slate-300">Monthly EMI</p>
+              <p className="text-3xl font-bold">{fmt(emi)}</p>
+              <p className="mt-2 text-xs text-slate-400">Total interest {fmt(emi * n - amount)}. An estimate only; the bank's offer decides.</p>
+            </div>
+          </div>
+          <LeadForm kind="finance" title="Get a finance offer" submitLabel="Request a call" showMessage messageLabel="Salaried, self-employed or business? Any bank preference?" />
+        </div>
+      </Section>
+    </>
+  );
+}
+
+function Slider({ label, value, min, max, step, onChange, show }: { label: string; value: number; min: number; max: number; step: number; onChange: (v: number) => void; show: string }) {
+  return (
+    <label className="mt-5 block">
+      <span className="flex justify-between text-sm"><span className="text-slate-600">{label}</span><span className="font-semibold">{show}</span></span>
+      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} className="mt-2 w-full accent-red-600" />
+    </label>
+  );
+}
+
+function Exchange() {
+  useTitle("Exchange your car");
+  return (
+    <>
+      <PageHero title="Exchange your old car" note="Any brand, any age. We inspect it, give you a fair price and set it against your new Toyota." />
+      <Section>
+        <div className="grid gap-10 lg:grid-cols-3">
+          <div className="lg:col-span-2">
+            <LeadForm kind="exchange" submitLabel="Get my valuation" showReg showMessage messageLabel="Your current car: make, model, year and kilometres" />
+          </div>
+          <Aside title="How it works" points={["Tell us about your car", "Free inspection at the showroom or your home", "Price on the spot", "Paperwork and RC transfer handled by us"]} />
+        </div>
+      </Section>
+    </>
+  );
+}
+
+function Aside({ title, points }: { title: string; points: string[] }) {
+  return (
+    <aside className="rounded-2xl bg-slate-50 p-6">
+      <p className="font-semibold text-slate-900">{title}</p>
+      <ul className="mt-4 space-y-3 text-sm text-slate-700">
+        {points.map((p) => (
+          <li key={p} className="flex gap-2"><span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-red-600" />{p}</li>
+        ))}
+      </ul>
+      {SITE.salesPhone && (
+        <a href={telHref(SITE.salesPhone)} className="mt-6 block text-sm font-semibold text-red-600">Prefer to call? {SITE.salesPhone}</a>
+      )}
+    </aside>
+  );
+}
+
+// ---------- locations, contact, about ----------
+
+function OutletsSection({ tone = "white" }: { tone?: "white" | "grey" }) {
+  const outlets = useOutlets();
+  if (!outlets.length) return null;
+  return (
+    <Section tone={tone} title="Our showrooms" note="Sales, service and accessories across Rajasthan.">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {outlets.map((o) => {
+          const q = encodeURIComponent(`${o.name} ${o.address ?? ""} ${o.city ?? ""}`);
+          return (
+            <div key={o.id} className="rounded-xl border border-slate-200 bg-white p-5">
+              <p className="font-semibold text-slate-900">{o.name}</p>
+              <p className="mt-1 whitespace-pre-line text-sm text-slate-600">
+                {[o.address?.trim(), o.city, o.state].filter((v, i, a) => v && a.findIndex((x) => x?.toLowerCase() === v.toLowerCase()) === i).join(", ")}
+              </p>
+              <a href={`https://www.google.com/maps/search/?api=1&query=${q}`} target="_blank" rel="noreferrer" className="mt-3 inline-block text-sm font-semibold text-red-600 hover:underline">
+                Directions →
+              </a>
+            </div>
+          );
+        })}
+      </div>
+    </Section>
+  );
+}
+
+function Locations() {
+  useTitle("Showrooms & workshops");
+  return (
+    <>
+      <PageHero title="Showrooms & workshops" note="Visit us for a test drive, a quote or a service." />
+      <OutletsSection />
+    </>
+  );
+}
+
+function Contact() {
+  useTitle("Contact us");
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: "smooth" });
+  }, [hash]);
+  return (
+    <>
+      <PageHero title="Contact us" note="Ask for a price, a call back, or anything else. We reply quickly." />
+      <Section id="enquire">
+        <div className="grid gap-10 lg:grid-cols-3">
+          <div className="lg:col-span-2">
+            <LeadForm kind="enquiry" title="Send us your enquiry" submitLabel="Send enquiry" showDate dateLabel="When are you planning to buy?" showMessage messageLabel="Your question" />
+          </div>
+          <aside className="space-y-4 rounded-2xl bg-slate-50 p-6 text-sm">
+            {SITE.salesPhone && <p><span className="block text-slate-500">Sales</span><a href={telHref(SITE.salesPhone)} className="text-base font-semibold">{SITE.salesPhone}</a></p>}
+            {SITE.servicePhone && <p><span className="block text-slate-500">Service</span><a href={telHref(SITE.servicePhone)} className="text-base font-semibold">{SITE.servicePhone}</a></p>}
+            {SITE.email && <p><span className="block text-slate-500">Email</span><a href={`mailto:${SITE.email}`} className="text-base font-semibold">{SITE.email}</a></p>}
+            <p><span className="block text-slate-500">Visit</span><Link to="/locations" className="font-semibold text-red-600">Find your nearest showroom →</Link></p>
+          </aside>
+        </div>
+      </Section>
+      <OutletsSection tone="grey" />
+    </>
+  );
+}
+
+function About() {
+  useTitle("About us");
+  return (
+    <>
+      <PageHero title={`About ${SITE.brand}`} note={`${SITE.legalName}: ${SITE.tagline}.`} />
+      <Section>
+        <div className="max-w-3xl space-y-4 text-slate-700">
+          <p>
+            {SITE.brand} brings the complete Toyota range to customers across Rajasthan, with showrooms and workshops that handle
+            everything from your first test drive to your car's regular service.
+          </p>
+          <p>
+            Our sales team helps you choose the right model and variant, arranges finance and insurance, values your old car for
+            exchange, and handles registration, so that taking delivery is simple. After that, our Toyota-trained service teams look
+            after your car with genuine parts.
+          </p>
+        </div>
+      </Section>
+      <OutletsSection tone="grey" />
+    </>
+  );
+}
+
+function Privacy() {
+  useTitle("Privacy");
+  return (
+    <>
+      <PageHero title="Privacy" />
+      <Section>
+        <div className="max-w-3xl space-y-4 text-sm text-slate-700">
+          <p>When you send a request on this website we store your name, mobile number and the details you enter, so that our team can contact you about it.</p>
+          <p>We use these details only to answer your request and for related follow-up about Toyota sales and service from {SITE.legalName}. We do not sell them to anyone.</p>
+          <p>To have your details corrected or removed, contact us at any of our showrooms{SITE.email ? ` or at ${SITE.email}` : ""}.</p>
+        </div>
+      </Section>
+    </>
+  );
+}
+
+function NotFound() {
+  const { pathname, search, hash } = useLocation();
+  const legacy = isLegacyStaffPath(pathname);
+  useEffect(() => {
+    // Old staff-app addresses (emailed set-password links, bookmarks, receipts) moved under /admin.
+    if (legacy) window.location.replace(`${ADMIN_BASE}${pathname}${search}${hash}`);
+  }, [legacy, pathname, search, hash]);
+  useTitle("Page not found");
+  if (legacy) return null;
+  return (
+    <Section>
+      <div className="py-16 text-center">
+        <p className="text-6xl font-extrabold text-slate-200">404</p>
+        <h1 className="mt-4 text-2xl font-bold">This page is not here</h1>
+        <p className="mt-2 text-slate-600">The address may have changed.</p>
+        <div className="mt-6 flex justify-center gap-3">
+          <Link to="/" className="rounded-lg bg-red-600 px-5 py-2.5 text-sm font-semibold text-white">Home</Link>
+          <Link to="/cars" className="rounded-lg border border-slate-300 px-5 py-2.5 text-sm font-semibold">See all cars</Link>
+        </div>
+      </div>
+    </Section>
+  );
+}

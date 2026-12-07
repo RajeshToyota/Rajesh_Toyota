@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -133,7 +134,7 @@ export function StockImportPanel({ outlets, defaultOutletId }: { outlets: Outlet
           {n("ctdms_allotments_to_confirm") > 0 && (
             <p className="mt-1 text-xs">
               {n("ctdms_allotments_to_confirm")} cars are blocked in CTDMS for our open orders: confirm them under{" "}
-              <a href="/stock/match" className="underline">Match</a>.
+              <Link href="/stock/match" className="underline">Match</Link>.
             </p>
           )}
           {list("unmapped_variants").length > 0 && (
@@ -141,7 +142,7 @@ export function StockImportPanel({ outlets, defaultOutletId }: { outlets: Outlet
           )}
           {list("unmapped_colors").length > 0 && (
             <p className="mt-1 text-xs">
-              Colours to map under <a href="/stock/ctdms" className="underline">CTDMS To-do</a>: {list("unmapped_colors").join(", ")}
+              Colours to map under <Link href="/stock/ctdms" className="underline">CTDMS To-do</Link>: {list("unmapped_colors").join(", ")}
             </p>
           )}
         </div>

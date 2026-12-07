@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { SALARY_KEYS } from "./shared";
+import { ADMIN_BASE } from "@/base";
 
 // Everything is checked in the database (20261102000001_employee_management.sql): only HR and the
 // Business Head / Admin manage staff, and HR can never touch the top roles. Login invites and closing a
@@ -110,7 +111,7 @@ export async function addEmployeeDocument(fd: FormData) {
 function setPasswordUrl() {
   const fixed = import.meta.env.VITE_SITE_URL;
   const origin = fixed ? fixed.replace(/\/$/, "") : window.location.origin;
-  return `${origin}/auth/set-password`;
+  return `${origin}${ADMIN_BASE}/auth/set-password`;
 }
 
 async function employeeLogin(body: Record<string, unknown>) {

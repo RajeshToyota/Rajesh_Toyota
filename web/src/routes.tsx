@@ -14,6 +14,7 @@ export const phaseRoutes: { path: string; module?: string; Component: ComponentT
   { path: "/tasks", module: "tasks", Component: lazy(() => import("@/pages/crm/Tasks")) },
   { path: "/reception", module: "reception", Component: lazy(() => import("@/pages/crm/Reception")) },
   { path: "/test-drives", module: "test_drive", Component: lazy(() => import("@/pages/crm/TestDrives")) },
+  { path: "/website-leads", module: "website_leads", Component: lazy(() => import("@/pages/crm/WebsiteLeads")) },
   { path: "/rm", module: "rm_console", Component: lazy(() => import("@/pages/crm/RmConsole")) },
   { path: "/rm/booking/:id", module: "rm_console", Component: lazy(() => import("@/pages/crm/RmBooking")) },
   { path: "/reports/walkins", module: "rpt_walkins", Component: lazy(() => import("@/pages/crm/Reports").then((m) => ({ default: m.WalkinReport }))) },

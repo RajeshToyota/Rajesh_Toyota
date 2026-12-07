@@ -106,6 +106,9 @@ function NavigateBridge() {
 }
 
 export default function App() {
+  useEffect(() => {
+    document.title = "Rajesh Toyota CRM";
+  }, []);
   return (
     <>
       <NavigateBridge />
