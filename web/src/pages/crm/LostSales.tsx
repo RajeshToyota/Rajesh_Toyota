@@ -136,6 +136,10 @@ export default function LostSales() {
             office: r.office, reg_no: r.regNo, reg_date: isoOrNull(r.regDate), vehicle_class: r.vehicleClass, owner: r.owner, mobile: r.mobile,
             address: r.address, financer: r.financer, maker: r.maker, brand: r.brand, model: r.model, purchase_date: isoOrNull(r.purchaseDate),
             amount: r.amount, dealer: r.dealer, is_car: r.isCar, is_toyota: r.isToyota,
+            father_name: nullIfEmpty(r.fatherName ?? ""), permanent_address: nullIfEmpty(r.permanentAddress ?? ""),
+            chassis_no: nullIfEmpty(r.chassisNo ?? ""), engine_no: nullIfEmpty(r.engineNo ?? ""), cc: r.cc ?? null,
+            seats: r.seats == null ? null : Math.round(r.seats), fuel: nullIfEmpty(r.fuel ?? ""), colour: nullIfEmpty(r.colour ?? ""),
+            body_type: nullIfEmpty(r.bodyType ?? ""), owner_type: nullIfEmpty(r.ownerType ?? ""), norms: nullIfEmpty(r.norms ?? ""),
           }));
         } else {
           const p = parseEnquiries(grid, file.name);
