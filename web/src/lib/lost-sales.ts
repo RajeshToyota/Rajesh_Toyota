@@ -37,6 +37,17 @@ const RTO_COLUMNS = {
   purchaseDate: ["purchaseddate", "purchasedate"],
   amount: ["saleamount", "amount"],
   dealer: ["dealername", "dealer"],
+  fatherName: ["fname", "fathername", "fathersname"],
+  permanentAddress: ["permanentaddress", "permanentadd"],
+  chassisNo: ["chasisnumber", "chassisnumber", "chasisno", "chassisno"],
+  engineNo: ["enginnumber", "enginenumber", "engineno", "enginno"],
+  cc: ["cc", "cubiccap", "cubiccapacity"],
+  seats: ["seatcapacity", "seatingcapacity", "seats"],
+  fuel: ["fueltype", "fuel"],
+  colour: ["color", "colour"],
+  bodyType: ["bodytype"],
+  ownerType: ["ownertype"],
+  norms: ["vehiclenorms", "norms", "emissionnorms"],
 } as const;
 
 const ENQUIRY_COLUMNS = {
@@ -88,6 +99,23 @@ export type RtoRow = {
   dealer: string;
   isCar: boolean;
   isToyota: boolean;
+  // Kept in All RTO data when the dump has them.
+  fatherName?: string;
+  permanentAddress?: string;
+  chassisNo?: string;
+  engineNo?: string;
+  cc?: number | null;
+  seats?: number | null;
+  fuel?: string;
+  colour?: string;
+  bodyType?: string;
+  ownerType?: string;
+  norms?: string;
+};
+
+const num = (v: string) => {
+  const n = Number(v.replace(/[^\d.]/g, ""));
+  return v.trim() && Number.isFinite(n) && n > 0 ? n : null;
 };
 
 export function parseRto(grid: Grid, file: string): RtoRow[] {
@@ -120,6 +148,17 @@ export function parseRto(grid: Grid, file: string): RtoRow[] {
       dealer: at(row, c.dealer).replace(/\s+/g, " "),
       isCar: brand !== "Tractor" && !NOT_A_CAR.test(vehicleClass) && !/TRACTOR/i.test(maker),
       isToyota: brand === "Toyota" || brand === "Lexus",
+      fatherName: at(row, c.fatherName),
+      permanentAddress: at(row, c.permanentAddress),
+      chassisNo: at(row, c.chassisNo),
+      engineNo: at(row, c.engineNo),
+      cc: num(at(row, c.cc)),
+      seats: num(at(row, c.seats)),
+      fuel: at(row, c.fuel),
+      colour: at(row, c.colour),
+      bodyType: at(row, c.bodyType),
+      ownerType: at(row, c.ownerType),
+      norms: at(row, c.norms),
     });
   }
   return out;
