@@ -88,7 +88,7 @@ One build serves both, as on techwheels.in (`web/src/main.tsx` picks by path):
 
 ## RTO reports (ported from Techwheels)
 
-Both read the monthly RTO registration dumps uploaded on Reporting → Lost to Competition (`lost_sales_rto`).
+Both read `all_rto_data` (every RTO registration dump, cars only, uploaded on Reporting → Lost to Competition).
 Pages: `web/src/pages/crm/rto/`, copied from Techwheels' `RtoLostSalesPage.jsx` / `RtoPincodeSalesPage.jsx`
 and adapted; exports use `web/src/lib/xlsx-write.ts` (the slice of the SheetJS API those pages use).
 
@@ -97,11 +97,11 @@ and adapted; exports use `web/src/lib/xlsx-write.ts` (the slice of the SheetJS A
   owner had reached Rajesh Toyota in the 12 months before (CTDMS enquiry dump, CRM enquiry, walk-in, test
   drive, quote, website lead, booking), sales-person and model wise, with "where they went", a paged vehicle
   list and each customer's journey. Our own registrations (a Toyota sold by a "Rajesh Motors / Rajesh
-  Toyota" dealer, `rto_is_own_sale`) are never shown. CTDMS enquiries in the dump have no date, so they
+  Toyota" dealer, `rto_is_own_sale`, or whose chassis is one of our `vehicles`) are never shown. CTDMS enquiries in the dump have no date, so they
   count for every registration and in every period's "Enquiries" column.
 - **RTO Pincode Sales** (`/reports/rto-pincode-sales`, module `rpt_rto_pincode`), migrations
   `20261209000002`–`4`: cars registered per pin code / district / dealer / model, with drill-downs. The pin
-  code is the last 6-digit number in the owner's address (`lost_sales_rto.pin_code`); city, district and
+  code is the last 6-digit number in the owner's address (`all_rto_data.pin_code`); city, district and
   area come from `pincode_directory` (India Post directory, copied from Techwheels). Taxi = a T-series plate.
 - Data helpers are unit-tested: `cd web && node --test src/pages/crm/rto/rtoLostSalesData.test.js`.
 
