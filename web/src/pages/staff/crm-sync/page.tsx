@@ -2,7 +2,8 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentEmployee } from "@/lib/auth";
 import { CRM_BACK_OFFICE_MAX_RANK, CRM_SYNC_OPTIONS, PURPOSE_OPTIONS, labelFor } from "@/lib/enquiries";
-import { BookingDone, CreateFromCtdms, EnquiryDone } from "./queue-actions";
+import { BookingDone, EnquiryDone } from "./queue-actions";
+import { MissingTable } from "./missing-table";
 import { ImportSummary, UploadPanel } from "./upload-panel";
 
 const TABS = [
@@ -298,58 +299,13 @@ async function MissingQueue() {
   const employeeOptions = (staff ?? []).map((s) => ({ id: s.id, name: s.name }));
   const modelOptions = (models ?? []).map((m) => ({ id: m.id, name: m.name }));
 
-  return (
-    <table className="min-w-full divide-y divide-slate-200 text-sm">
-      <thead className="bg-slate-50">
-        <tr>
-          <Th>CTDMS enquiry</Th><Th>Customer</Th><Th>Model</Th><Th>Mode / source</Th><Th>Sales Officer</Th><Th>CTDMS status</Th><Th />
-        </tr>
-      </thead>
-      <tbody className="divide-y divide-slate-100">
-        {error && <Empty cols={7} text={error.message} />}
-        {rows.map((r) => {
-          const d = r.data;
-          const so = (d.sales_officer ?? "").toUpperCase();
-          return (
-            <tr key={r.id} className="align-top">
-              <td className="px-3 py-2">
-                <div className="font-medium text-slate-900">{r.ctdms_no}</div>
-                <div className="text-xs text-slate-500">{d.enquiry_date} · {r.dealer_code}</div>
-              </td>
-              <td className="px-3 py-2">
-                <div>{d.customer_name}</div>
-                <div className="text-xs text-slate-500">{r.mobile ?? `${d.mobile ?? "no mobile"} (invalid)`}</div>
-              </td>
-              <td className="px-3 py-2">
-                <div>{d.model_name}</div>
-                <div className="text-xs text-slate-500">{[d.suffix_code, d.color_code].filter(Boolean).join(" / ")}</div>
-              </td>
-              <td className="px-3 py-2">
-                <div>{d.mode}</div>
-                {d.source_desc && <div className="text-xs text-slate-500">{d.source_desc}</div>}
-              </td>
-              <td className="px-3 py-2">{d.sales_officer ?? "—"}</td>
-              <td className="px-3 py-2">{d.status}{d.test_drive === "YES" ? " · TD" : ""}</td>
-              <td className="px-3 py-2">
-                {r.mobile ? (
-                  <CreateFromCtdms
-                    rowId={r.id}
-                    needsEmployee={!staffByCtdms.has(so)}
-                    needsModel={!modelResolves(d)}
-                    employees={employeeOptions}
-                    models={modelOptions}
-                  />
-                ) : (
-                  <span className="text-xs text-slate-500">Fix the mobile in CTDMS first</span>
-                )}
-              </td>
-            </tr>
-          );
-        })}
-        {!error && rows.length === 0 && <Empty cols={7} text="Nothing in CTDMS is missing from our CRM." />}
-      </tbody>
-    </table>
-  );
+  const missingRows = rows.map((r) => ({
+    ...r,
+    needsEmployee: !staffByCtdms.has((r.data.sales_officer ?? "").toUpperCase()),
+    needsModel: !modelResolves(r.data),
+  }));
+
+  return <MissingTable rows={missingRows} employees={employeeOptions} models={modelOptions} error={error?.message ?? null} />;
 }
 
 async function History() {

@@ -39,3 +39,27 @@ export async function createEnquiryFromCtdms(formData: FormData) {
   revalidatePath("/crm-sync");
   revalidatePath("/enquiries");
 }
+
+export type BulkCreateResult = { created: number; failed: number; errors: { row_id: string; ctdms_no: string | null; error: string }[] };
+
+// Bulk "Create in our CRM". The fallbacks apply only to rows whose CTDMS Sales Officer / model
+// isn't set up here. The caller sends at most 500 rows per call and refreshes once at the end.
+export async function createEnquiriesFromCtdmsBulk(
+  rowIds: string[],
+  fallbackEmployeeId: string | null,
+  fallbackModelId: string | null,
+): Promise<BulkCreateResult> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("create_enquiries_from_ctdms_bulk", {
+    p_row_ids: rowIds,
+    p_fallback_employee_id: fallbackEmployeeId,
+    p_fallback_model_id: fallbackModelId,
+  });
+  if (error) throw new Error(error.message);
+  return data as BulkCreateResult;
+}
+
+export async function refreshCrmSync() {
+  revalidatePath("/crm-sync");
+  revalidatePath("/enquiries");
+}
