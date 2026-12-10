@@ -39,3 +39,23 @@ export async function createEnquiryFromCtdms(formData: FormData) {
   revalidatePath("/crm-sync");
   revalidatePath("/enquiries");
 }
+
+// Bulk "Create in our CRM": one RPC per row, in order, so one bad row doesn't stop the rest.
+// Returns the rows that failed with CTDMS's enquiry number and the reason.
+export async function createEnquiriesFromCtdms(rows: { id: string; ctdms_no: string }[]) {
+  const supabase = await createClient();
+  let created = 0;
+  const failed: { ctdms_no: string; message: string }[] = [];
+  for (const row of rows) {
+    const { error } = await supabase.rpc("create_enquiry_from_ctdms", {
+      p_row_id: row.id,
+      p_assigned_employee_id: null,
+      p_model_id: null,
+    });
+    if (error) failed.push({ ctdms_no: row.ctdms_no, message: error.message });
+    else created++;
+  }
+  revalidatePath("/crm-sync");
+  revalidatePath("/enquiries");
+  return { created, failed };
+}
