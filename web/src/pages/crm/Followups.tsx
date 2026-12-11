@@ -67,7 +67,9 @@ export default function Followups() {
                 rows.flatMap((r) => [
                   <tr key={r.enquiry_id}>
                     <Td>
-                      <span className="font-medium">{r.customer_name}</span>
+                      <Link to={`/enquiries/${r.enquiry_id}`} className="font-medium hover:underline">
+                        {r.customer_name}
+                      </Link>
                       <div className="text-xs text-slate-500">
                         <a href={`tel:${r.mobile}`} className="hover:underline">
                           {r.mobile}
@@ -114,7 +116,7 @@ export default function Followups() {
         </Loaded>
       </Card>
       <p className="text-xs text-slate-400">
-        Need the full enquiry? Open <Link to="/enquiries" className="underline">Enquiries</Link>.
+        Click a name for the whole enquiry. Your day in one list: <Link to="/my-day" className="underline">My day</Link>.
       </p>
     </div>
   );

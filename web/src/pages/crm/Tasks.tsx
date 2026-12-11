@@ -92,6 +92,10 @@ export default function Tasks() {
                         <Link to={`/rm/booking/${t.booking_id}`} className="hover:underline">
                           {t.customer_name}
                         </Link>
+                      ) : t.enquiry_id ? (
+                        <Link to={`/enquiries/${t.enquiry_id}`} className="hover:underline">
+                          {t.customer_name}
+                        </Link>
                       ) : (
                         <span className="text-slate-600">{t.customer_name ?? "—"}</span>
                       )}

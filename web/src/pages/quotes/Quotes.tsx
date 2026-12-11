@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@/lib/query";
 import { useRightGate } from "@/lib/rbac";
 import { Card, Chip, EmptyRow, Loaded, PageHeader, RunButton, Table, Tabs, Td, fmtDateTime, inputCls, inr, rpc, rpcRows, titleCase } from "@/ui";
@@ -38,7 +38,9 @@ export const STAGE_LABEL: Record<string, string> = {
 // Rajesh Toyota's staged quotes (Basic → schemes → dealer discount → final).
 export default function Quotes() {
   const canCreate = useRightGate("quotes", "create");
-  const [tab, setTab] = useState("drafts");
+  const [params] = useSearchParams();
+  const enquiryId = params.get("enquiry");
+  const [tab, setTab] = useState(canCreate && params.get("tab") === "create" ? "create" : "drafts");
   const [search, setSearch] = useState("");
   const rows = useQuery(() => (tab === "create" ? Promise.resolve([] as WorkbenchRow[]) : rpcRows<WorkbenchRow>("quote_workbench", { p_tab: tab, p_search: search || null })), [tab, search]);
 
@@ -61,7 +63,7 @@ export default function Quotes() {
         ]}
       />
       {tab === "create" ? (
-        <QuoteBuilder onSaved={() => setTab("drafts")} />
+        <QuoteBuilder enquiryId={enquiryId} onSaved={() => setTab("drafts")} />
       ) : (
         <Card>
           <Loaded q={rows}>

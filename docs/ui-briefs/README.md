@@ -18,7 +18,7 @@ it is ordered by how much staff use each process today and how much it hurts.
 |---|---|---|---|
 | 01 | [App shell, navigation and "My work" home](01-app-shell-and-home.md) **— built** (`web/src/pages/AdminPanel.tsx`, `web/src/lib/workspaces.ts`, `web/src/pages/home/MyWork.tsx`) | everyone | Top bar of 9 groups / ~90 links, Pipeline home |
 | 02 | [Lead capture: reception, kiosk, website, new enquiry](02-lead-capture.md) — built | Reception, SC | Reception, Reception Kiosk, Website Leads, New Enquiry |
-| 03 | [Enquiry follow-up, test drives and tasks](03-enquiry-followup.md) | SC, TL | Enquiries, CRM Follow-ups, Tasks, Test Drives |
+| 03 | [Enquiry follow-up, test drives and tasks](03-enquiry-followup.md) — built | SC, TL | Enquiries, CRM Follow-ups, Tasks, Test Drives |
 | 04 | [CTDMS sync centre](04-ctdms-sync.md) | Head CR, back office | CTDMS Sync, CTDMS Enquiry Queue, CTDMS To-do, Import Stock |
 | 05 | [Quotation and discount approvals](05-quotation-approvals.md) | SC, TL, OH, BH | Quotes, Approvals report, Variant Coupon Cap |
 | 06 | [Booking, Welcome Docket and booking documents](06-booking-docket.md) | SC, RM | Booking Docs, Bookings report + booking file, RM Console, Booking 360 |

@@ -328,6 +328,16 @@ export function buildWorkspaces(opts: { available: boolean; modules: AppModule[]
     if (leads.sections[0]?.title === "Capture") leads.sections[0].links.unshift(inbox);
     else leads.sections.unshift({ title: "Capture", links: [inbox] });
   }
+  // Brief 03: the consultant's day and the Team Leader's board, ahead of the enquiry screens.
+  const work = leads.sections.find((s) => s.title === "Work the enquiry");
+  const extra: NavLink[] = [
+    ...(canView("followups") ? [{ href: "/my-day", label: "My day", key: "my-day" }] : []),
+    ...(canView("rpt_followups") ? [{ href: "/team", label: "Team board", key: "team-board" }] : []),
+  ];
+  if (extra.length) {
+    if (work) work.links.unshift(...extra);
+    else leads.sections.push({ title: "Work the enquiry", links: extra });
+  }
 
   // Settings: pricing screens and the long tail of master tables.
   const settings = result.find((w) => w.id === "settings")!;

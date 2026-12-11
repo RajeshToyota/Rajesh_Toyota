@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { rpc } from "@/ui";
 
 // What the database knows about a mobile number before anyone creates an enquiry or logs a walk-in
@@ -74,7 +75,13 @@ export function LookupPanel({ raw, lookup, children }: { raw: string; lookup: Re
         <ul className="mt-2 space-y-2">
           {open.map((e) => (
             <li key={e.id} className="rounded border border-amber-200 bg-white px-2 py-1.5 text-xs text-slate-700">
-              <span className="font-medium text-slate-900">{e.model ?? "Model not set"}</span> · {e.stage} · with <span className="font-medium">{e.owner ?? "nobody"}</span>
+              {e.mine ? (
+                <Link to={`/enquiries/${e.id}`} className="font-medium text-slate-900 underline">
+                  {e.model ?? "Model not set"}
+                </Link>
+              ) : (
+                <span className="font-medium text-slate-900">{e.model ?? "Model not set"}</span>
+              )} · {e.stage} · with <span className="font-medium">{e.owner ?? "nobody"}</span>
               {e.branch && <> ({e.branch.replace(/^Rajesh Toyota\s*-\s*/i, "")})</>} · {ago(e.created_at)}
               {children && <div className="mt-1">{children(e)}</div>}
             </li>

@@ -115,7 +115,7 @@ export default function Reception() {
                       )}
                       {w.left_reason && <div className="text-xs text-slate-500">{w.left_reason}</div>}
                       {w.enquiry_id && (
-                        <Link to="/followups" className="text-xs underline">
+                        <Link to={`/enquiries/${w.enquiry_id}`} className="text-xs underline">
                           Enquiry
                         </Link>
                       )}

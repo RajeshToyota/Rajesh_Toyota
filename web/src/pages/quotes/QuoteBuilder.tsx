@@ -32,7 +32,9 @@ const RTO_TYPES = [
 
 // The web quote (Techwheels' admin "Create Quote"): the same selections as the mobile app plus the
 // Phase 24 extras, priced live by the database, saved as a Basic quote.
-export default function QuoteBuilder({ onSaved }: { onSaved: () => void }) {
+// From an enquiry (?enquiry= on /quotes): the customer and branch come from it and the quote is linked to
+// it, which moves the enquiry to "quoted".
+export default function QuoteBuilder({ onSaved, enquiryId }: { onSaved: () => void; enquiryId?: string | null }) {
   const me = useCurrentEmployee();
   const navigate = useNavigate();
   const masters = useQuery(async () => {
@@ -77,8 +79,19 @@ export default function QuoteBuilder({ onSaved }: { onSaved: () => void }) {
   const [vasIds, setVasIds] = useState<string[]>([]);
   const set = (patch: Partial<typeof f>) => setF((x) => ({ ...x, ...patch }));
   useEffect(() => {
-    if (!f.outlet_id && me?.outletId) set({ outlet_id: me.outletId });
-  }, [me?.outletId, f.outlet_id]);
+    if (!f.outlet_id && me?.outletId && !enquiryId) set({ outlet_id: me.outletId });
+  }, [me?.outletId, f.outlet_id, enquiryId]);
+  const enquiry = useQuery(
+    async () =>
+      enquiryId
+        ? rpc<{ enquiry: { outlet_id: string; model: string | null }; customer: { name: string; mobile: string } }>("enquiry_detail", { p_enquiry_id: enquiryId }, { refresh: false })
+        : null,
+    [enquiryId],
+  );
+  useEffect(() => {
+    const d = enquiry.data;
+    if (d) set({ customer_name: d.customer.name, customer_mobile: d.customer.mobile, outlet_id: d.enquiry.outlet_id });
+  }, [enquiry.data]);
 
   const variant = masters.data?.variants.find((v) => v.id === f.variant_id);
   const options = useQuery(async () => {
@@ -147,6 +160,11 @@ export default function QuoteBuilder({ onSaved }: { onSaved: () => void }) {
   return (
     <div className="grid gap-4 lg:grid-cols-[1fr_380px]">
       <div>
+        {enquiry.data && (
+          <p className="mb-3 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+            Quote for {enquiry.data.customer.name}'s enquiry{enquiry.data.enquiry.model ? ` (${enquiry.data.enquiry.model})` : ""}. Saving it moves the enquiry to "quoted".
+          </p>
+        )}
         <Card title="Customer">
           <div className="flex flex-wrap gap-2 px-3 py-2">
             <input className={`${inputCls} w-64`} placeholder="Customer name" value={f.customer_name} onChange={(e) => set({ customer_name: e.target.value })} />
@@ -308,6 +326,7 @@ export default function QuoteBuilder({ onSaved }: { onSaved: () => void }) {
                     source: "web",
                     preferred_financier_id: f.preferred_financier_id || null,
                     exchange_interest: f.exchange_interest,
+                    ...(enquiryId ? { enquiry_id: enquiryId } : {}),
                   })
                   .select("id")
                   .single();

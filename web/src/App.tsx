@@ -30,6 +30,9 @@ const routes: RouteDef[] = [
   // Sales
   { path: "/enquiries", module: "enquiries", Component: ported(() => import("@/pages/staff/enquiries/page")) },
   { path: "/leads", Component: lazy(() => import("@/pages/leads/LeadsInbox")) },
+  { path: "/my-day", module: "followups", Component: lazy(() => import("@/pages/leads/MyDay")) },
+  { path: "/team", Component: lazy(() => import("@/pages/leads/TeamBoard")) },
+  { path: "/enquiries/:id", module: "enquiries", Component: lazy(() => import("@/pages/leads/EnquiryPage")) },
   { path: "/enquiries/new", module: "enquiries_new", Component: lazy(() => import("@/pages/leads/QuickEnquiry")) },
   { path: "/crm-sync", module: "crm_sync", Component: ported(() => import("@/pages/staff/crm-sync/page")) },
   // Finance Cases (/finance) is a tabbed screen: lib/tabbed-screens.

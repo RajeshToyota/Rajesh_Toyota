@@ -43,7 +43,7 @@ const QUEUES: Queue[] = [
     section: "Customers",
     title: "Follow-up calls",
     hint: "Day 1 / 4 / 7 calls due today",
-    href: "/followups",
+    href: "/my-day",
     module: "followups",
     urgentLabel: "overdue",
     count: async () => {

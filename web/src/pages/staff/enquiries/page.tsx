@@ -143,7 +143,9 @@ export default async function EnquiriesPage({
                     {new Date(e.created_at).toLocaleDateString("en-IN")}
                   </td>
                   <td className="px-3 py-2">
-                    <div className="font-medium text-slate-900">{customer?.name}</div>
+                    <Link href={`/enquiries/${e.id}`} className="font-medium text-slate-900 hover:underline">
+                      {customer?.name}
+                    </Link>
                     <div className="text-xs text-slate-500">{customer?.mobile}</div>
                   </td>
                   <td className="px-3 py-2">
