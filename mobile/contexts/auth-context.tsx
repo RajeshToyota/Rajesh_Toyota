@@ -2,11 +2,15 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 import type { Employee } from "@/lib/types";
+import { NO_RIGHTS, canDo, loadRights, type Right, type Rights } from "@/lib/rbac";
 
 interface AuthContextValue {
   session: Session | null;
   employee: Employee | null;
   loading: boolean;
+  rights: Rights;
+  // Module right check, as the web menu does: hidden screens are still guarded by the database.
+  can: (module: string | undefined, right?: Right) => boolean;
   signOut: () => Promise<void>;
   refreshEmployee: () => Promise<void>;
 }
@@ -16,7 +20,7 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 async function fetchEmployee(authUserId: string): Promise<Employee | null> {
   const { data } = await supabase
     .from("employees")
-    .select("id, name, email, outlet_id, reports_to_employee_id, outlets(name, state), roles(name, rank)")
+    .select("id, name, email, phone, outlet_id, reports_to_employee_id, outlets(name, state), roles(name, rank)")
     .eq("auth_user_id", authUserId)
     .maybeSingle();
 
@@ -29,6 +33,7 @@ async function fetchEmployee(authUserId: string): Promise<Employee | null> {
     id: data.id,
     name: data.name,
     email: data.email,
+    phone: data.phone ?? null,
     outletId: data.outlet_id,
     outletName: outlet?.name ?? null,
     outletState: outlet?.state ?? null,
@@ -41,14 +46,17 @@ async function fetchEmployee(authUserId: string): Promise<Employee | null> {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [employee, setEmployee] = useState<Employee | null>(null);
+  const [rights, setRights] = useState<Rights>(NO_RIGHTS);
   const [loading, setLoading] = useState(true);
 
   async function loadEmployeeFor(session: Session | null) {
     if (!session) {
       setEmployee(null);
+      setRights(NO_RIGHTS);
       return;
     }
     const emp = await fetchEmployee(session.user.id);
+    setRights(emp ? await loadRights(emp.roleRank) : NO_RIGHTS);
     setEmployee(emp);
   }
 
@@ -76,7 +84,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ session, employee, loading, signOut, refreshEmployee }}>
+    <AuthContext.Provider value={{ session, employee, loading, rights, can: (m, r) => canDo(rights, m, r), signOut, refreshEmployee }}>
       {children}
     </AuthContext.Provider>
   );

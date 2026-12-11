@@ -68,7 +68,7 @@ export default function QuoteScreen() {
         .from("quotes")
         .select(
           "id, customer_name, customer_mobile, customer_phone, current_stage, status, priced_snapshot, total_amount, " +
-            "dealer_discount, selected_scheme_line_item_ids, variants(name, suffix, model_id, models(name)), colors(name), interior_colors(name), outlets(name)",
+            "dealer_discount, selected_scheme_line_item_ids, variants(name, suffix, model_id, models(name)), colors(name), interior_colors(name), outlets(name, address)",
         )
         .eq("id", id)
         .single(),
@@ -160,7 +160,9 @@ export default function QuoteScreen() {
           .filter(Boolean)
           .join(" · "),
         outletName: one<any>(quote.outlets)?.name ?? employee.outletName ?? "",
+        outletAddress: one<any>(quote.outlets)?.address ?? null,
         employeeName: employee.name,
+        employeePhone: employee.phone,
         pricing: { ...pricing, dealer_margin: undefined },
         title: stageDocumentTitle(stage),
       };

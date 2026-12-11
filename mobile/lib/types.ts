@@ -2,6 +2,7 @@ export interface Employee {
   id: string;
   name: string;
   email: string | null;
+  phone: string | null;
   outletId: string | null;
   outletName: string | null;
   outletState: string | null;
@@ -21,6 +22,8 @@ export interface PricingResult {
   ex_showroom_price: number;
   color_extra_cost: number;
   scheme_discount_customer_facing: number;
+  // Free-of-cost kits and accessories in the schemes (shown as FREE to the customer).
+  foc_amount?: number;
   dealer_discount?: number;
   tcs_rate_percentage: number;
   tcs_amount: number;
