@@ -209,4 +209,6 @@ engine in `supabase/migrations/` (Phase 1) for the shared `calculate_price` impl
   - `20261211000001` crm_followups_cadence (CRM → CRM Follow-ups: Day 1 / Day 4 / Day 7 cadence from the enquiry date; applied 11 Dec 2026 with comments stripped)
   - `20261212000001` → `20261211121856` lookup_customer_by_mobile (Leads inbox / quick enquiry: who already has this customer, before anyone saves; test `supabase/tests/lookup_customer.sql`)
   - `20261212000002` → `20261211123210` enquiry_page (enquiry_detail for the enquiry page; crm_followups also returns the owner's id; test `supabase/tests/enquiry_detail.sql`)
+  - `20261212000003` → `20261211135913` quote_approvals_flow (quote builder, approval inbox, counter-offers, discount stage chained after schemes approval, quote_list "waiting on", shared_quote for the customer link /my-quote/<token>)
+  - `20261212000004` → `20261211140153` quote_approval_preview (who must approve, shown in the builder before saving)
   - The us-east-1 fallback (`dvcjynxvqpcydcphdcst`) does not have these.

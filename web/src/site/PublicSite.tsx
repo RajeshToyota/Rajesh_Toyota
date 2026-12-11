@@ -6,11 +6,14 @@ import { BODY_TYPES, MODELS, modelBySlug, type BodyType } from "./models";
 import { CarPhoto, LeadForm, ModelCard, PageHero, Section, outletShortName, useOutlets } from "./parts";
 import { MEDIA } from "./media";
 import { PricePage } from "./price";
+import { SharedQuote } from "./quote";
 
 // The customer-facing website at rajeshmotors.in. The staff app is at /admin (see src/main.tsx).
 export default function PublicSite() {
   return (
     <Routes>
+      {/* A quotation sent to a customer: a document of its own, without the site's menus. */}
+      <Route path="my-quote/:token" element={<SharedQuote />} />
       <Route element={<Layout />}>
         <Route index element={<Home />} />
         <Route path="cars" element={<Cars />} />

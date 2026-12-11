@@ -101,10 +101,30 @@ const QUEUES: Queue[] = [
     id: "approvals",
     section: "Deals",
     title: "Quote approvals",
-    hint: "Schemes and discounts waiting for a decision",
-    href: "/reports/approvals",
-    module: "rpt_approvals",
-    count: async () => ({ n: await countOf(supabase.from("approvals").select("id", head).eq("status", "pending")) }),
+    hint: "Schemes and discounts waiting for your decision",
+    href: "/quotes?tab=approve",
+    module: "quotes",
+    // Only the requests this person may decide (rank and line, never their own): approval_inbox().
+    count: async () => {
+      const rows = await rpcRows<{ created_at: string }>("approval_inbox", {});
+      return { n: rows.length, urgent: rows.filter((r) => Date.now() - Date.parse(r.created_at) > 2 * 3_600_000).length };
+    },
+    urgentLabel: "over 2 hours",
+  },
+  {
+    id: "my_quotes",
+    section: "Deals",
+    title: "Quotes to move on",
+    hint: "Approved, rejected, or saved without asking",
+    href: "/quotes",
+    module: "quotes",
+    count: async () => {
+      const me = (await supabase.rpc("current_employee_id")).data as string | null;
+      const rows = await rpcRows<{ employee_id: string; stage: string; stage_state: string; billed: boolean }>("quote_list", { p_search: null });
+      const mine = rows.filter((r) => r.employee_id === me && r.stage !== "final" && !r.billed && r.stage_state !== "pending");
+      return { n: mine.length, urgent: mine.filter((r) => r.stage_state === "rejected").length };
+    },
+    urgentLabel: "rejected",
   },
   {
     id: "docs",
