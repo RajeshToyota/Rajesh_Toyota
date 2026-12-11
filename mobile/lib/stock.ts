@@ -113,3 +113,44 @@ export async function loadYards(): Promise<Yard[]> {
   if (error) throw new Error(error.message);
   return (data ?? []) as Yard[];
 }
+
+// One variant + colour of the web's Stock overview (stock_matrix, docs/ui-briefs/07).
+export type StockCell = {
+  model: string;
+  variant_id: string;
+  variant: string;
+  color_id: string;
+  color: string;
+  free: number;
+  in_transit: number;
+  waiting: number;
+  my_waiting: number;
+  oldest_days: number | null;
+};
+
+export async function loadStockMatrix(): Promise<StockCell[]> {
+  const { data, error } = await supabase.rpc("stock_matrix", { p_outlet_id: null });
+  if (error) throw new Error(error.message);
+  return (data ?? []) as StockCell[];
+}
+
+// The signed-in consultant's bookings still waiting for a car, with their place and why.
+export type MyWaiting = {
+  booking_id: string;
+  customer_name: string;
+  model: string;
+  variant: string;
+  color: string;
+  booking_date: string;
+  place: string;
+  queue_position: number | null;
+  queue_length: number;
+  free_cars: number;
+  why: string;
+};
+
+export async function loadMyWaiting(): Promise<MyWaiting[]> {
+  const { data, error } = await supabase.rpc("my_waiting_customers");
+  if (error) throw new Error(error.message);
+  return (data ?? []) as MyWaiting[];
+}

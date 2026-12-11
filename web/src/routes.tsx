@@ -10,6 +10,14 @@ function ToBooking({ tab }: { tab?: string }) {
 }
 const toBooking = (tab?: string) => () => <ToBooking tab={tab} />;
 
+// The old pool page for one variant + colour is now its queue (docs/ui-briefs/07).
+function ToQueue() {
+  const { variant = "", color = "" } = useParams();
+  return <Navigate to={`/stock/queue/${variant}/${color}`} replace />;
+}
+const StockInbox = lazy(() => import("@/pages/stock/Inbox"));
+const ToBilling = () => <StockInbox initial="billing" />;
+
 // Screens added by Phases 18–22, written as plain React pages (no compat layer). Each module key
 // is seeded in that phase's migration (app_modules) with its menu label and path.
 export const phaseRoutes: { path: string; module?: string; Component: ComponentType }[] = [
@@ -44,6 +52,16 @@ export const phaseRoutes: { path: string; module?: string; Component: ComponentT
   { path: "/incentives/schemes", module: "incentive_schemes", Component: lazy(() => import("@/pages/incentives/Schemes")) },
   { path: "/incentives/bank-payouts", module: "bank_payouts", Component: lazy(() => import("@/pages/incentives/BankPayouts")) },
   { path: "/incentives/me", module: "my_incentive", Component: lazy(() => import("@/pages/incentives/MyIncentive")) },
+
+  // Stock and allotment (docs/ui-briefs/07): the variant × colour overview, the queue for one variant +
+  // colour, the car page and the allotment inbox. The queue and car page are open to everyone with stock
+  // access; stock_queue() and allotment_candidates() decide what each person sees.
+  { path: "/stock", module: "stock_free", Component: lazy(() => import("@/pages/stock/Overview")) },
+  { path: "/stock/queue/:variant/:color", module: "stock_free", Component: lazy(() => import("@/pages/stock/Queue")) },
+  { path: "/stock/pool/:variant/:color", module: "stock_free", Component: ToQueue },
+  { path: "/stock/vehicle/:id", module: "stock_free", Component: lazy(() => import("@/pages/stock/Car")) },
+  { path: "/stock/match", module: "stock_match", Component: StockInbox },
+  { path: "/stock/allotted", module: "stock_allotted", Component: ToBilling },
 
   // Phase 21: stock extras
   { path: "/stock/price-diff", module: "price_diff", Component: lazy(() => import("@/pages/stockx/PriceDiff")) },

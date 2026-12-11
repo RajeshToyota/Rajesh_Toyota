@@ -64,7 +64,7 @@ export default function HomeScreen() {
     {
       title: "Stock",
       actions: [
-        { href: "/(app)/stock", label: "Free Stock", description: "Unallotted cars by model, colour and age", module: "stock_free" },
+        { href: "/(app)/stock", label: "Stock", description: "My customers waiting for a car, and free stock by colour", module: "stock_free" },
         { href: "/(app)/stock/search", label: "Search", description: "Any car, booking or enquiry by VIN, mobile, order no.", module: "search_console" },
         { href: "/(app)/stock/yard", label: "Yard", description: "Where each car stands; record moves and battery checks", module: "vehicle_location" },
       ],

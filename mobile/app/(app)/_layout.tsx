@@ -53,7 +53,7 @@ export default function AppLayout() {
       <Stack.Screen name="test-drives/index" options={{ title: "Test Drives" }} />
       <Stack.Screen name="reception/index" options={{ title: "Reception" }} />
       <Stack.Screen name="website-leads/index" options={{ title: "Website Leads" }} />
-      <Stack.Screen name="stock/index" options={{ title: "Free Stock" }} />
+      <Stack.Screen name="stock/index" options={{ title: "Stock" }} />
       <Stack.Screen name="stock/search" options={{ title: "Search" }} />
       <Stack.Screen name="stock/yard" options={{ title: "Yard" }} />
       <Stack.Screen name="stock/vehicle/[id]" options={{ title: "Car" }} />

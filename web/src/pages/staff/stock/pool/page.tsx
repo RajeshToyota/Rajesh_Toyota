@@ -51,7 +51,7 @@ export default async function PoolOverviewPage() {
             {rows.map((r) => (
               <tr key={`${r.variant_id}:${r.color_id}`}>
                 <td className="px-3 py-2">
-                  <Link href={`/stock/pool/${r.variant_id}/${r.color_id}`} className="underline">
+                  <Link href={`/stock/queue/${r.variant_id}/${r.color_id}`} className="underline">
                     {r.model_name} {r.variant_name}
                   </Link>
                 </td>

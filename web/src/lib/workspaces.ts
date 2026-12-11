@@ -91,16 +91,16 @@ const WORKSPACES: WorkspaceDef[] = [
     id: "stock",
     label: "Stock",
     sections: [
-      { title: "Inventory", entries: [e("stock_free", "Free Stock", "/stock"), e("search_console", "Search", "/search")] },
+      // Brief 07: the overview (with each variant + colour's queue) and the inbox are where allotment is
+      // decided; the lists under "Pool detail" are working views of the same queue.
+      { title: "Stock", entries: [e("stock_free", "Stock", "/stock"), e("stock_match", "Allotment Inbox", "/stock/match"), e("stock_allotted", "Waiting for Billing", "/stock/allotted"), e("search_console", "Search", "/search")] },
       {
-        title: "Allotment",
+        title: "Pool detail",
         entries: [
           e("stock_pool", "Allotment Pool", "/stock/pool"),
           e("stock_pool_extras", "Next in Line & Pairs", "/stock/pool/next-in-line"),
           e("stock_finance_queue", "Finance Queue", "/stock/finance-queue"),
           e("stock_vna", "VNA Demand", "/stock/vna"),
-          e("stock_match", "Match & Allot", "/stock/match"),
-          e("stock_allotted", "Allotted", "/stock/allotted"),
           e("price_diff", "Price Difference", "/stock/price-diff"),
           e("stock_control", "Stock Control", "/stock/control"),
         ],

@@ -42,21 +42,13 @@ const routes: RouteDef[] = [
   { path: "/finance/:id", module: "finance_cases", Component: ported(() => import("@/pages/staff/finance/[id]/page")) },
 
   // Stock
-  { path: "/stock", module: "stock_free", Component: ported(() => import("@/pages/staff/stock/page"), [stockLayout]) },
   { path: "/stock/import", module: "stock_import", Component: toCtdms("type") },
-  { path: "/stock/match", module: "stock_match", Component: ported(() => import("@/pages/staff/stock/match/page"), [stockLayout]) },
-  { path: "/stock/allotted", module: "stock_allotted", Component: ported(() => import("@/pages/staff/stock/allotted/page"), [stockLayout]) },
   { path: "/stock/ctdms", module: "stock_ctdms", Component: toCtdms("type") },
   { path: "/stock/finance-queue", module: "stock_finance_queue", Component: ported(() => import("@/pages/staff/stock/finance-queue/page"), [stockLayout]) },
   { path: "/stock/vna", module: "stock_vna", Component: ported(() => import("@/pages/staff/stock/vna/page"), [stockLayout]) },
-  { path: "/stock/vehicle/:id", module: "stock_free", Component: ported(() => import("@/pages/staff/stock/vehicle/[id]/page"), [stockLayout]) },
   { path: "/stock/pool", module: "stock_pool", Component: ported(() => import("@/pages/staff/stock/pool/page"), [stockLayout]) },
   { path: "/stock/pool/config", module: "stock_pool_config", Component: ported(() => import("@/pages/staff/stock/pool/config/page"), [stockLayout]) },
   { path: "/stock/pool/audit", module: "stock_pool", Component: ported(() => import("@/pages/staff/stock/pool/audit/page"), [stockLayout]) },
-  {
-    path: "/stock/pool/:variant/:color", module: "stock_pool",
-    Component: ported(() => import("@/pages/staff/stock/pool/[variant]/[color]/page"), [stockLayout]),
-  },
   { path: "/cancellations", module: "cancellations", Component: ported(() => import("@/pages/staff/cancellations/page")) },
 
   // People

@@ -44,7 +44,7 @@ export type FixData = {
   closures: Closure[];
 };
 
-const MISMATCH_LABELS: Record<string, { text: string; fix: string }> = {
+export const MISMATCH_LABELS: Record<string, { text: string; fix: string }> = {
   blocked_in_ctdms_only: { text: "Blocked in CTDMS, free with us", fix: "Allot it here, or unblock it in CTDMS." },
   free_in_ctdms: { text: "Allotted with us, still free in CTDMS", fix: "Block it in CTDMS against the order." },
   different_order: { text: "Blocked in CTDMS for a different order", fix: "Correct the block in CTDMS, or the allotment here." },
