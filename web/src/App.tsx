@@ -22,8 +22,10 @@ const bookingFile = [reportsLayout, bookingLayout];
 export type RouteDef = { path: string; module?: string; Component: ComponentType };
 
 const routes: RouteDef[] = [
-  // Reporting home
-  { path: "/", module: "pipeline", Component: ported(() => import("@/pages/staff/page")) },
+  // Home: what is waiting on the signed-in person (docs/ui-briefs/01). Open to everyone signed in.
+  { path: "/", Component: lazy(() => import("@/pages/home/MyWork")) },
+  // The Pipeline dashboard (module "pipeline", whose menu path "/" the shell points here).
+  { path: "/pipeline", module: "pipeline", Component: ported(() => import("@/pages/staff/page")) },
 
   // Sales
   { path: "/enquiries", module: "enquiries", Component: ported(() => import("@/pages/staff/enquiries/page")) },
@@ -106,9 +108,6 @@ function NavigateBridge() {
 }
 
 export default function App() {
-  useEffect(() => {
-    document.title = "Rajesh Toyota CRM";
-  }, []);
   return (
     <>
       <NavigateBridge />
