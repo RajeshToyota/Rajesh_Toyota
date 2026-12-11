@@ -213,4 +213,5 @@ engine in `supabase/migrations/` (Phase 1) for the shared `calculate_price` impl
   - `20261212000004` → `20261211140153` quote_approval_preview (who must approve, shown in the builder before saving)
   - `20261212000005` → `20261211153910` booking_journey + `20261211154009` booking_journey_fix + `20261211171848` rm_board_outlet_id + `20261211172103` rm_board_label (one Booking page and the RM board: booking_journey, booking_page, booking_activity, rm_board)
   - `20261212000006` → `20261211174420` stock_queue + `20261211174448` stock_queue_wording + `20261211174525` stock_queue_positions + `20261211175123` stock_queue_labels (stock overview and queues: vehicle_age_days, stock_matrix, stock_queue_rows, stock_queue, my_waiting_customers; menu labels)
+  - `20261212000007` → `20261211180356` finance_board + `20261211180527` finance_board_scope_emi (finance board and case page: finance_stage_target, finance_next_status, finance_board, finance_case_page; EMI Calculator module; Claims & Payouts renamed Month Close)
   - The us-east-1 fallback (`dvcjynxvqpcydcphdcst`) does not have these.

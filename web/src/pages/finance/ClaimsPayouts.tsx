@@ -1,9 +1,8 @@
-import { useState } from "react";
 import { useQuery } from "@/lib/query";
 import { useRightGate } from "@/lib/rbac";
-import { ActionForm, Card, Chip, EmptyRow, Loaded, PageHeader, RunButton, Table, Tabs, Td, inr, inputCls, monthIst, num, rpc, rpcRows, str, todayIst } from "@/ui";
+import { ActionForm, Card, Chip, EmptyRow, Loaded, RunButton, Table, Td, inr, num, rpc, rpcRows, str, todayIst } from "@/ui";
 
-type Claim = {
+export type Claim = {
   financier_id: string;
   financier: string;
   outlet_id: string | null;
@@ -25,27 +24,13 @@ type Claim = {
   bank_utr: string | null;
   ca_utr: string | null;
 };
-type Sp = { case_id: string; customer_name: string; employee: string; financier: string; do_value: number; rate_percent: number; amount: number; released: boolean; bank_utr: string | null };
+export type Sp = { case_id: string; customer_name: string; employee: string; financier: string; do_value: number; rate_percent: number; amount: number; released: boolean; bank_utr: string | null };
 
-// Techwheels' Claims & Payouts: the month's claim to each bank from verified disbursed cases, its
-// invoice and the money received; and the consultants' finance payout, released once the bank pays.
-export default function ClaimsPayouts() {
-  const [month, setMonth] = useState(monthIst());
-  const [tab, setTab] = useState("claims");
-  return (
-    <div>
-      <PageHeader
-        title="Claims & Payouts"
-        note="Only verified, disbursed in-house cases count. DO = net disbursement, else the DO amount, else the loan. GST is added unless the bank's payout includes it."
-        actions={<input type="month" className={inputCls} value={month} onChange={(e) => setMonth(e.target.value)} />}
-      />
-      <Tabs current={tab} onChange={setTab} tabs={[{ id: "claims", label: "Bank claims" }, { id: "sp", label: "Consultant payout" }]} />
-      {tab === "claims" ? <Claims month={`${month}-01`} /> : <SpPayouts month={`${month}-01`} />}
-    </div>
-  );
-}
+// Month close (docs/ui-briefs/08, pages/finance/MonthClose.tsx) shows these as its steps 2 and 3:
+// the month's claim to each bank from verified disbursed cases, its invoice and the money received;
+// and the consultants' finance payout, released once the bank pays.
 
-function Claims({ month }: { month: string }) {
+export function Claims({ month }: { month: string }) {
   const canEdit = useRightGate("finance_claims", "edit");
   const canApprove = useRightGate("finance_claims", "approve");
   const q = useQuery(() => rpcRows<Claim>("finance_claims_summary", { p_month: month }), [month]);
@@ -146,7 +131,7 @@ function printLetter(c: Claim, month: string) {
   w.document.close();
 }
 
-function SpPayouts({ month }: { month: string }) {
+export function SpPayouts({ month }: { month: string }) {
   const q = useQuery(() => rpcRows<Sp>("finance_sp_payouts", { p_month: month }), [month]);
   return (
     <Card note="Each case counts once; it is released when the bank's payout for that month, bank and branch has arrived.">

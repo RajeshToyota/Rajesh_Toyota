@@ -39,7 +39,6 @@ const routes: RouteDef[] = [
   { path: "/ctdms", Component: lazy(() => import("@/pages/ctdms/CtdmsCentre")) },
   { path: "/crm-sync", module: "crm_sync", Component: toCtdms("type") },
   // Finance Cases (/finance) is a tabbed screen: lib/tabbed-screens.
-  { path: "/finance/:id", module: "finance_cases", Component: ported(() => import("@/pages/staff/finance/[id]/page")) },
 
   // Stock
   { path: "/stock/import", module: "stock_import", Component: toCtdms("type") },

@@ -103,7 +103,10 @@ export const phaseRoutes: { path: string; module?: string; Component: ComponentT
 
   // Phase 29: finance
   { path: "/finance/banks", module: "finance_banks", Component: lazy(() => import("@/pages/finance/Banks")) },
-  { path: "/finance/claims-payouts", module: "finance_claims", Component: lazy(() => import("@/pages/finance/ClaimsPayouts")) },
+  // Car finance (docs/ui-briefs/08): the case page, the EMI calculator and month close.
+  { path: "/finance/claims-payouts", module: "finance_claims", Component: lazy(() => import("@/pages/finance/MonthClose")) },
+  { path: "/finance/emi", module: "finance_emi", Component: lazy(() => import("@/pages/finance/Emi")) },
+  { path: "/finance/:id", module: "finance_cases", Component: lazy(() => import("@/pages/finance/Case")) },
 
   // Phase 30: one screen per Ops Billing stage (the board at /ops-billing is the stage status).
   // CRM Billing and Payment Receipts are tabbed screens: lib/tabbed-screens.

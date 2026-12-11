@@ -81,8 +81,9 @@ const WORKSPACES: WorkspaceDef[] = [
       {
         entries: [
           e("finance_cases", "Finance Cases", "/finance"),
+          e("finance_emi", "EMI Calculator", "/finance/emi"),
+          e("finance_claims", "Month Close", "/finance/claims-payouts"),
           e("finance_banks", "Banks", "/finance/banks"),
-          e("finance_claims", "Claims & Payouts", "/finance/claims-payouts"),
         ],
       },
     ],

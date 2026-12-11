@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { supabase } from "@/lib/supabase/client";
 import { must, useQuery } from "@/lib/query";
 import { useRightGate } from "@/lib/rbac";
+import { refreshPages } from "@/compat/refresh";
 import { Card, Chip, EmptyRow, Loaded, PageHeader, RunButton, Select, Table, Td, fmtDate, inr, inputCls, rpc, rpcRows, titleCase } from "@/ui";
 
 type Row = {
@@ -28,11 +29,14 @@ const STATUSES = ["docs_pending", "logged_in", "credit_review", "sanctioned", "d
 
 // Techwheels' Finance Cases by Executive: every bank case, filtered, with bulk verification of the
 // month's disbursements. A booking can be logged with several banks; ★ marks the final (HPN) bank.
-export default function Desk() {
+// Month close (docs/ui-briefs/08) embeds it with `month` set: that month's disbursed cases only.
+export default function Desk({ month: fixedMonth }: { month?: string } = {}) {
   const canApprove = useRightGate("finance_cases", "approve");
-  const [month, setMonth] = useState("");
+  const [monthPick, setMonth] = useState("");
   const [financier, setFinancier] = useState("");
-  const [status, setStatus] = useState("");
+  const [statusPick, setStatus] = useState("");
+  const month = fixedMonth ?? monthPick;
+  const status = fixedMonth ? "disbursed" : statusPick;
   const [verified, setVerified] = useState("");
   const [picked, setPicked] = useState<string[]>([]);
   const banks = useQuery(async () => must(await supabase.from("financiers").select("id, name").order("name")) as { id: string; name: string }[], []);
@@ -50,18 +54,25 @@ export default function Desk() {
 
   return (
     <div>
-      <PageHeader
-        title="Finance Desk"
-        note="Verify a disbursed case once the amount, month and DO are right: its disbursement details then lock (unverifying needs approval) and it counts in the month's claim."
-        actions={
-          <>
-            <input className={inputCls} type="month" value={month} onChange={(e) => setMonth(e.target.value)} />
-            <Select value={financier} onChange={setFinancier} options={banks.data ?? []} placeholder="All banks" />
-            <Select value={status} onChange={setStatus} options={STATUSES} placeholder="Any status" />
-            <Select value={verified} onChange={setVerified} options={[{ id: "yes", name: "Verified" }, { id: "no", name: "Not verified" }]} placeholder="Verified?" />
-          </>
-        }
-      />
+      {fixedMonth ? (
+        <div className="mb-2 flex flex-wrap items-center gap-2">
+          <Select value={financier} onChange={setFinancier} options={banks.data ?? []} placeholder="All banks" />
+          <Select value={verified} onChange={setVerified} options={[{ id: "yes", name: "Verified" }, { id: "no", name: "Not verified" }]} placeholder="Verified?" />
+        </div>
+      ) : (
+        <PageHeader
+          title="Finance Desk"
+          note="Verify a disbursed case once the amount, month and DO are right: its disbursement details then lock (unverifying needs approval) and it counts in the month's claim."
+          actions={
+            <>
+              <input className={inputCls} type="month" value={month} onChange={(e) => setMonth(e.target.value)} />
+              <Select value={financier} onChange={setFinancier} options={banks.data ?? []} placeholder="All banks" />
+              <Select value={status} onChange={setStatus} options={STATUSES} placeholder="Any status" />
+              <Select value={verified} onChange={setVerified} options={[{ id: "yes", name: "Verified" }, { id: "no", name: "Not verified" }]} placeholder="Verified?" />
+            </>
+          }
+        />
+      )}
       {picked.length > 0 && (
         <div className="mb-2">
           <RunButton
@@ -76,7 +87,7 @@ export default function Desk() {
                 }
               }
               setPicked([]);
-              q.reload();
+              refreshPages();
               if (errors.length) alert(errors.join("\n"));
             }}
           />
@@ -133,7 +144,7 @@ export default function Desk() {
                     </Td>
                     <Td right>
                       {inr(r.net_disbursement_amount ?? r.disbursed_amount)}
-                      <div className="text-xs text-slate-500">{r.disbursement_month ? fmtDate(r.disbursement_month).slice(3) : ""}</div>
+                      <div className="text-xs text-slate-500">{r.disbursement_month ? new Date(r.disbursement_month).toLocaleDateString("en-IN", { month: "short", year: "numeric" }) : ""}</div>
                     </Td>
                     <Td>
                       {r.verified ? (

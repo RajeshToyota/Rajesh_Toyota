@@ -114,13 +114,13 @@ export const tabbedScreens: TabbedScreen[] = [
   },
 
   // ---- Screens that do one job, behind one menu entry ----
-  // Finance Cases: the stage pipeline and the multi-bank desk (verification).
+  // Finance Cases: the board of cases by stage (docs/ui-briefs/08) and the list of every bank case.
   {
     path: "/finance",
     module: "finance_cases",
     tabs: [
-      screen("pipeline", "Pipeline", "finance_cases", ported(() => import("@/pages/staff/finance/page"))),
-      screen("desk", "All banks & verification", "finance_desk", lazy(() => import("@/pages/finance/Desk"))),
+      screen("pipeline", "Board", "finance_cases", lazy(() => import("@/pages/finance/Board"))),
+      screen("desk", "All cases", "finance_desk", lazy(() => import("@/pages/finance/Desk"))),
     ],
   },
   // CRM Billing: the CTDMS tracker and the invoice queue (Stock → Billing).
