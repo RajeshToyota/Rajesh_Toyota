@@ -42,6 +42,30 @@ npm install && npm run dev
 - The pages were moved over from `dashboard/` unchanged and run through a small Next.js
   compatibility layer (`web/src/compat/README.md`). New pages are plain React, as in Techwheels.
 
+## Staff mobile app (`mobile/`) on Expo Go
+
+Expo SDK 57, expo-router, NativeWind. Staff sign in with their CRM login. Home is grouped like the web
+menu: Today (Follow-ups, Tasks, Test Drives, Reception, Website Leads), Sell (enquiries, quotations with
+PDF / WhatsApp to the customer, bookings, approvals), Stock (Free Stock, Search, Yard) and Delivery
+(deliveries, PDI). The newer screens show only to staff with that module's right (`my_rights`, the same
+keys as the web menu), and call the same database functions as the web page they mirror.
+
+```
+cd mobile && cp .env.example .env   # fill in the anon key
+npm install && npx expo start       # scan the QR with Expo Go on the same Wi-Fi
+```
+
+Published through EAS Update to the Expo account `rajeshmotorss-team`, project `rajesh-toyota-crm`
+(runtime `exposdk:57.0.0`, so it opens in Expo Go for SDK 57). To publish a new version:
+
+```
+cd mobile && npx eas-cli update --branch preview --environment preview --message "what changed"
+```
+
+Open it from the update's page on expo.dev (Preview → QR code), or `exp://u.expo.dev/5775903e-a961-4704-8d57-c579b8562419/group/<update group id>`.
+`mobile/.npmrc` sets `legacy-peer-deps`: Expo's optional `react-dom` peer otherwise resolves to a version
+needing a newer `react` than SDK 57 pins.
+
 ## Domain: rajeshmotors.in (public site + staff app)
 
 One build serves both, as on techwheels.in (`web/src/main.tsx` picks by path):

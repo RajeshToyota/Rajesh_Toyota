@@ -30,6 +30,19 @@
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "owner": "rajeshmotorss-team",
+    "runtimeVersion": {
+      "policy": "sdkVersion"
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "5775903e-a961-4704-8d57-c579b8562419"
+      }
+    },
+    "updates": {
+      "url": "https://u.expo.dev/5775903e-a961-4704-8d57-c579b8562419"
     }
   }
 }
