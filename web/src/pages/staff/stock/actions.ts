@@ -63,10 +63,6 @@ export async function swapVehicle(fd: FormData) {
   });
 }
 
-export async function markBlockDone(fd: FormData) {
-  await rpc("mark_block_task_done", { p_task_id: str(fd, "task_id") });
-}
-
 export async function sendForBilling(fd: FormData) {
   await rpc("send_for_billing", { p_booking_id: str(fd, "booking_id") });
 }
@@ -82,14 +78,6 @@ export async function recordInvoice(fd: FormData) {
     p_invoice_no: str(fd, "invoice_no"),
     p_invoice_date: str(fd, "invoice_date"),
     p_invoice_amount: Number.isFinite(amount) ? amount : null,
-  });
-}
-
-export async function mapColor(fd: FormData) {
-  await rpc("map_stock_color", {
-    p_description: str(fd, "description"),
-    p_variant_id: str(fd, "variant_id"),
-    p_color_id: str(fd, "color_id"),
   });
 }
 

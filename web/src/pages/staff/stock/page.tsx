@@ -83,7 +83,7 @@ export default async function FreeStockPage() {
               {isBackOffice(employee) && (
                 <>
                   {" "}
-                  (<Link href="/stock/ctdms" className="underline">CTDMS To-do</Link>)
+                  (<Link href="/ctdms?tab=fix" className="underline">CTDMS To-do</Link>)
                 </>
               )}
               .

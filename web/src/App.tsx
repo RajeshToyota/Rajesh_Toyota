@@ -18,6 +18,8 @@ const stockLayout: Loader = () => import("@/pages/staff/stock/layout");
 const bookingLayout: Loader = () => import("@/pages/staff/reports/bookings/[id]/layout");
 const bookingFile = [reportsLayout, bookingLayout];
 
+const toCtdms = (tab: string) => () => <Navigate to={`/ctdms?tab=${tab}`} replace />;
+
 // One row per screen. Paths are the same as in the old dashboard, so bookmarks and links keep working.
 export type RouteDef = { path: string; module?: string; Component: ComponentType };
 
@@ -34,16 +36,19 @@ const routes: RouteDef[] = [
   { path: "/team", Component: lazy(() => import("@/pages/leads/TeamBoard")) },
   { path: "/enquiries/:id", module: "enquiries", Component: lazy(() => import("@/pages/leads/EnquiryPage")) },
   { path: "/enquiries/new", module: "enquiries_new", Component: lazy(() => import("@/pages/leads/QuickEnquiry")) },
-  { path: "/crm-sync", module: "crm_sync", Component: ported(() => import("@/pages/staff/crm-sync/page")) },
+  // Brief 04: one CTDMS centre. Its parts show by the person's rights on the modules below, whose old
+  // addresses now open the centre.
+  { path: "/ctdms", Component: lazy(() => import("@/pages/ctdms/CtdmsCentre")) },
+  { path: "/crm-sync", module: "crm_sync", Component: toCtdms("type") },
   // Finance Cases (/finance) is a tabbed screen: lib/tabbed-screens.
   { path: "/finance/:id", module: "finance_cases", Component: ported(() => import("@/pages/staff/finance/[id]/page")) },
 
   // Stock
   { path: "/stock", module: "stock_free", Component: ported(() => import("@/pages/staff/stock/page"), [stockLayout]) },
-  { path: "/stock/import", module: "stock_import", Component: ported(() => import("@/pages/staff/stock/import/page"), [stockLayout]) },
+  { path: "/stock/import", module: "stock_import", Component: toCtdms("type") },
   { path: "/stock/match", module: "stock_match", Component: ported(() => import("@/pages/staff/stock/match/page"), [stockLayout]) },
   { path: "/stock/allotted", module: "stock_allotted", Component: ported(() => import("@/pages/staff/stock/allotted/page"), [stockLayout]) },
-  { path: "/stock/ctdms", module: "stock_ctdms", Component: ported(() => import("@/pages/staff/stock/ctdms/page"), [stockLayout]) },
+  { path: "/stock/ctdms", module: "stock_ctdms", Component: toCtdms("type") },
   { path: "/stock/finance-queue", module: "stock_finance_queue", Component: ported(() => import("@/pages/staff/stock/finance-queue/page"), [stockLayout]) },
   { path: "/stock/vna", module: "stock_vna", Component: ported(() => import("@/pages/staff/stock/vna/page"), [stockLayout]) },
   { path: "/stock/vehicle/:id", module: "stock_free", Component: ported(() => import("@/pages/staff/stock/vehicle/[id]/page"), [stockLayout]) },

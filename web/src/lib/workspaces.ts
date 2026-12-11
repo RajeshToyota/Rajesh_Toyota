@@ -165,10 +165,7 @@ const WORKSPACES: WorkspaceDef[] = [
     sections: [
       {
         entries: [
-          e("crm_sync", "!Enquiry & order sync", "/crm-sync"),
-          e("reception_ctdms", "!Enquiry numbers", "/reception/ctdms-queue"),
-          e("stock_import", "!Import stock statement", "/stock/import"),
-          e("stock_ctdms", "!Block / unblock to-do", "/stock/ctdms"),
+          e("reception_ctdms", "!Walk-in numbers", "/reception/ctdms-queue"),
         ],
       },
     ],
@@ -257,7 +254,10 @@ const PRICING_SCREENS: { path: string; label: string; modules: string[] }[] = [
   { path: "/masters/rto", label: "RTO Settings", modules: screenModules["/masters/rto"] ?? ["rto_settings"] },
 ];
 
-const KNOWN = new Set(WORKSPACES.flatMap((w) => w.sections.flatMap((s) => s.entries.map((x) => x.key))));
+// Brief 04: the enquiry / order sync, stock statement upload and block / unblock to-do are one page, the
+// CTDMS centre (/ctdms), added below. Their modules still decide who sees which part of it.
+const CTDMS_CENTRE_MODULES = ["crm_sync", "stock_import", "stock_ctdms", "reception_ctdms"];
+const KNOWN = new Set([...WORKSPACES.flatMap((w) => w.sections.flatMap((s) => s.entries.map((x) => x.key))), ...CTDMS_CENTRE_MODULES]);
 
 function masterTableSections(canView: (key: string) => boolean): NavSection[] {
   const tabbed = new Set(tabbedScreens.flatMap((s) => s.tabs.flatMap((t) => (t.entity ? [t.entity] : []))));
@@ -337,6 +337,14 @@ export function buildWorkspaces(opts: { available: boolean; modules: AppModule[]
   if (extra.length) {
     if (work) work.links.unshift(...extra);
     else leads.sections.push({ title: "Work the enquiry", links: extra });
+  }
+
+  // Brief 04: the CTDMS centre, first in the CTDMS workspace, for anyone with any part of it.
+  if (CTDMS_CENTRE_MODULES.some(canView)) {
+    const ctdms = result.find((w) => w.id === "ctdms")!;
+    const centre: NavLink = { href: "/ctdms", label: "CTDMS centre", key: "ctdms-centre" };
+    if (ctdms.sections[0]) ctdms.sections[0].links.unshift(centre);
+    else ctdms.sections.push({ links: [centre] });
   }
 
   // Settings: pricing screens and the long tail of master tables.

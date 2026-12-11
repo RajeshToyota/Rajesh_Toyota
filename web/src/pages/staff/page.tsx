@@ -79,15 +79,15 @@ export default async function DashboardHome({ searchParams }: { searchParams: Pr
   const qs = new URLSearchParams(Object.entries(params).filter((e): e is [string, string] => !!e[1])).toString();
 
   const attention = [
-    { show: (enquiriesToEnter.count ?? 0) > 0, text: `${enquiriesToEnter.count} enquiries still to enter in Toyota CRM`, href: "/crm-sync" },
-    { show: (enquiryMismatches.count ?? 0) > 0, text: `${enquiryMismatches.count} enquiries marked done but missing in CTDMS`, href: "/crm-sync" },
-    { show: (bookingsToEnter.count ?? 0) > 0, text: `${bookingsToEnter.count} bookings still to book in CTDMS`, href: "/crm-sync" },
+    { show: (enquiriesToEnter.count ?? 0) > 0, text: `${enquiriesToEnter.count} enquiries still to enter in Toyota CRM`, href: "/ctdms" },
+    { show: (enquiryMismatches.count ?? 0) > 0, text: `${enquiryMismatches.count} enquiries marked done but missing in CTDMS`, href: "/ctdms" },
+    { show: (bookingsToEnter.count ?? 0) > 0, text: `${bookingsToEnter.count} bookings still to book in CTDMS`, href: "/ctdms" },
     {
       show: backOffice && (!lastUpload || new Date(Date.parse(lastUpload) + 5.5 * 3_600_000).toISOString().slice(0, 10) < today),
       text: lastUpload
         ? `Today's CTDMS enquiry report is not uploaded yet (last: ${new Date(lastUpload).toLocaleDateString("en-IN")})`
         : "No CTDMS enquiry report uploaded yet",
-      href: "/crm-sync",
+      href: "/ctdms",
     },
     { show: outstandingRows.length > 0, text: `${outstandingRows.length} allotted cars with ${inr(outstandingSum)} still to collect`, href: "/ops-billing/receipts/clearance" },
     { show: (chequesPending.count ?? 0) > 0, text: `${chequesPending.count} cheques / DDs waiting for clearance`, href: "/ops-billing/receipts/clearance" },
