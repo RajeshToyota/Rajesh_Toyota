@@ -57,6 +57,15 @@ begin
   end if;
   if not exists (select 1 from my_followups('upcoming') where enquiry_id = v_enq) then raise exception 'SC should see it'; end if;
   if exists (select 1 from my_followups('overdue')) then raise exception 'nothing overdue yet'; end if;
+  -- Day 1 / 4 / 7 cadence: one logged, so Day 1 is done and Day 4 is the slot due now.
+  if (select d1_done_at is null or current_day <> 4 or current_due <> d4_due or d4_due - enquiry_date <> 4 or d7_due - enquiry_date <> 7
+      from crm_followups('all') where enquiry_id = v_enq) then
+    raise exception 'cadence should move to Day 4 after the first follow-up';
+  end if;
+  if not exists (select 1 from crm_followups('day4') where enquiry_id = v_enq) or exists (select 1 from crm_followups('day1') where enquiry_id = v_enq)
+     or exists (select 1 from crm_followups('today') where enquiry_id = v_enq) then
+    raise exception 'Day 4 is not due today';
+  end if;
 end $$;
 select pg_temp.as_user('6');
 do $$ begin
@@ -72,6 +81,16 @@ end $$;
 
 -- ===== Tasks =====
 select pg_temp.as_user('5');
+do $$
+declare
+  v_enq uuid := (select id from t_ids where k = 'enq1');
+begin
+  perform log_followup(v_enq, 'call', 'connected', null, now() + interval '3 days');
+  perform log_followup(v_enq, 'call', 'connected', null, now() + interval '3 days');
+  if not exists (select 1 from crm_followups('done') where enquiry_id = v_enq and current_day is null and d7_done_at is not null) then
+    raise exception 'three follow-ups complete the cadence';
+  end if;
+end $$;
 select create_task('Send brochure', null, now() + interval '1 day', null, 'high', (select id from t_ids where k = 'enq1'));
 select pg_temp.expect_error($$select create_task('Not yours', '00000000-0000-0000-0003-000000000006')$$, 'You can only give tasks');
 select pg_temp.as_user('4');

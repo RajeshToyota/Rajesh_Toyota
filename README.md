@@ -220,4 +220,5 @@ engine in `supabase/migrations/` (Phase 1) for the shared `calculate_price` impl
   - `20261208000002` → `20261207095158` website_booking_slabs (booking amount by ex-showroom slab)
   - `20261208000003` → `20261207102715` schemes_dec_2026 (TKM North 2 December 2026 scheme letter: Hyryder, Taisor, Rumion, Camry, Vellfire, LC ZX; 1–31 Dec)
   - `20261208000004` → `20261207103334` scheme_foc_items (FOC kits / accessories: charged at value, then given back as FOC; December's TGA, LE kit, Camry edition kits and Vellfire floor mat marked FOC)
+  - `20261211000001` crm_followups_cadence (CRM → CRM Follow-ups: Day 1 / Day 4 / Day 7 cadence from the enquiry date; applied 11 Dec 2026 with comments stripped)
   - The us-east-1 fallback (`dvcjynxvqpcydcphdcst`) does not have these.
