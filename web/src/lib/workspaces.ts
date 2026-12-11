@@ -62,7 +62,7 @@ const WORKSPACES: WorkspaceDef[] = [
         title: "Quote to booking",
         entries: [e("quotes", "Quotes", "/quotes"), e("rpt_approvals", "Approvals", "/reports/approvals"), e("rpt_bookings", "Bookings", "/reports/bookings")],
       },
-      { title: "After booking", entries: [e("rm_console", "RM Console", "/rm"), e("booking_docs", "Booking Docs", "/booking-docs")] },
+      { title: "After booking", entries: [e("rm_console", "RM Board", "/rm"), e("booking_docs", "Booking Docs", "/booking-docs")] },
       {
         title: "Hold & cancel",
         entries: [

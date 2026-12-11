@@ -86,7 +86,7 @@ export default async function VnaPage({ searchParams }: { searchParams: Promise<
               return (
                 <tr key={r.booking_id}>
                   <td className="px-3 py-2">
-                    <Link href={`/reports/bookings/${r.booking_id}`} className="underline">
+                    <Link href={`/bookings/${r.booking_id}`} className="underline">
                       {r.customer_name ?? "—"}
                     </Link>
                     <div className="text-xs text-slate-500">

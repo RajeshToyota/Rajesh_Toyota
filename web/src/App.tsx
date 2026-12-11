@@ -15,8 +15,6 @@ const VerifyReceipt = lazy(() => import("@/pages/ops/billing/Stages").then((m) =
 
 const reportsLayout: Loader = () => import("@/pages/staff/reports/layout");
 const stockLayout: Loader = () => import("@/pages/staff/stock/layout");
-const bookingLayout: Loader = () => import("@/pages/staff/reports/bookings/[id]/layout");
-const bookingFile = [reportsLayout, bookingLayout];
 
 const toCtdms = (tab: string) => () => <Navigate to={`/ctdms?tab=${tab}`} replace />;
 
@@ -74,23 +72,6 @@ const routes: RouteDef[] = [
   { path: "/reports/approvals", module: "rpt_approvals", Component: ported(() => import("@/pages/staff/reports/approvals/page"), [reportsLayout]) },
   { path: "/reports/margin", module: "rpt_margin", Component: ported(() => import("@/pages/staff/reports/margin/page"), [reportsLayout]) },
   { path: "/reports/bookings", module: "rpt_bookings", Component: ported(() => import("@/pages/staff/reports/bookings/page"), [reportsLayout]) },
-  { path: "/reports/bookings/:id", module: "rpt_bookings", Component: ported(() => import("@/pages/staff/reports/bookings/[id]/page"), bookingFile) },
-  {
-    path: "/reports/bookings/:id/payments", module: "rpt_bookings",
-    Component: ported(() => import("@/pages/staff/reports/bookings/[id]/payments/page"), bookingFile),
-  },
-  {
-    path: "/reports/bookings/:id/insurance-rto", module: "rpt_bookings",
-    Component: ported(() => import("@/pages/staff/reports/bookings/[id]/insurance-rto/page"), bookingFile),
-  },
-  {
-    path: "/reports/bookings/:id/delivery", module: "rpt_bookings",
-    Component: ported(() => import("@/pages/staff/reports/bookings/[id]/delivery/page"), bookingFile),
-  },
-  {
-    path: "/reports/bookings/:id/hold-cancel", module: "rpt_bookings",
-    Component: ported(() => import("@/pages/staff/reports/bookings/[id]/hold-cancel/page"), bookingFile),
-  },
 
   // Masters
   { path: "/admin/price-list/import", module: "masters", Component: ported(() => import("@/pages/staff/admin/price-list/import/page")) },

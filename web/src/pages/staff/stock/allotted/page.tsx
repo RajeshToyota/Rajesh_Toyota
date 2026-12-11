@@ -93,7 +93,7 @@ export default async function AllottedPage() {
               <tr key={a.id}>
                 <td className="px-3 py-2">
                   {b ? (
-                    <Link href={`/reports/bookings/${b.id}`} className="underline">
+                    <Link href={`/bookings/${b.id}`} className="underline">
                       {b.customer_name ?? "—"}
                     </Link>
                   ) : (

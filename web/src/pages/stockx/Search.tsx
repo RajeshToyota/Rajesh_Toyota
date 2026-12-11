@@ -52,7 +52,7 @@ export default function Search() {
                       </Td>
                       <Td>
                         {h.kind === "booking" ? (
-                          <Link to={`/reports/bookings/${h.id}`} className="font-medium hover:underline">
+                          <Link to={`/bookings/${h.id}`} className="font-medium hover:underline">
                             {h.title}
                           </Link>
                         ) : h.kind === "vehicle" ? (

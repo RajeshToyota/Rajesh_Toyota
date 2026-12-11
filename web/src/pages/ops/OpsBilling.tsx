@@ -84,7 +84,7 @@ export default function OpsBilling() {
                 rows.map((r) => (
                   <tr key={r.booking_id}>
                     <Td>
-                      <Link to={`/reports/bookings/${r.booking_id}`} className="font-medium text-slate-900 hover:underline">
+                      <Link to={`/bookings/${r.booking_id}`} className="font-medium text-slate-900 hover:underline">
                         {r.customer_name}
                       </Link>
                       <div className="text-xs text-slate-500">

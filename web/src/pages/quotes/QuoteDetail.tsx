@@ -291,7 +291,7 @@ function Bookings({ q, bookings, live, mine, onDone }: { q: Quote; bookings: Boo
               {fmtDateTime(b.created_at)}
               <span className={`ml-2 rounded px-1.5 py-0.5 text-xs ${b.status === "cancelled" ? "bg-red-100 text-red-700" : "bg-emerald-100 text-emerald-800"}`}>{b.status}</span>
             </span>
-            <Link to={`/reports/bookings/${b.id}`} className="text-sky-700 hover:underline">
+            <Link to={`/bookings/${b.id}`} className="text-sky-700 hover:underline">
               Open
             </Link>
           </li>

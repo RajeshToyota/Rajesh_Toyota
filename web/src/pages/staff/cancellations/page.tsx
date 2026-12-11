@@ -18,7 +18,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 function Customer({ id, b }: { id: string; b: BookingRef }) {
   return (
-    <Link href={`/reports/bookings/${id}/hold-cancel`} className="font-medium underline">
+    <Link href={`/bookings/${id}?tab=delivery`} className="font-medium underline">
       {b?.customer_name ?? "—"}
     </Link>
   );

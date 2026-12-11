@@ -22,7 +22,7 @@ async function call(name: string, args: Record<string, unknown>, bookingId: stri
   const supabase = await createClient();
   const { error } = await supabase.rpc(name, args);
   if (error) throw new Error(error.message);
-  if (bookingId) revalidatePath(`/reports/bookings/${bookingId}`, "layout");
+  if (bookingId) revalidatePath(`/bookings/${bookingId}`);
   revalidatePath("/payments");
 }
 

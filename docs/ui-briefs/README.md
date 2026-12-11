@@ -21,7 +21,7 @@ it is ordered by how much staff use each process today and how much it hurts.
 | 03 | [Enquiry follow-up, test drives and tasks](03-enquiry-followup.md) — built | SC, TL | Enquiries, CRM Follow-ups, Tasks, Test Drives |
 | 04 | [CTDMS sync centre](04-ctdms-sync.md) — built (`web/src/pages/ctdms/`) | Head CR, back office | CTDMS Sync, CTDMS Enquiry Queue, CTDMS To-do, Import Stock |
 | 05 | [Quotation and discount approvals](05-quotation-approvals.md) | SC, TL, OH, BH | Quotes, Approvals report, Variant Coupon Cap — built (`web/src/pages/quotes/`, `web/src/site/quote.tsx`) |
-| 06 | [Booking, Welcome Docket and booking documents](06-booking-docket.md) | SC, RM | Booking Docs, Bookings report + booking file, RM Console, Booking 360 |
+| 06 | [Booking, Welcome Docket and booking documents](06-booking-docket.md) | SC, RM | Booking Docs, Bookings report + booking file, RM Console, Booking 360 — built (`web/src/pages/bookings/`, mobile docket resume + offline photos) |
 | 07 | [Stock and allotment](07-stock-allotment.md) | Stock team, OH | Free Stock, Allotment Pool, Next in Line, Finance Queue, VNA, Match & Allot, Allotted, Price Difference, Stock Control, Search |
 | 08 | [Car finance (loans)](08-finance.md) | Finance Exec | Finance Cases, Finance Desk, Banks, Claims & Payouts |
 | 09 | [Billing and the post-billing desks](09-billing-ops-desks.md) | Accounts, Insurance, RTO, Accessories | Ops Billing: Stage Status / CRM Billing / Accounts / Insurance / RTO / Accessories / Schemes / Scrap / Payment Receipts |

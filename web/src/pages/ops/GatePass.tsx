@@ -67,7 +67,7 @@ export default function GatePass() {
                       <span className="font-mono">{g.gate_pass_no}</span>
                     </Td>
                     <Td>
-                      <Link to={`/reports/bookings/${g.booking_id}`} className="hover:underline">
+                      <Link to={`/bookings/${g.booking_id}`} className="hover:underline">
                         {g.customer_name}
                       </Link>
                       <div className="text-xs text-slate-500">{g.outlet}</div>

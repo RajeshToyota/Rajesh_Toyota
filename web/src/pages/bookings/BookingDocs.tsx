@@ -1,6 +1,8 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { supabase } from "@/lib/supabase/client";
 import { must, useQuery } from "@/lib/query";
+import { imagesToPdf } from "@/lib/images-pdf";
 import { useRightGate } from "@/lib/rbac";
 import { Card, Chip, EmptyRow, Loaded, PageHeader, RunButton, Select, Table, Td, fmtDateTime, inputCls, rpc, rpcRows } from "@/ui";
 
@@ -41,7 +43,9 @@ export default function BookingDocs() {
                 rows.flatMap((r) => [
                   <tr key={r.booking_id}>
                     <Td>
-                      {r.customer_name}
+                      <Link to={`/bookings/${r.booking_id}?tab=documents`} className="font-medium text-slate-900 hover:underline">
+                        {r.customer_name}
+                      </Link>
                       <div className="text-xs text-slate-500">
                         {r.customer_mobile} · {r.consultant}
                       </div>
@@ -77,7 +81,7 @@ export default function BookingDocs() {
   );
 }
 
-export function BookingFile({ bookingId }: { bookingId: string }) {
+export function BookingFile({ bookingId, onChange }: { bookingId: string; onChange?: () => void }) {
   const canReview = useRightGate("booking_docs", "approve");
   const canRemove = useRightGate("booking_docs", "edit");
   const data = useQuery(async () => {
@@ -93,6 +97,39 @@ export function BookingFile({ bookingId }: { bookingId: string }) {
     return { groups, docs: must(docs) as unknown as Doc[], types: must(types) as DocType[] };
   }, [bookingId]);
   const [docType, setDocType] = useState("");
+  const [onePdf, setOnePdf] = useState(true);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [upError, setUpError] = useState<string | null>(null);
+
+  // Photos of one document become a single PDF (one page each) unless the box is unticked.
+  async function upload(input: HTMLInputElement) {
+    const files = [...(input.files ?? [])];
+    input.value = "";
+    if (!files.length || !docType) return;
+    setUpError(null);
+    try {
+      const images = files.filter((f) => f.type.startsWith("image/"));
+      let blobs: { name: string; body: Blob }[] = files.map((f) => ({ name: f.name, body: f }));
+      if (onePdf && images.length > 1 && images.length === files.length) {
+        setBusy(`Making a ${images.length}-page PDF…`);
+        blobs = [{ name: `${docType}.pdf`, body: await imagesToPdf(images) }];
+      }
+      for (const [i, f] of blobs.entries()) {
+        setBusy(`Uploading ${i + 1} of ${blobs.length}…`);
+        const path = `${bookingId}/docs/${docType}-${Date.now()}-${f.name.replace(/[^\w.-]+/g, "_")}`;
+        const up = await supabase.storage.from("booking-documents").upload(path, f.body, { contentType: f.body.type || undefined });
+        if (up.error) throw new Error(up.error.message);
+        await rpc("add_booking_document", { p_booking_id: bookingId, p_doc_type: docType, p_storage_path: path }, { refresh: false });
+      }
+      setDocType("");
+      data.reload();
+      onChange?.();
+    } catch (err) {
+      setUpError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(null);
+    }
+  }
 
   return (
     <Loaded q={data}>
@@ -100,40 +137,60 @@ export function BookingFile({ bookingId }: { bookingId: string }) {
         const label = (c: string) => types.find((t) => t.code === c)?.label ?? c;
         return (
           <div className="space-y-3">
-            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="divide-y divide-slate-100 rounded-md border border-slate-200 bg-white">
               {groups.map((g) => (
-                <div key={g.grp} className={`rounded border px-2 py-1.5 text-xs ${g.complete ? "border-emerald-200 bg-emerald-50" : "border-amber-200 bg-amber-50"}`}>
-                  <p className="font-medium text-slate-800">
-                    {g.label} {g.needed != null && `(${g.have}/${g.needed})`}
-                  </p>
-                  {!g.complete && <p className="text-slate-600">Missing: {g.missing.map(label).join(", ") || "—"}</p>}
-                </div>
+                <li key={g.grp} className="flex flex-wrap items-start gap-x-3 gap-y-1 px-3 py-2 text-sm">
+                  <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-bold ${g.complete ? "bg-emerald-600 text-white" : "border-2 border-amber-400 text-amber-600"}`}>
+                    {g.complete ? "✓" : ""}
+                  </span>
+                  <span className="min-w-40 flex-1">
+                    <span className="font-medium text-slate-900">{g.label}</span>
+                    {g.needed != null && (
+                      <span className={`ml-2 text-xs ${g.complete ? "text-emerald-700" : "text-amber-700"}`}>
+                        {Math.min(g.have ?? 0, g.needed)} of {g.needed}
+                      </span>
+                    )}
+                    {!g.complete && g.missing.length > 0 && (
+                      <span className="mt-1 flex flex-wrap gap-1">
+                        {g.missing.map((m) =>
+                          types.some((t) => t.code === m) ? (
+                            <button
+                              key={m}
+                              type="button"
+                              onClick={() => setDocType(m)}
+                              className={`rounded border px-1.5 py-0.5 text-xs ${docType === m ? "border-slate-900 bg-slate-900 text-white" : "border-slate-300 text-slate-700 hover:bg-slate-100"}`}
+                            >
+                              + {label(m)}
+                            </button>
+                          ) : (
+                            <span key={m} className="rounded bg-slate-100 px-1.5 py-0.5 text-xs text-slate-600">{label(m)}</span>
+                          ),
+                        )}
+                      </span>
+                    )}
+                  </span>
+                </li>
               ))}
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <Select value={docType} onChange={setDocType} placeholder="Document" options={types.map((t) => ({ id: t.code, name: t.label }))} />
-              <input
-                type="file"
-                accept="image/*,application/pdf"
-                multiple
-                disabled={!docType}
-                className="text-xs"
-                onChange={async (e) => {
-                  const files = [...(e.target.files ?? [])];
-                  try {
-                    for (const file of files) {
-                      const path = `${bookingId}/docs/${docType}-${Date.now()}-${file.name.replace(/[^\w.-]+/g, "_")}`;
-                      const up = await supabase.storage.from("booking-documents").upload(path, file);
-                      if (up.error) throw new Error(up.error.message);
-                      await rpc("add_booking_document", { p_booking_id: bookingId, p_doc_type: docType, p_storage_path: path }, { refresh: false });
-                    }
-                    data.reload();
-                  } catch (err) {
-                    alert(err instanceof Error ? err.message : String(err));
-                  }
-                  e.target.value = "";
-                }}
-              />
+            </ul>
+            <div className="rounded-md border border-dashed border-slate-300 bg-slate-50 px-3 py-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <Select value={docType} onChange={setDocType} placeholder="Which document?" options={types.map((t) => ({ id: t.code, name: t.label }))} />
+                <label className={`cursor-pointer rounded-md bg-slate-900 px-3 py-1.5 text-sm font-medium text-white ${!docType || busy ? "pointer-events-none opacity-40" : ""}`}>
+                  Take photos
+                  <input type="file" accept="image/*" capture="environment" multiple className="hidden" disabled={!docType || !!busy} onChange={(e) => upload(e.target)} />
+                </label>
+                <label className={`cursor-pointer rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700 ${!docType || busy ? "pointer-events-none opacity-40" : ""}`}>
+                  Choose files
+                  <input type="file" accept="image/*,application/pdf" multiple className="hidden" disabled={!docType || !!busy} onChange={(e) => upload(e.target)} />
+                </label>
+                <label className="flex items-center gap-1 text-xs text-slate-600">
+                  <input type="checkbox" checked={onePdf} onChange={(e) => setOnePdf(e.target.checked)} /> Several photos make one PDF
+                </label>
+              </div>
+              <p className="mt-1 text-xs text-slate-500">
+                {busy ? busy : "Pick the document, then photograph each page (front and back count as two pages)."}
+              </p>
+              {upError && <p className="mt-1 text-xs text-red-600">{upError}</p>}
             </div>
             <Table head={["Document", "Status", "Uploaded", ""]}>
               {docs.length === 0 ? (

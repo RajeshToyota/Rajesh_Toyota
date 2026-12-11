@@ -113,7 +113,7 @@ function SlotCar({ c }: { c: Cell }) {
   const canEdit = useRightGate("delivery_scheduler", "create");
   return (
     <div className="mb-1 rounded border border-slate-200 bg-white p-1.5 text-xs">
-      <Link to={`/reports/bookings/${c.booking_id}`} className="font-medium text-slate-900 hover:underline">
+      <Link to={`/bookings/${c.booking_id}`} className="font-medium text-slate-900 hover:underline">
         {c.customer_name}
       </Link>
       <div className="text-slate-500">{[c.model, c.variant].filter(Boolean).join(" ")}</div>

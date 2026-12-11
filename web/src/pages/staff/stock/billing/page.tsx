@@ -69,7 +69,7 @@ export default async function BillingPage() {
                 <td className="px-3 py-2">{fmtDate(r.requested_at)}</td>
                 <td className="px-3 py-2">
                   {isBackOffice(employee) && r.bookings ? (
-                    <Link href={`/reports/bookings/${r.bookings.id}`} className="underline">
+                    <Link href={`/bookings/${r.bookings.id}`} className="underline">
                       {r.bookings.customer_name ?? "—"}
                     </Link>
                   ) : (

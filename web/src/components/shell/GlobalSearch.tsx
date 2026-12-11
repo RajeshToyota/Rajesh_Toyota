@@ -9,7 +9,7 @@ const KIND_LABEL: Record<Hit["kind"], string> = { booking: "Bookings", vehicle: 
 const ORDER: Hit["kind"][] = ["booking", "enquiry", "vehicle"];
 
 const hrefFor = (h: Hit, q: string) =>
-  h.kind === "booking" ? `/reports/bookings/${h.id}` : h.kind === "vehicle" ? `/search?${new URLSearchParams({ q, vehicle: h.id })}` : `/enquiries/${h.id}`;
+  h.kind === "booking" ? `/bookings/${h.id}` : h.kind === "vehicle" ? `/search?${new URLSearchParams({ q, vehicle: h.id })}` : `/enquiries/${h.id}`;
 
 // One box for VIN, engine no., mobile, name or CTDMS order no. (the Search Console's search, which only
 // returns what the person may see). Ctrl+K or "/" focuses it; Enter on no pick opens the full results.

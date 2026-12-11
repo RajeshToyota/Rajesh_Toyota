@@ -211,4 +211,5 @@ engine in `supabase/migrations/` (Phase 1) for the shared `calculate_price` impl
   - `20261212000002` → `20261211123210` enquiry_page (enquiry_detail for the enquiry page; crm_followups also returns the owner's id; test `supabase/tests/enquiry_detail.sql`)
   - `20261212000003` → `20261211135913` quote_approvals_flow (quote builder, approval inbox, counter-offers, discount stage chained after schemes approval, quote_list "waiting on", shared_quote for the customer link /my-quote/<token>)
   - `20261212000004` → `20261211140153` quote_approval_preview (who must approve, shown in the builder before saving)
+  - `20261212000005` → `20261211153910` booking_journey + `20261211154009` booking_journey_fix + `20261211171848` rm_board_outlet_id + `20261211172103` rm_board_label (one Booking page and the RM board: booking_journey, booking_page, booking_activity, rm_board)
   - The us-east-1 fallback (`dvcjynxvqpcydcphdcst`) does not have these.

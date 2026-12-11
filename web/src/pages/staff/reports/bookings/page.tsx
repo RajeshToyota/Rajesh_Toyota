@@ -73,7 +73,7 @@ export default async function BookingsReportPage({
                   <td className="px-3 py-2">{b.total_amount ? `₹${Number(b.total_amount).toLocaleString("en-IN")}` : "—"}</td>
                   <td className="px-3 py-2 capitalize">{b.status}</td>
                   <td className="px-3 py-2">
-                    <Link href={`/reports/bookings/${b.id}`} className="underline">
+                    <Link href={`/bookings/${b.id}`} className="underline">
                       {!docket ? "Not started" : docket.status === "complete" ? "Complete" : "In progress"}
                     </Link>
                   </td>

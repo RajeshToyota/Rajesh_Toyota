@@ -48,7 +48,7 @@ export default function CancelledCustomers() {
                 list.map((c) => (
                   <tr key={c.id}>
                     <Td>
-                      <Link to={`/reports/bookings/${c.booking_id}`} className="text-blue-700 hover:underline">
+                      <Link to={`/bookings/${c.booking_id}`} className="text-blue-700 hover:underline">
                         {c.bookings?.customer_name}
                       </Link>
                       <div className="text-xs text-slate-500">

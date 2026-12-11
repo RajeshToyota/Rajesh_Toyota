@@ -1,4 +1,14 @@
 import { lazy, type ComponentType } from "react";
+import { Navigate, useParams, useSearchParams } from "react-router-dom";
+
+// Old booking links (/rm/booking/:id, /reports/bookings/:id and its tabs) open the one Booking page.
+function ToBooking({ tab }: { tab?: string }) {
+  const { id = "" } = useParams();
+  const [params] = useSearchParams();
+  const t = tab ?? params.get("tab");
+  return <Navigate to={`/bookings/${id}${t ? `?tab=${t}` : ""}`} replace />;
+}
+const toBooking = (tab?: string) => () => <ToBooking tab={tab} />;
 
 // Screens added by Phases 18–22, written as plain React pages (no compat layer). Each module key
 // is seeded in that phase's migration (app_modules) with its menu label and path.
@@ -15,8 +25,16 @@ export const phaseRoutes: { path: string; module?: string; Component: ComponentT
   { path: "/reception", module: "reception", Component: lazy(() => import("@/pages/crm/Reception")) },
   { path: "/test-drives", module: "test_drive", Component: lazy(() => import("@/pages/crm/TestDrives")) },
   { path: "/website-leads", module: "website_leads", Component: lazy(() => import("@/pages/crm/WebsiteLeads")) },
-  { path: "/rm", module: "rm_console", Component: lazy(() => import("@/pages/crm/RmConsole")) },
-  { path: "/rm/booking/:id", module: "rm_console", Component: lazy(() => import("@/pages/crm/RmBooking")) },
+  // The RM board and the one Booking page (docs/ui-briefs/06). The Booking page has no module of its own:
+  // booking_page() decides who may open which booking.
+  { path: "/rm", module: "rm_console", Component: lazy(() => import("@/pages/bookings/RmBoard")) },
+  { path: "/bookings/:id", Component: lazy(() => import("@/pages/bookings/Booking")) },
+  { path: "/rm/booking/:id", Component: toBooking() },
+  { path: "/reports/bookings/:id", Component: toBooking() },
+  { path: "/reports/bookings/:id/payments", Component: toBooking("payments") },
+  { path: "/reports/bookings/:id/insurance-rto", Component: toBooking("car") },
+  { path: "/reports/bookings/:id/delivery", Component: toBooking("delivery") },
+  { path: "/reports/bookings/:id/hold-cancel", Component: toBooking("delivery") },
   { path: "/reports/walkins", module: "rpt_walkins", Component: lazy(() => import("@/pages/crm/Reports").then((m) => ({ default: m.WalkinReport }))) },
   { path: "/reports/followups", module: "rpt_followups", Component: lazy(() => import("@/pages/crm/Reports").then((m) => ({ default: m.FollowupReport }))) },
 

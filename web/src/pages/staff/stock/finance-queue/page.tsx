@@ -97,7 +97,7 @@ export default async function FinanceQueuePage({ searchParams }: { searchParams:
                 return (
                   <tr key={r.booking_id}>
                     <td className="px-3 py-2">
-                      <Link href={`/reports/bookings/${r.booking_id}`} className="underline">
+                      <Link href={`/bookings/${r.booking_id}`} className="underline">
                         {r.customer_name ?? "—"}
                       </Link>
                       <div className="text-xs text-slate-500">
@@ -178,7 +178,7 @@ export default async function FinanceQueuePage({ searchParams }: { searchParams:
               {((data ?? []) as NonPoolRow[]).map((r) => (
                 <tr key={r.booking_id}>
                   <td className="px-3 py-2">
-                    <Link href={`/reports/bookings/${r.booking_id}`} className="underline">
+                    <Link href={`/bookings/${r.booking_id}`} className="underline">
                       {r.customer_name ?? "—"}
                     </Link>
                     <div className="text-xs text-slate-500">

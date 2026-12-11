@@ -87,7 +87,7 @@ export default async function FinanceCasePage({ params }: { params: Promise<{ id
             <>
               {" "}
               ·{" "}
-              <Link href={`/reports/bookings/${b.id}`} className="underline">
+              <Link href={`/bookings/${b.id}`} className="underline">
                 booking
               </Link>
             </>

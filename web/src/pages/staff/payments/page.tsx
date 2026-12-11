@@ -59,7 +59,7 @@ export default async function PaymentsPage() {
               <tr key={r.id}>
                 <td className="px-3 py-2">{r.receipt_no}</td>
                 <td className="px-3 py-2">
-                  <Link href={`/reports/bookings/${r.booking_id}/payments`} className="underline">
+                  <Link href={`/bookings/${r.booking_id}?tab=payments`} className="underline">
                     {(Array.isArray(r.bookings) ? r.bookings[0] : r.bookings)?.customer_name ?? "—"}
                   </Link>
                 </td>
@@ -113,7 +113,7 @@ export default async function PaymentsPage() {
             {owedRows.map((r) => (
               <tr key={r.booking_id}>
                 <td className="px-3 py-2">
-                  <Link href={`/reports/bookings/${r.booking_id}/payments`} className="underline">
+                  <Link href={`/bookings/${r.booking_id}?tab=payments`} className="underline">
                     {r.customer_name ?? "—"}
                   </Link>
                 </td>

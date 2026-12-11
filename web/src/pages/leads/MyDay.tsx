@@ -261,7 +261,7 @@ function Row({ item, open, onToggle, onDone }: { item: Item; open: boolean; onTo
                   </Link>
                 )}
                 {item.t.booking_id && (
-                  <Link to={`/rm/booking/${item.t.booking_id}`} className="text-xs text-slate-500 underline">
+                  <Link to={`/bookings/${item.t.booking_id}`} className="text-xs text-slate-500 underline">
                     Booking
                   </Link>
                 )}

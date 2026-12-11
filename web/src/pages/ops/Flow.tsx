@@ -57,7 +57,7 @@ export function PdiFlow() {
                 rows.map((r) => (
                   <tr key={r.booking_id}>
                     <Td>
-                      <Link to={`/reports/bookings/${r.booking_id}`} className="text-blue-700 hover:underline">{r.customer_name}</Link>
+                      <Link to={`/bookings/${r.booking_id}`} className="text-blue-700 hover:underline">{r.customer_name}</Link>
                       <div className="text-xs text-slate-500">{r.outlet}</div>
                     </Td>
                     <Td>
@@ -204,7 +204,7 @@ function BayCar({ c, date, onSent }: { c: Cell; date: string; onSent: () => void
   const text = `Dear ${c.customer_name}, your ${c.car} will be handed over on ${fmtDate(date)} at ${c.slot_time} at Rajesh Toyota. Please carry your ID.`;
   return (
     <div className={`mb-1 rounded border px-2 py-1 text-xs ${c.delivered ? "border-emerald-200 bg-emerald-50" : "border-slate-200 bg-white"}`}>
-      <Link to={`/reports/bookings/${c.booking_id}/delivery`} className="font-medium text-blue-700 hover:underline">
+      <Link to={`/bookings/${c.booking_id}?tab=delivery`} className="font-medium text-blue-700 hover:underline">
         {c.customer_name}
       </Link>
       <div className="text-slate-500">{c.car}</div>

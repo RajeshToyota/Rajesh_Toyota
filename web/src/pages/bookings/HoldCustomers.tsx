@@ -116,7 +116,7 @@ export default function HoldCustomers() {
                 list.map((h) => (
                   <tr key={h.booking_id}>
                     <Td>
-                      <Link to={`/reports/bookings/${h.booking_id}`} className="text-blue-700 hover:underline">
+                      <Link to={`/bookings/${h.booking_id}`} className="text-blue-700 hover:underline">
                         {h.customer_name}
                       </Link>
                       <div className="text-xs text-slate-500">

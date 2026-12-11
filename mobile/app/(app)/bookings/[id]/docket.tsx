@@ -3,6 +3,9 @@ import { View, Text, TextInput, Pressable, ActivityIndicator, Alert, Switch, Scr
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useLocalSearchParams } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import NetInfo from "@react-native-community/netinfo";
+import { flushPendingUploads, pendingDocketPhotos, queueDocketPhoto, type PendingDocketPhoto } from "@/lib/upload-queue";
 import { useAuth } from "@/contexts/auth-context";
 import { supabase } from "@/lib/supabase";
 import { WizardShell } from "@/components/wizard-shell";
@@ -143,6 +146,7 @@ export default function WelcomeDocketScreen() {
   const [accessoryOptions, setAccessoryOptions] = useState<AccessoryOption[]>([]);
   const [accessorySearch, setAccessorySearch] = useState("");
   const [step, setStep] = useState(0);
+  const [queued, setQueued] = useState<PendingDocketPhoto[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -155,12 +159,16 @@ export default function WelcomeDocketScreen() {
 
   const load = useCallback(async () => {
     try {
+      const savedStep = Number(await AsyncStorage.getItem(`docket-step:${bookingId}`));
       const b = await loadBooking(bookingId);
       const d = await openDocket(bookingId);
+      // Save and resume: reopen at the step the consultant last reached.
+      if (d.status !== "complete" && savedStep > 0 && savedStep < STEPS.length) setStep(savedStep);
       setBooking(b);
       setDocket(d);
       setForm(d);
       setDocuments(await loadDocuments(d.id));
+      setQueued(await pendingDocketPhotos(d.id));
       if (b.variants?.model_id) setAccessoryOptions(await loadAccessoryOptions(b.variants.model_id));
     } catch (e: any) {
       setLoadError(e.message ?? "Could not open the Welcome Docket");
@@ -170,6 +178,22 @@ export default function WelcomeDocketScreen() {
   useEffect(() => {
     load();
   }, [load]);
+
+  // Remember the step once the docket has loaded (before that, step is still the default 0).
+  useEffect(() => {
+    if (docket) AsyncStorage.setItem(`docket-step:${bookingId}`, String(step)).catch(() => {});
+  }, [bookingId, step, docket]);
+
+  // Photos queued offline: upload them once the network is back, then refresh the list.
+  useEffect(() => {
+    if (!docket || queued.length === 0) return;
+    return NetInfo.addEventListener(async (state) => {
+      if (state.isConnected === false) return;
+      await flushPendingUploads().catch(() => {});
+      setQueued(await pendingDocketPhotos(docket.id));
+      setDocuments(await loadDocuments(docket.id));
+    });
+  }, [docket, queued.length]);
 
   if (loadError) {
     return (
@@ -384,18 +408,28 @@ export default function WelcomeDocketScreen() {
     if (result.canceled || !result.assets?.[0]) return;
     setUploadingType(docType);
     setError(null);
+    const photo = {
+      docketId: docket.id,
+      bookingId: booking.id,
+      docType,
+      label: docType === "other" ? otherLabel : undefined,
+      localUri: result.assets[0].uri,
+      mimeType: result.assets[0].mimeType,
+    };
     try {
-      await addDocumentPhoto({
-        docketId: docket.id,
-        bookingId: booking.id,
-        docType,
-        label: docType === "other" ? otherLabel : undefined,
-        localUri: result.assets[0].uri,
-        mimeType: result.assets[0].mimeType,
-      });
+      const net = await NetInfo.fetch();
+      if (net.isConnected === false) throw new Error("offline");
+      await addDocumentPhoto(photo);
       setDocuments(await loadDocuments(docket.id));
     } catch (e: any) {
-      setError(e.message ?? "Upload failed");
+      const net = await NetInfo.fetch().catch(() => null);
+      if (e.message === "offline" || net?.isConnected === false || /network|fetch/i.test(e.message ?? "")) {
+        // No signal in the showroom basement: keep the photo and send it when back online.
+        await queueDocketPhoto(photo);
+        setQueued(await pendingDocketPhotos(docket.id));
+      } else {
+        setError(e.message ?? "Upload failed");
+      }
     } finally {
       setUploadingType(null);
     }
@@ -659,6 +693,14 @@ export default function WelcomeDocketScreen() {
               Photograph each document, or mark it as collected on paper. Photo, Aadhaar and PAN / Voter ID are needed
               to complete the docket.
             </Text>
+            {queued.length > 0 && (
+              <View className="rounded-xl border border-amber-300 bg-amber-50 p-3">
+                <Text className="text-sm text-amber-900">
+                  {queued.length} photo{queued.length > 1 ? "s" : ""} saved on this phone, waiting for internet to upload. Keep the app open or
+                  come back to this booking once you have a signal.
+                </Text>
+              </View>
+            )}
             {DOC_TYPES.map((t) => {
               const docs = documents.filter((d) => d.doc_type === t.id);
               return (

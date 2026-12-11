@@ -67,7 +67,7 @@ export default function PriceDiff() {
                   return (
                     <tr key={r.booking_id}>
                       <Td>
-                        <Link to={`/reports/bookings/${r.booking_id}`} className="font-medium hover:underline">
+                        <Link to={`/bookings/${r.booking_id}`} className="font-medium hover:underline">
                           {r.customer_name}
                         </Link>
                         <div className="text-xs text-slate-500">{[r.order_no, r.consultant, r.outlet].filter(Boolean).join(" · ")}</div>

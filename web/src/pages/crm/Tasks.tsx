@@ -89,7 +89,7 @@ export default function Tasks() {
                     </Td>
                     <Td>
                       {t.booking_id ? (
-                        <Link to={`/rm/booking/${t.booking_id}`} className="hover:underline">
+                        <Link to={`/bookings/${t.booking_id}`} className="hover:underline">
                           {t.customer_name}
                         </Link>
                       ) : t.enquiry_id ? (

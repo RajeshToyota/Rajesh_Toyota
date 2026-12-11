@@ -79,7 +79,7 @@ export default function Evaluations() {
                     </Td>
                     <Td>
                       {e.booking_id ? (
-                        <Link to={`/reports/bookings/${e.booking_id}`} className="hover:underline">
+                        <Link to={`/bookings/${e.booking_id}`} className="hover:underline">
                           {e.customer_name}
                         </Link>
                       ) : (

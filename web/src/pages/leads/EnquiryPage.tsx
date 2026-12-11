@@ -225,7 +225,7 @@ function TimelineTitle({ t }: { t: Detail["timeline"][number] }) {
     return (
       <>
         {label}
-        <Link to={`/reports/bookings/${t.ref}`} className="font-medium text-emerald-800 underline">
+        <Link to={`/bookings/${t.ref}`} className="font-medium text-emerald-800 underline">
           {title}
         </Link>
       </>

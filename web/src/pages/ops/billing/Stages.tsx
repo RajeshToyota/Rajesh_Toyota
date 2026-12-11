@@ -68,7 +68,7 @@ function StageScreen({
                 rows.flatMap((r) => [
                   <tr key={r.booking_id}>
                     <Td>
-                      <Link to={`/reports/bookings/${r.booking_id}`} className="text-blue-700 hover:underline">
+                      <Link to={`/bookings/${r.booking_id}`} className="text-blue-700 hover:underline">
                         {r.customer_name}
                       </Link>
                       <div className="text-xs text-slate-500">
@@ -211,7 +211,7 @@ export function AccountsStage() {
         <div className="space-y-2">
           <Due bookingId={r.booking_id} />
           <div className="flex flex-wrap gap-2 text-sm">
-            <Link className="text-blue-700 hover:underline" to={`/reports/bookings/${r.booking_id}/payments`}>
+            <Link className="text-blue-700 hover:underline" to={`/bookings/${r.booking_id}?tab=payments`}>
               Receipts
             </Link>
           </div>
@@ -309,7 +309,7 @@ function CtdmsTracker({ outlet }: { outlet: string }) {
               rows.slice(0, 50).map((t) => (
                 <tr key={t.booking_id}>
                   <Td>
-                    <Link to={`/reports/bookings/${t.booking_id}`} className="text-blue-700 hover:underline">
+                    <Link to={`/bookings/${t.booking_id}`} className="text-blue-700 hover:underline">
                       {t.customer_name}
                     </Link>
                     <div className="text-xs text-slate-500">{t.consultant}</div>
@@ -337,7 +337,7 @@ export function InsuranceStage() {
       note="Record the policy on the booking's Insurance & RTO tab. If the customer insures the car himself or wants different add-ons, ask Accounts for a rework: once approved the deal and the amount due change."
       panel={(r) => (
         <div className="space-y-2 text-sm">
-          <Link to={`/reports/bookings/${r.booking_id}/insurance-rto`} className="text-blue-700 hover:underline">
+          <Link to={`/bookings/${r.booking_id}?tab=car`} className="text-blue-700 hover:underline">
             Record the policy
           </Link>
           <ReworkRequest row={r} stage="insurance" kinds={[{ id: "self", name: "Self-insured" }, { id: "add_ons", name: "Add-ons changed" }]} />
@@ -363,7 +363,7 @@ export function RtoStage() {
           note="Record the registration on the booking's Insurance & RTO tab; set the registration type and any special number here."
           panel={(r) => (
             <div className="space-y-2 text-sm">
-              <Link to={`/reports/bookings/${r.booking_id}/insurance-rto`} className="text-blue-700 hover:underline">
+              <Link to={`/bookings/${r.booking_id}?tab=car`} className="text-blue-700 hover:underline">
                 Record the registration
               </Link>
               <ActionForm
@@ -737,7 +737,7 @@ export function ReceiptsStage() {
                     <div className="text-xs text-slate-500">{fmtDate(r.received_on)} · {r.mode.replace(/_/g, " ")}</div>
                   </Td>
                   <Td>
-                    <Link to={`/reports/bookings/${r.booking_id}/payments`} className="text-blue-700 hover:underline">{r.bookings?.customer_name}</Link>
+                    <Link to={`/bookings/${r.booking_id}?tab=payments`} className="text-blue-700 hover:underline">{r.bookings?.customer_name}</Link>
                     <div className="text-xs text-slate-500">{r.bookings?.ctdms_order_booking_no}</div>
                   </Td>
                   <Td right>{inr(r.amount)}</Td>
