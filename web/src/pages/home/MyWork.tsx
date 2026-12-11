@@ -48,7 +48,8 @@ const QUEUES: Queue[] = [
     urgentLabel: "overdue",
     count: async () => {
       const [today, overdue] = await Promise.all([rpcRows("crm_followups", { p_when: "today" }), rpcRows("crm_followups", { p_when: "overdue" })]);
-      return { n: today.length + overdue.length, urgent: overdue.length };
+      // "today" already includes the overdue ones.
+      return { n: today.length, urgent: overdue.length };
     },
   },
   {
@@ -56,7 +57,7 @@ const QUEUES: Queue[] = [
     section: "Customers",
     title: "Walk-ins waiting",
     hint: "In the showroom now, not yet attended",
-    href: "/reception",
+    href: "/leads",
     module: "reception",
     count: async (c) => ({ n: (await rpcRows<{ status: string }>("walkin_register", { p_date: c.today })).filter((w) => w.status === "waiting").length }),
   },

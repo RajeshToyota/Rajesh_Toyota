@@ -320,6 +320,15 @@ export function buildWorkspaces(opts: { available: boolean; modules: AppModule[]
     }
   }
 
+  // Leads inbox (brief 02): walk-ins and website requests in one list. A page of its own rather than a
+  // module: it shows whatever of the two the person may see.
+  const leads = result.find((w) => w.id === "leads")!;
+  if (["reception", "website_leads"].some(canView)) {
+    const inbox: NavLink = { href: "/leads", label: "Inbox", key: "leads-inbox" };
+    if (leads.sections[0]?.title === "Capture") leads.sections[0].links.unshift(inbox);
+    else leads.sections.unshift({ title: "Capture", links: [inbox] });
+  }
+
   // Settings: pricing screens and the long tail of master tables.
   const settings = result.find((w) => w.id === "settings")!;
   const pricing = PRICING_SCREENS.filter((p) => p.modules.some(canView)).map((p) => ({ href: p.path, label: p.label, key: p.path }));
