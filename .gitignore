@@ -8,3 +8,4 @@ dist/
 mobile/.claude/
 data/private/
 __pycache__/
+*.tsbuildinfo

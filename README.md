@@ -1,8 +1,8 @@
 # Rajesh Toyota CRM
 
-Multi-outlet automobile dealership CRM: Expo mobile app (Sales Consultants), Next.js admin
-dashboard, and a Supabase (Postgres + Auth + RLS) backend that is the single source of truth for
-both. See `supabase/migrations/` for the schema, RLS policies, and seed data (Phase 0).
+Multi-outlet automobile dealership CRM: Expo mobile app (Sales Consultants), React + Vite staff
+web app and public website, and a Supabase (Postgres + Auth + RLS) backend that is the single source
+of truth for both. See `supabase/migrations/` for the schema, RLS policies, and seed data (Phase 0).
 
 Supabase project ref: `zayuhrajnaenwuiutcpq` (`ap-south-1`, Mumbai), since 2026-11-18. The web app is a
 static Vite build whose browsers query Supabase directly, so the database sits next to the staff in
@@ -14,12 +14,9 @@ it dated from the Next.js dashboard, whose server code ran in Vercel's `iad1`. A
 
 - `supabase/migrations/` — versioned SQL migrations (schema, RLS, seed data)
 - `supabase/functions/` — Edge Functions (added in Phase 1: `price-quote`)
-- `web/` — React + Vite staff web app, built the same way as Techwheels (Phase 17a). It replaces
-  `dashboard/`; see `docs/TECHWHEELS_PARITY_PLAN.md`
-- `dashboard/` — the original Next.js admin dashboard (Phase 2). Kept running until `web/` is signed
-  off, then retired
-- `docs/ROADMAP.md` — full enquiry-to-delivery plan (Phases 6–16)
-- `docs/TECHWHEELS_PARITY_PLAN.md` — Phases 17–22: bring the app to Techwheels parity
+- `web/` — React + Vite staff web app and public website (rajeshmotors.in)
+- `docs/ui-briefs/` — every business process written up for UI redesign, one brief per process
+  (start with `docs/ui-briefs/README.md`)
 - `scripts/seed/` — generators for master data (price lists, accessories, EW, TKM codes) and for
   importing open CTDMS orders; `scripts/localdb/` — apply all migrations to a local Postgres
 - `supabase/tests/` — SQL checks run against a scratch database; `scripts/localdb/test.sh` rebuilds it and runs them all
@@ -39,8 +36,8 @@ npm install && npm run dev
   (`supabase/functions/employee-login`), which needs no extra setup beyond deploying it: Supabase
   gives edge functions the service-role key.
 - Hosting: Vercel, static build (`npm run build` → `dist/`), single-page rewrite in `web/vercel.json`.
-- The pages were moved over from `dashboard/` unchanged and run through a small Next.js
-  compatibility layer (`web/src/compat/README.md`). New pages are plain React, as in Techwheels.
+- The older pages came from a retired Next.js dashboard (removed; see git history) and run through a
+  small Next.js compatibility layer (`web/src/compat/README.md`). New pages are plain React.
 
 ## Staff mobile app (`mobile/`) on Expo Go
 
@@ -128,17 +125,6 @@ and adapted; exports use `web/src/lib/xlsx-write.ts` (the slice of the SheetJS A
   code is the last 6-digit number in the owner's address (`all_rto_data.pin_code`); city, district and
   area come from `pincode_directory` (India Post directory, copied from Techwheels). Taxi = a T-series plate.
 - Data helpers are unit-tested: `cd web && node --test src/pages/crm/rto/rtoLostSalesData.test.js`.
-
-## Dashboard environment (old Next.js app)
-
-- `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`: the project URL and publishable key.
-- `SUPABASE_SERVICE_ROLE_KEY` (server only; never prefix with `NEXT_PUBLIC_`): lets HR send login
-  invites and set-password links, and blocks a leaver's login. Without it those buttons explain
-  what's missing; everything else works.
-- `NEXT_PUBLIC_SITE_URL` (optional): the dashboard's public address, used in the link inside invite
-  emails. Without it, the address of the request is used.
-- In Supabase → Authentication → URL Configuration, add `<dashboard address>/auth/set-password` to the
-  redirect URLs, or invite links will land on the Site URL instead.
 
 ## Core design principle
 
