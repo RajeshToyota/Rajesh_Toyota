@@ -74,6 +74,8 @@ export const phaseRoutes: { path: string; module?: string; Component: ComponentT
 
   // Phase 22: exchange and used cars
   { path: "/used-cars/stock", module: "used_car_stock", Component: lazy(() => import("@/pages/used/Stock")) },
+  { path: "/used-cars/stock/:id", module: "used_car_stock", Component: lazy(() => import("@/pages/used/StockCar")) },
+  { path: "/used-cars/inspect/:id", module: "used_car_evaluations", Component: lazy(() => import("@/pages/used/Inspect")) },
   { path: "/used-cars/summary", module: "rpt_used_cars", Component: lazy(() => import("@/pages/used/Stock").then((m) => ({ default: m.UsedCarSummary }))) },
 
   // Phase 23: Access Studio depth

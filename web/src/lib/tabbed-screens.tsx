@@ -143,13 +143,16 @@ export const tabbedScreens: TabbedScreen[] = [
       screen("closed", "Cancelled", "cancelled_customers", lazy(() => import("@/pages/bookings/hold-cancel/Queues").then((m) => ({ default: m.ClosedTab })))),
     ],
   },
-  // Exchange: evaluations (request, value, buy in) and the deal desk.
+  // Exchange (docs/ui-briefs/12): one board from the request to the sale; outside cars and the
+  // quotes / bookings still to send for evaluation.
   {
     path: "/used-cars/exchange",
     module: "used_car_exchange",
+    title: "Exchange",
+    note: "Every customer car from the evaluation request to the sale. Open a card for the inspection, the offer and the decision.",
     tabs: [
-      screen("evaluations", "Evaluations", "used_car_evaluations", lazy(() => import("@/pages/used/Evaluations"))),
-      screen("deals", "Deals, inspection & outside cars", "used_car_exchange", lazy(() => import("@/pages/used/Exchange"))),
+      screen("board", "Board", "used_car_evaluations", lazy(() => import("@/pages/used/Board"))),
+      screen("outside", "Outside cars", "used_car_exchange", lazy(() => import("@/pages/used/Outside"))),
     ],
   },
 ];
@@ -190,7 +193,9 @@ export const movedScreens: Record<string, string> = {
   "/cancellations": "/hold-cancel/requests",
   "/refunds": "/hold-cancel/refunds",
   "/cancelled-customers": "/hold-cancel/closed",
-  "/used-cars/evaluations": "/used-cars/exchange/evaluations",
+  "/used-cars/evaluations": "/used-cars/exchange/board",
+  "/used-cars/exchange/evaluations": "/used-cars/exchange/board",
+  "/used-cars/exchange/deals": "/used-cars/exchange/board",
   // Raw table editors replaced by the Schemes tab.
   "/admin/schemes": "/masters/schemes/revisions",
   "/admin/scheme-line-items": "/masters/schemes/revisions",

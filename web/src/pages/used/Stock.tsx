@@ -1,11 +1,15 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useQuery } from "@/lib/query";
-import { useRightGate } from "@/lib/rbac";
-import { ActionForm, Card, Chip, EmptyRow, Loaded, PageHeader, Stat, Table, Tabs, Td, fmtDate, inputCls, inr, rpc, rpcRows, str, todayIst } from "@/ui";
-import { supabase } from "@/lib/supabase/client";
+import { Card, Chip, EmptyRow, Loaded, PageHeader, Stat, Table, Tabs, Td, fmtDate, inputCls, inr, rpcRows, todayIst } from "@/ui";
+import { lakh } from "./shared";
+
+// Used Car Stock (docs/ui-briefs/12): every car bought in, from papers and refurbishment to the sale.
+// A row opens the car page.
 
 type Car = {
   id: string;
+  evaluation_id: string;
   outlet: string;
   reg_no: string;
   car: string;
@@ -14,6 +18,7 @@ type Car = {
   status: string;
   procurement_price: number;
   refurbishment_cost: number;
+  refurb_estimate: number | null;
   listed_price: number | null;
   sold_price: number | null;
   margin: number | null;
@@ -21,94 +26,102 @@ type Car = {
   sold_on: string | null;
   days_in_stock: number;
   buyer_name: string | null;
+  sale_type: string | null;
   utrust: boolean;
   from_customer: string;
+  is_accidental: boolean | null;
+  docs_done: number;
 };
 type Summary = { outlet: string; requested: number; evaluated: number; procured: number; conversion_pct: number | null; avg_gap_pct: number | null; sold: number; sales_value: number | null; margin: number | null; in_stock: number; stock_value: number | null };
 
-// Techwheels' used-car stock: cars bought in on exchange, refurbished, listed and sold.
+export const STOCK_STATUS: Record<string, { label: string; tone: "amber" | "blue" | "emerald" | "slate" | "red" }> = {
+  in_stock: { label: "Bought in", tone: "amber" },
+  refurbishing: { label: "Refurbishing", tone: "amber" },
+  listed: { label: "Listed", tone: "blue" },
+  sold: { label: "Sold", tone: "emerald" },
+  returned: { label: "Returned", tone: "slate" },
+};
+
+export function Papers({ done }: { done: number }) {
+  return (
+    <span className="inline-flex items-center gap-1.5" title={`${done} of 9 papers`}>
+      <span className="flex gap-px">
+        {Array.from({ length: 9 }, (_, i) => (
+          <span key={i} className={`h-3 w-1.5 rounded-sm ${i < done ? "bg-emerald-500" : "bg-slate-200"}`} />
+        ))}
+      </span>
+      <span className="text-xs text-slate-600">{done}/9</span>
+    </span>
+  );
+}
+
 export default function Stock() {
   const [status, setStatus] = useState("in_stock_all");
   const q = useQuery(() => rpcRows<Car>("used_car_stock_list", { p_status: status === "all" ? null : status }), [status]);
-  const canEdit = useRightGate("used_car_stock", "edit");
+  const nav = useNavigate();
+  const rows = q.data ?? [];
+  const inStock = rows.filter((c) => !["sold", "returned"].includes(c.status));
+  const sold = rows.filter((c) => c.status === "sold");
+  const cost = inStock.reduce((a, c) => a + Number(c.procurement_price) + Number(c.refurbishment_cost), 0);
+  const aged = inStock.filter((c) => c.days_in_stock > 45).length;
   return (
     <div>
-      <PageHeader title="Used Car Stock" note="Margin = sold − bought − refurbishment." />
+      <PageHeader title="Used Car Stock" note="Profit = sale − purchase − refurbishment. Open a car for its papers, refurbishment, listing and sale." />
       <Tabs current={status} onChange={setStatus} tabs={[{ id: "in_stock_all", label: "In stock" }, { id: "sold", label: "Sold" }, { id: "all", label: "All" }]} />
+      {status !== "sold" && (
+        <div className="mb-4 grid grid-cols-2 gap-2 md:grid-cols-4">
+          <Stat label="Cars in stock" value={inStock.length} note={`${inStock.filter((c) => c.status === "listed").length} listed`} />
+          <Stat label="Money in stock" value={lakh(cost)} note="purchase + refurbishment" />
+          <Stat label="Papers incomplete" value={inStock.filter((c) => c.docs_done < 9).length} tone={inStock.some((c) => c.docs_done < 9) ? "amber" : undefined} />
+          <Stat label="Over 45 days" value={aged} tone={aged ? "red" : undefined} />
+        </div>
+      )}
+      {status === "sold" && (
+        <div className="mb-4 grid grid-cols-2 gap-2 md:grid-cols-4">
+          <Stat label="Sold" value={sold.length} />
+          <Stat label="Sales" value={lakh(sold.reduce((a, c) => a + Number(c.sold_price ?? 0), 0))} />
+          <Stat label="Profit" value={lakh(sold.reduce((a, c) => a + Number(c.margin ?? 0), 0))} />
+          <Stat label="Average days to sell" value={sold.length ? Math.round(sold.reduce((a, c) => a + c.days_in_stock, 0) / sold.length) : "—"} />
+        </div>
+      )}
       <Card>
         <Loaded q={q}>
-          {(rows) => (
-            <Table head={["Car", "Bought", "Refurb.", "Listed / sold", "Days", "Status", "Update"]}>
+          {() => (
+            <Table head={["Car", "Status", "Papers", "Bought", "Refurbishment", "Listed / sold", "Profit", "Days"]}>
               {rows.length === 0 ? (
-                <EmptyRow cols={7} text="No cars." />
+                <EmptyRow cols={8} text="No cars." />
               ) : (
                 rows.map((c) => (
-                  <tr key={c.id}>
+                  <tr key={c.id} onClick={() => nav(`/used-cars/stock/${c.id}`)} className="cursor-pointer hover:bg-slate-50">
                     <Td>
-                      <span className="font-mono text-xs">{c.reg_no}</span> {c.utrust && <Chip tone="emerald">U Trust</Chip>}
+                      <span className="font-mono text-xs font-semibold">{c.reg_no}</span> {c.utrust && <Chip tone="emerald">U Trust</Chip>} {c.is_accidental && <Chip tone="red">Accidental</Chip>}
                       <div>{c.car}</div>
-                      <div className="text-xs text-slate-500">
-                        {[c.mfg_year, c.odometer_km != null && `${c.odometer_km.toLocaleString("en-IN")} km`, `from ${c.from_customer}`, c.outlet].filter(Boolean).join(" · ")}
-                      </div>
+                      <div className="text-xs text-slate-500">{[c.mfg_year, c.odometer_km != null && `${c.odometer_km.toLocaleString("en-IN")} km`, `from ${c.from_customer}`, c.outlet].filter(Boolean).join(" · ")}</div>
                     </Td>
+                    <Td>
+                      <Chip tone={STOCK_STATUS[c.status]?.tone}>{STOCK_STATUS[c.status]?.label ?? c.status}</Chip>
+                      {c.buyer_name && <div className="text-xs text-slate-500">{c.buyer_name} · {c.sale_type}</div>}
+                    </Td>
+                    <Td><Papers done={c.docs_done} /></Td>
                     <Td right>
                       {inr(c.procurement_price)}
                       <div className="text-xs text-slate-500">{fmtDate(c.procured_on)}</div>
                     </Td>
-                    <Td right>{inr(c.refurbishment_cost)}</Td>
                     <Td right>
-                      {c.sold_price != null ? (
-                        <>
-                          {inr(c.sold_price)}
-                          <div className={`text-xs ${Number(c.margin) >= 0 ? "text-emerald-700" : "text-red-700"}`}>margin {inr(c.margin)}</div>
-                        </>
+                      {inr(c.refurbishment_cost)}
+                      {c.refurb_estimate ? <div className={`text-xs ${c.refurbishment_cost > c.refurb_estimate ? "text-red-700" : "text-slate-500"}`}>est. {inr(c.refurb_estimate)}</div> : null}
+                    </Td>
+                    <Td right>{c.sold_price != null ? inr(c.sold_price) : c.listed_price != null ? <span className="text-blue-800">{inr(c.listed_price)}</span> : <span className="text-slate-400">not listed</span>}</Td>
+                    <Td right>
+                      {c.margin != null ? (
+                        <span className={Number(c.margin) >= 0 ? "font-medium text-emerald-700" : "font-medium text-red-700"}>{inr(c.margin)}</span>
+                      ) : c.listed_price != null ? (
+                        <span className="text-xs text-slate-500">if sold at list {inr(c.listed_price - c.procurement_price - c.refurbishment_cost)}</span>
                       ) : (
-                        inr(c.listed_price)
+                        "—"
                       )}
                     </Td>
-                    <Td right>{c.days_in_stock}</Td>
-                    <Td>
-                      <Chip tone={c.status === "sold" ? "emerald" : c.status === "listed" ? "blue" : "amber"}>{c.status.replace("_", " ")}</Chip>
-                      {c.buyer_name && <div className="text-xs text-slate-500">{c.buyer_name}</div>}
-                    </Td>
-                    <Td>
-                      {canEdit && !["sold", "returned"].includes(c.status) && (
-                        <div className="flex flex-col gap-1">
-                          <ActionForm
-                            tone="light"
-                            label="Refurb."
-                            hidden={{}}
-                            fields={[{ name: "cost", placeholder: "Add ₹", type: "number", required: true, width: "w-24" }]}
-                            action={async (fd) => {
-                              await rpc("update_used_car", { p_id: c.id, p: { status: "refurbishing", add_refurbishment: Number(str(fd, "cost")) } });
-                            }}
-                          />
-                          <ActionForm
-                            tone="light"
-                            label="List"
-                            hidden={{}}
-                            fields={[{ name: "price", placeholder: "Price ₹", type: "number", required: true, width: "w-24" }]}
-                            action={async (fd) => {
-                              await rpc("update_used_car", { p_id: c.id, p: { status: "listed", listed_price: Number(str(fd, "price")) } });
-                            }}
-                          />
-                          <ActionForm
-                            label="Sold"
-                            hidden={{}}
-                            fields={[
-                              { name: "price", placeholder: "Sold ₹", type: "number", required: true, width: "w-24" },
-                              { name: "buyer", placeholder: "Buyer", required: true, width: "w-28" },
-                              { name: "mobile", placeholder: "Mobile", width: "w-24" },
-                              { name: "type", placeholder: "Sale", options: [{ id: "B2C", name: "B2C" }, { id: "B2B", name: "B2B" }], required: true, width: "w-20" },
-                            ]}
-                            action={async (fd) => {
-                              await rpc("update_used_car", { p_id: c.id, p: { status: "sold", sold_price: Number(str(fd, "price")), buyer_name: str(fd, "buyer"), buyer_mobile: str(fd, "mobile"), sale_type: str(fd, "type") } });
-                            }}
-                          />
-                        </div>
-                      )}
-                      <StockActions car={c} />
-                    </Td>
+                    <Td right><span className={c.status !== "sold" && c.days_in_stock > 45 ? "font-semibold text-red-700" : ""}>{c.days_in_stock}</span></Td>
                   </tr>
                 ))
               )}
@@ -116,58 +129,6 @@ export default function Stock() {
           )}
         </Loaded>
       </Card>
-    </div>
-  );
-}
-
-type DocSlot = { slot: string; label: string; storage_path: string | null; not_applicable: boolean; can_be_na: boolean; done: boolean };
-
-// Stock documents (9 slots; Form 35, NOC and challan can be N/A) and the approver's reverts.
-function StockActions({ car }: { car: Car }) {
-  const [open, setOpen] = useState(false);
-  const canEdit = useRightGate("used_car_stock", "edit");
-  const canApprove = useRightGate("used_car_stock", "approve");
-  const docs = useQuery(() => (open ? rpcRows<DocSlot>("used_car_document_status", { p_vehicle_id: car.id }) : Promise.resolve([])), [open, car.id]);
-  return (
-    <div className="mt-1 flex flex-col gap-1">
-      <button type="button" className="text-left text-xs text-slate-600 underline decoration-dotted" onClick={() => setOpen((o) => !o)}>
-        Documents{open ? " ▲" : " ▼"}
-      </button>
-      {open &&
-        (docs.data ?? []).map((d) => (
-          <div key={d.slot} className="flex items-center gap-2 text-xs">
-            <span className={d.done ? "text-emerald-700" : "text-slate-500"}>{d.done ? "✓" : "○"} {d.label}{d.not_applicable ? " (N/A)" : ""}</span>
-            {canEdit && (
-              <label className="cursor-pointer underline decoration-dotted">
-                upload
-                <input
-                  type="file"
-                  className="hidden"
-                  onChange={async (e) => {
-                    const f = e.target.files?.[0];
-                    if (!f) return;
-                    const path = `used-car-stock/${car.id}/${d.slot}-${Date.now()}-${f.name.replace(/[^A-Za-z0-9._-]/g, "_")}`;
-                    const up = await supabase.storage.from("used-car-photos").upload(path, f);
-                    if (up.error) return alert(up.error.message);
-                    await rpc("set_used_car_document", { p_vehicle_id: car.id, p_slot: d.slot, p_path: path }).catch((err) => alert(err.message));
-                    docs.reload();
-                  }}
-                />
-              </label>
-            )}
-            {canEdit && d.can_be_na && !d.not_applicable && (
-              <button type="button" className="underline decoration-dotted" onClick={() => rpc("set_used_car_document", { p_vehicle_id: car.id, p_slot: d.slot, p_not_applicable: true }).then(() => docs.reload())}>
-                N/A
-              </button>
-            )}
-          </div>
-        ))}
-      {canApprove && car.status === "sold" && (
-        <ActionForm tone="danger" label="Revert sale" hidden={{}} fields={[{ name: "why", placeholder: "Reason", required: true, width: "w-28" }]} action={async (fd) => { await rpc("revert_used_car_stock_out", { p_id: car.id, p_reason: str(fd, "why") }); }} />
-      )}
-      {canApprove && !["sold", "returned"].includes(car.status) && (
-        <ActionForm tone="danger" label="Revert stock-in" confirm="Take this car out of stock and cancel its exchange receipt?" hidden={{}} fields={[{ name: "why", placeholder: "Reason", required: true, width: "w-28" }]} action={async (fd) => { await rpc("revert_used_car_stock_in", { p_id: car.id, p_reason: str(fd, "why") }); }} />
-      )}
     </div>
   );
 }

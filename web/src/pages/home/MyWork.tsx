@@ -183,7 +183,7 @@ const QUEUES: Queue[] = [
     section: "Deals",
     title: "Exchange cars to evaluate",
     hint: "Evaluation requested, not inspected yet",
-    href: "/used-cars/exchange",
+    href: "/used-cars/exchange/board",
     module: "used_car_evaluations",
     count: async () => ({ n: await countOf(supabase.from("used_car_evaluations").select("id", head).eq("status", "requested")) }),
   },
