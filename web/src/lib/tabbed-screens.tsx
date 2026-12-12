@@ -33,7 +33,6 @@ export type TabbedScreen = {
 };
 
 type Load = () => Promise<{ default: ComponentType }>;
-const named = <K extends string>(load: () => Promise<Record<K, ComponentType>>, name: K): Load => () => load().then((m) => ({ default: m[name] }));
 
 // A master table on a Masters page: open to the page's module or the general "masters" view right.
 const table = (module: string) => (id: string, label: string, entity: string): ScreenTab => ({ id, label, entity, modules: [module, "masters"] });
@@ -46,7 +45,6 @@ const catalog = { table: table("catalog"), tool: tool("catalog") };
 const insurance = { table: table("insurance_rates"), tool: tool("insurance_rates") };
 const rto = { table: table("rto_settings"), tool: tool("rto_settings") };
 const schemes = { table: table("schemes"), tool: tool("schemes") };
-const stage = (name: "CrmBillingStage" | "ReceiptsStage") => lazy(named(() => import("@/pages/ops/billing/Stages"), name));
 
 export const tabbedScreens: TabbedScreen[] = [
   // ---- Masters (Phase 24) ----
@@ -123,22 +121,13 @@ export const tabbedScreens: TabbedScreen[] = [
       screen("desk", "All cases", "finance_desk", lazy(() => import("@/pages/finance/Desk"))),
     ],
   },
-  // CRM Billing: the CTDMS tracker and the invoice queue (Stock → Billing).
-  {
-    path: "/ops-billing/crm-billing",
-    module: "ops_crm_billing",
-    tabs: [
-      screen("crm", "CRM billing", "ops_crm_billing", stage("CrmBillingStage")),
-      screen("invoices", "Invoice queue", "stock_billing", ported(() => import("@/pages/staff/stock/billing/page"))),
-    ],
-  },
   // Payment Receipts: the receipt register and clearance / what customers still owe.
   {
     path: "/ops-billing/receipts",
     module: "ops_receipts",
     tabs: [
-      screen("receipts", "Receipts", "ops_receipts", stage("ReceiptsStage")),
-      screen("clearance", "Clearance & dues", "payments", ported(() => import("@/pages/staff/payments/page"))),
+      screen("receipts", "Receipts", "ops_receipts", lazy(() => import("@/pages/ops/receipts").then((m) => ({ default: m.ReceiptsPage })))),
+      screen("clearance", "Clearance & dues", "payments", lazy(() => import("@/pages/ops/receipts").then((m) => ({ default: m.ClearancePage })))),
     ],
   },
   // Exchange: evaluations (request, value, buy in) and the deal desk.
@@ -171,7 +160,17 @@ export function masterTabFor(slug: string): { href: string; modules: string[] } 
 // Old addresses of screens that are now a tab: they only redirect, so bookmarks and old links work.
 // (Old ?tab= links on a tabbed screen are redirected by the screen itself.)
 export const movedScreens: Record<string, string> = {
-  "/stock/billing": "/ops-billing/crm-billing/invoices",
+  "/stock/billing": "/ops-billing/desk/billing",
+  // Brief 09: the old desk screens are tabs of one desk page now.
+  "/ops-billing/crm-billing": "/ops-billing/desk/billing",
+  "/ops-billing/crm-billing/crm": "/ops-billing/desk/billing",
+  "/ops-billing/crm-billing/invoices": "/ops-billing/desk/billing",
+  "/ops-billing/accounts": "/ops-billing/desk/accounts",
+  "/ops-billing/insurance": "/ops-billing/desk/insurance",
+  "/ops-billing/rto": "/ops-billing/desk/rto",
+  "/ops-billing/accessories": "/ops-billing/desk/accessories",
+  "/ops-billing/schemes": "/ops-billing/desk/scheme",
+  "/ops-billing/scrap": "/ops-billing/desk/scrap",
   "/payments": "/ops-billing/receipts/clearance",
   "/used-cars/evaluations": "/used-cars/exchange/evaluations",
   // Raw table editors replaced by the Schemes tab.

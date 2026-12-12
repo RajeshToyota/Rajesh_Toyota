@@ -212,7 +212,7 @@ const QUEUES: Queue[] = [
     section: "Stock & delivery",
     title: "Invoices to enter",
     hint: "Sent for billing, no invoice yet",
-    href: "/ops-billing/crm-billing/invoices",
+    href: "/ops-billing/desk/billing",
     module: "stock_billing",
     count: async () => ({ n: await countOf(supabase.from("billing_requests").select("id", head).eq("status", "pending")) }),
   },
@@ -441,7 +441,7 @@ function OpenNow({ snapshot }: { snapshot: () => Promise<Snapshot[]> }) {
     { label: "Quoted", key: "quoted_enquiries", href: "/quotes" },
     { label: "Waiting for a car", key: "awaiting_car", href: "/stock/match" },
     { label: "Car allotted", key: "allotted", href: "/stock/allotted" },
-    { label: "With Accounts", key: "with_accounts", href: "/ops-billing/crm-billing/invoices" },
+    { label: "With Accounts", key: "with_accounts", href: "/ops-billing/desk/billing" },
     { label: "Billed, not delivered", key: "billed_not_delivered", href: "/ops-billing" },
     { label: "On hold", key: "on_hold", href: "/hold-customers" },
   ];

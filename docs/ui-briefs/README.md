@@ -24,7 +24,7 @@ it is ordered by how much staff use each process today and how much it hurts.
 | 06 | [Booking, Welcome Docket and booking documents](06-booking-docket.md) | SC, RM | Booking Docs, Bookings report + booking file, RM Console, Booking 360 — built (`web/src/pages/bookings/`, mobile docket resume + offline photos) |
 | 07 | [Stock and allotment](07-stock-allotment.md) | Stock team, OH | Free Stock, Allotment Pool, Next in Line, Finance Queue, VNA, Match & Allot, Allotted, Price Difference, Stock Control, Search — built (`web/src/pages/stock/`, mobile Stock: my customers waiting + by colour) |
 | 08 | [Car finance (loans)](08-finance.md) | Finance Exec | Finance Cases, Finance Desk, Banks, Claims & Payouts — built (`web/src/pages/finance/`: board, case page, EMI calculator, month close) |
-| 09 | [Billing and the post-billing desks](09-billing-ops-desks.md) | Accounts, Insurance, RTO, Accessories | Ops Billing: Stage Status / CRM Billing / Accounts / Insurance / RTO / Accessories / Schemes / Scrap / Payment Receipts |
+| 09 | [Billing and the post-billing desks](09-billing-ops-desks.md) | Accounts, Insurance, RTO, Accessories | Ops Billing: Stage Status / CRM Billing / Accounts / Insurance / RTO / Accessories / Schemes / Scrap / Payment Receipts — built (`web/src/pages/ops/`: Pipeline, Desk, receipts, money) |
 | 10 | [PDI, delivery day and gate pass](10-pdi-delivery-gate.md) | PDI, RM, Security | PDI Board, Delivery Scheduler, Gate Pass |
 | 11 | [Hold, cancellation and refunds](11-hold-cancel-refund.md) | OH, Accounts | Hold Customers, Cancellation Approvals, Cancelled Customers, Booking Refunds |
 | 12 | [Exchange and used cars](12-exchange-used-cars.md) | Evaluator, Used-car team | Exchange, Used Car Stock, Exchange Summary |

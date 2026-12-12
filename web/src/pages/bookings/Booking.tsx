@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { Suspense, lazy, useState, type ReactNode } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { supabase } from "@/lib/supabase/client";
 import { useQuery } from "@/lib/query";
@@ -13,7 +13,7 @@ import { DocketDetails } from "./DocketDetails";
 // office all use. Header, the journey from Booked to Delivered with who each step waits on, and tabs
 // for the detail. Replaces the booking file, Booking 360 and the per-desk views of one booking.
 
-const PaymentsTab = ported(() => import("@/pages/staff/reports/bookings/[id]/payments/page"));
+const PaymentsTab = lazy(() => import("@/pages/ops/receipts").then((m) => ({ default: m.BookingPayments })));
 const InsuranceRtoTab = ported(() => import("@/pages/staff/reports/bookings/[id]/insurance-rto/page"));
 const DeliveryTab = ported(() => import("@/pages/staff/reports/bookings/[id]/delivery/page"));
 const HoldCancelTab = ported(() => import("@/pages/staff/reports/bookings/[id]/hold-cancel/page"));
@@ -141,7 +141,7 @@ export default function Booking() {
           <Tabs tabs={TABS} current={tab} onChange={go} />
           {tab === "overview" && <Overview d={d} go={go} />}
           {tab === "documents" && <DocumentsTab d={d} reload={q.reload} />}
-          {tab === "payments" && <PaymentsTab />}
+          {tab === "payments" && (<Suspense fallback={null}><PaymentsTab /></Suspense>)}
           {tab === "finance" && <FinanceTab d={d} />}
           {tab === "car" && <CarTab d={d} />}
           {tab === "delivery" && <DeliveryPane d={d} />}

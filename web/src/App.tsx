@@ -11,7 +11,7 @@ import { phaseRoutes } from "@/routes";
 import { tabbedScreenRoute } from "@/components/tabbed-screen";
 import { movedScreens, tabbedScreens } from "@/lib/tabbed-screens";
 
-const VerifyReceipt = lazy(() => import("@/pages/ops/billing/Stages").then((m) => ({ default: m.VerifyReceipt })));
+const VerifyReceipt = lazy(() => import("@/pages/ops/receipts").then((m) => ({ default: m.VerifyReceipt })));
 
 const reportsLayout: Loader = () => import("@/pages/staff/reports/layout");
 const stockLayout: Loader = () => import("@/pages/staff/stock/layout");

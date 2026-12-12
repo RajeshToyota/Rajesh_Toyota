@@ -142,7 +142,7 @@ export default async function DashboardHome({ searchParams }: { searchParams: Pr
               { label: "Quotes for approval", value: open.quotes_awaiting_approval, href: "/reports/approvals" },
               { label: "Bookings awaiting a car", value: open.awaiting_car, href: "/stock/match" },
               { label: "Car allotted", value: open.allotted, href: "/stock/allotted" },
-              { label: "With Accounts to bill", value: open.with_accounts, href: "/ops-billing/crm-billing/invoices" },
+              { label: "With Accounts to bill", value: open.with_accounts, href: "/ops-billing/desk/billing" },
               { label: "Billed, not delivered", value: open.billed_not_delivered, href: "/reports/bookings" },
               { label: "On hold", value: open.on_hold, href: "/cancellations" },
               { label: "Cancellation asked", value: open.cancel_requested, href: "/cancellations" },

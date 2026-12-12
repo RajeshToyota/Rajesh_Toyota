@@ -17,12 +17,13 @@ function ToQueue() {
 }
 const StockInbox = lazy(() => import("@/pages/stock/Inbox"));
 const ToBilling = () => <StockInbox initial="billing" />;
+const OpsDesk = lazy(() => import("@/pages/ops/Desk"));
 
 // Screens added by Phases 18–22, written as plain React pages (no compat layer). Each module key
 // is seeded in that phase's migration (app_modules) with its menu label and path.
 export const phaseRoutes: { path: string; module?: string; Component: ComponentType }[] = [
   // Phase 18: Ops Billing, PDI, gate pass, delivery slots
-  { path: "/ops-billing", module: "ops_billing", Component: lazy(() => import("@/pages/ops/OpsBilling")) },
+  { path: "/ops-billing", module: "ops_billing", Component: lazy(() => import("@/pages/ops/Pipeline")) },
   { path: "/ops-billing/gate-pass", module: "gate_pass", Component: lazy(() => import("@/pages/ops/GatePass")) },
   { path: "/pdi-board", module: "pdi_board", Component: lazy(() => import("@/pages/ops/PdiBoard")) },
   { path: "/delivery-scheduler", module: "delivery_scheduler", Component: lazy(() => import("@/pages/ops/DeliveryScheduler")) },
@@ -108,14 +109,16 @@ export const phaseRoutes: { path: string; module?: string; Component: ComponentT
   { path: "/finance/emi", module: "finance_emi", Component: lazy(() => import("@/pages/finance/Emi")) },
   { path: "/finance/:id", module: "finance_cases", Component: lazy(() => import("@/pages/finance/Case")) },
 
-  // Phase 30: one screen per Ops Billing stage (the board at /ops-billing is the stage status).
-  // CRM Billing and Payment Receipts are tabbed screens: lib/tabbed-screens.
-  { path: "/ops-billing/accounts", module: "ops_accounts", Component: lazy(() => import("@/pages/ops/billing/Stages").then((m) => ({ default: m.AccountsStage }))) },
-  { path: "/ops-billing/insurance", module: "ops_insurance", Component: lazy(() => import("@/pages/ops/billing/Stages").then((m) => ({ default: m.InsuranceStage }))) },
-  { path: "/ops-billing/rto", module: "ops_rto", Component: lazy(() => import("@/pages/ops/billing/Stages").then((m) => ({ default: m.RtoStage }))) },
-  { path: "/ops-billing/accessories", module: "ops_accessories", Component: lazy(() => import("@/pages/ops/billing/Stages").then((m) => ({ default: m.AccessoriesStage }))) },
-  { path: "/ops-billing/schemes", module: "ops_scheme", Component: lazy(() => import("@/pages/ops/billing/Stages").then((m) => ({ default: m.SchemesStage }))) },
-  { path: "/ops-billing/scrap", module: "ops_scrap", Component: lazy(() => import("@/pages/ops/billing/Stages").then((m) => ({ default: m.ScrapStage }))) },
+  // Brief 09: one desk page for every billing desk (the tabs show the desks a person has); each
+  // address carries its desk's module so the rights check stays per desk.
+  { path: "/ops-billing/desk", Component: lazy(() => import("@/pages/ops/Desk").then((m) => ({ default: m.DeskIndex }))) },
+  { path: "/ops-billing/desk/billing", module: "ops_crm_billing", Component: OpsDesk },
+  { path: "/ops-billing/desk/accounts", module: "ops_accounts", Component: OpsDesk },
+  { path: "/ops-billing/desk/insurance", module: "ops_insurance", Component: OpsDesk },
+  { path: "/ops-billing/desk/rto", module: "ops_rto", Component: OpsDesk },
+  { path: "/ops-billing/desk/accessories", module: "ops_accessories", Component: OpsDesk },
+  { path: "/ops-billing/desk/scheme", module: "ops_scheme", Component: OpsDesk },
+  { path: "/ops-billing/desk/scrap", module: "ops_scrap", Component: OpsDesk },
 
   // Phase 32: payroll
   { path: "/payroll", module: "payroll", Component: lazy(() => import("@/pages/payroll/Payroll")) },

@@ -124,17 +124,10 @@ const WORKSPACES: WorkspaceDef[] = [
     label: "Delivery",
     sections: [
       {
-        title: "Billing desks",
+        title: "Billing",
         entries: [
-          e("ops_billing", "!Stage board", "/ops-billing"),
-          e("ops_crm_billing", "!CRM Billing", "/ops-billing/crm-billing"),
-          e("ops_accounts", "!Accounts", "/ops-billing/accounts"),
-          e("ops_receipts", "!Payment Receipts", "/ops-billing/receipts"),
-          e("ops_insurance", "!Insurance", "/ops-billing/insurance"),
-          e("ops_rto", "!RTO", "/ops-billing/rto"),
-          e("ops_accessories", "!Accessories", "/ops-billing/accessories"),
-          e("ops_scheme", "!Scheme Claims", "/ops-billing/schemes"),
-          e("ops_scrap", "!Scrap", "/ops-billing/scrap"),
+          e("ops_billing", "!Delivery pipeline", "/ops-billing"),
+          e("ops_receipts", "!Receipts", "/ops-billing/receipts"),
         ],
       },
       {
@@ -328,6 +321,15 @@ export function buildWorkspaces(opts: { available: boolean; modules: AppModule[]
     const inbox: NavLink = { href: "/leads", label: "Inbox", key: "leads-inbox" };
     if (leads.sections[0]?.title === "Capture") leads.sections[0].links.unshift(inbox);
     else leads.sections.unshift({ title: "Capture", links: [inbox] });
+  }
+  // Brief 09: one "My desks" link for whoever works any billing desk (the page has a tab per desk).
+  const delivery = result.find((w) => w.id === "delivery");
+  const deskKeys = ["ops_crm_billing", "ops_accounts", "ops_insurance", "ops_rto", "ops_accessories", "ops_scheme", "ops_scrap"];
+  if (delivery && deskKeys.some(canView)) {
+    const desks: NavLink = { href: "/ops-billing/desk", label: "My desks", key: "ops-desks" };
+    const billing = delivery.sections.find((s) => s.title === "Billing");
+    if (billing) billing.links.splice(billing.links[0]?.key === "ops_billing" ? 1 : 0, 0, desks);
+    else delivery.sections.unshift({ title: "Billing", links: [desks] });
   }
   // Brief 03: the consultant's day and the Team Leader's board, ahead of the enquiry screens.
   const work = leads.sections.find((s) => s.title === "Work the enquiry");
