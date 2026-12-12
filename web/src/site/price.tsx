@@ -153,6 +153,8 @@ export function PricePage({ m }: { m: CarModel }) {
 
   if (!session) {
     return (
+      <>
+      <Progress step={1} />
       <Gate
         m={m}
         onStart={(s) => {
@@ -160,6 +162,7 @@ export function PricePage({ m }: { m: CarModel }) {
           setSession(s);
         }}
       />
+      </>
     );
   }
   if (loadError) return <Notice tone="red">{loadError}</Notice>;
@@ -172,7 +175,40 @@ export function PricePage({ m }: { m: CarModel }) {
       </Notice>
     );
   }
-  return <Builder m={m} catalogue={catalogue} session={session} onExpired={expire} />;
+  return (
+    <>
+      <Progress step={2} name={session.name} onChange={expire} />
+      <Builder m={m} catalogue={catalogue} session={session} onExpired={expire} />
+    </>
+  );
+}
+
+// Where the customer is: details → price → book. Once past the details, their name shows with a way
+// to start again as someone else.
+function Progress({ step, name, onChange }: { step: number; name?: string; onChange?: () => void }) {
+  return (
+    <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+      <ol className="flex items-center gap-2 text-xs font-medium sm:text-sm">
+        {["Your details", "Your price", "Book"].map((t, i) => (
+          <li key={t} className="flex items-center gap-2">
+            <span className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold ${i + 1 < step ? "bg-emerald-600 text-white" : i + 1 === step ? "bg-red-600 text-white" : "bg-slate-200 text-slate-500"}`}>
+              {i + 1 < step ? "✓" : i + 1}
+            </span>
+            <span className={i + 1 === step ? "text-slate-900" : "text-slate-500"}>{t}</span>
+            {i < 2 && <span className="text-slate-300">—</span>}
+          </li>
+        ))}
+      </ol>
+      {name && onChange && (
+        <p className="text-xs text-slate-500">
+          Price for {name}.{" "}
+          <button type="button" onClick={onChange} className="underline hover:text-slate-800">
+            Not you?
+          </button>
+        </p>
+      )}
+    </div>
+  );
 }
 
 function Notice({ children, tone = "slate" }: { children: ReactNode; tone?: "slate" | "red" }) {
@@ -617,6 +653,90 @@ function loadCheckout() {
 
 type Order = { key_id: string; order_id: string; amount_paise: number; currency: string; ref: string; name: string; mobile: string; email: string | null; description: string };
 
+// What the customer sees once the booking is paid (or, with online payment off, requested): the
+// reference to quote, and exactly what happens next, so nobody has to ring to ask.
+function Confirmation({ paid, reference, amount, quote, name, showroom }: { paid: boolean; reference: string | null; amount: number; quote: Quote; name: string; showroom: string | null }) {
+  const ref0 = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    ref0.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, []);
+  const steps = paid
+    ? [
+        ["Today", `Our sales team calls ${name.split(" ")[0]} to confirm the variant, colour and offers.`],
+        ["Within 2 days", "Share KYC (Aadhaar, PAN, a photo) and choose cash or a loan; we arrange the bank."],
+        ["Delivery", "We give you a delivery date once the car is allotted, and call before it is ready."],
+      ]
+    : [
+        ["Today", `Our sales team calls ${name.split(" ")[0]} to take the booking amount and confirm the details.`],
+        ["Then", "Share KYC (Aadhaar, PAN, a photo) and choose cash or a loan; we arrange the bank."],
+      ];
+  const text = paid
+    ? `I have booked the ${quote.variant} (${quote.colour}) at ${SITE.brand}. Booking reference ${reference}.`
+    : `I have asked ${SITE.brand} to book the ${quote.variant} (${quote.colour}), on-road ${inr(quote.total)}.`;
+  return (
+    <div ref={ref0} className="mt-5 scroll-mt-24 overflow-hidden rounded-2xl border border-emerald-200 bg-white">
+      <div className="bg-emerald-600 px-5 py-5 text-white">
+        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/20 text-xl">✓</div>
+        <p className="mt-3 text-xl font-bold">{paid ? `Your ${quote.model} is booked!` : "We have your booking request"}</p>
+        <p className="mt-1 text-sm text-emerald-50">
+          {quote.variant} · {quote.colour}
+        </p>
+      </div>
+      <dl className="grid grid-cols-2 gap-3 border-b border-slate-100 px-5 py-4 text-sm">
+        {paid && reference && (
+          <div className="col-span-2">
+            <dt className="text-xs text-slate-500">Booking reference</dt>
+            <dd className="font-mono text-lg font-semibold text-slate-900">{reference}</dd>
+          </div>
+        )}
+        {paid && (
+          <div>
+            <dt className="text-xs text-slate-500">Paid</dt>
+            <dd className="font-semibold text-slate-900">{inr(amount)}</dd>
+          </div>
+        )}
+        <div>
+          <dt className="text-xs text-slate-500">On-road price</dt>
+          <dd className="font-semibold text-slate-900">{inr(quote.total)}</dd>
+        </div>
+        {showroom && (
+          <div className={paid ? "col-span-2" : ""}>
+            <dt className="text-xs text-slate-500">Showroom</dt>
+            <dd className="font-semibold text-slate-900">{showroom}</dd>
+          </div>
+        )}
+      </dl>
+      <div className="px-5 py-4">
+        <p className="text-sm font-semibold text-slate-900">What happens next</p>
+        <ol className="mt-3 space-y-3">
+          {steps.map(([when, what], i) => (
+            <li key={when} className="flex gap-3 text-sm">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-900 text-xs font-semibold text-white">{i + 1}</span>
+              <span>
+                <span className="block font-semibold text-slate-900">{when}</span>
+                <span className="text-slate-600">{what}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+        {paid && <p className="mt-4 text-xs text-slate-500">The booking amount is adjusted against the price of the car. A receipt is sent to your email if you gave one. See the <Link to="/booking-terms" className="underline">booking terms</Link>.</p>}
+        <div className="mt-4 grid gap-2 sm:grid-cols-2">
+          <a href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-emerald-300 px-4 py-2.5 text-center text-sm font-semibold text-emerald-700 hover:bg-emerald-50">
+            Share on WhatsApp
+          </a>
+          {SITE.salesPhone ? (
+            <a href={telHref(SITE.salesPhone)} className="rounded-lg border border-slate-300 px-4 py-2.5 text-center text-sm font-semibold text-slate-800">
+              Call {SITE.salesPhone}
+            </a>
+          ) : (
+            <Link to="/" className="rounded-lg border border-slate-300 px-4 py-2.5 text-center text-sm font-semibold text-slate-800">Back to home</Link>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function BookPanel({ session, choices, quote, amount, onCancel, onExpired }: {
   session: Session;
   choices: Choices;
@@ -691,22 +811,9 @@ function BookPanel({ session, choices, quote, amount, onCancel, onExpired }: {
     }
   }
 
-  if (state === "done") {
-    return (
-      <div className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 p-5 text-center">
-        <p className="text-lg font-semibold text-emerald-900">Your {quote.model} is booked!</p>
-        <p className="mt-1 text-sm text-emerald-800">Booking reference <span className="font-mono font-semibold">{ref}</span>. We have received {inr(amount)}.</p>
-        <p className="mt-2 text-sm text-emerald-800">Our sales team will call you shortly to confirm the details, finance and delivery date.</p>
-      </div>
-    );
-  }
-  if (state === "offline") {
-    return (
-      <div className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 p-5 text-center">
-        <p className="font-semibold text-emerald-900">Thank you! We have your booking request.</p>
-        <p className="mt-1 text-sm text-emerald-800">Our sales team will call you to complete the booking for your {quote.variant}.</p>
-      </div>
-    );
+  const outletName = outlets.find((o) => o.id === outletId)?.name;
+  if (state === "done" || state === "offline") {
+    return <Confirmation paid={state === "done"} reference={ref} amount={amount} quote={quote} name={session.name} showroom={outletName ? outletShortName(outletName) : null} />;
   }
 
   return (

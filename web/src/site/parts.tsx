@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "re
 import { Link } from "react-router-dom";
 import { supabase } from "@/lib/supabase/client";
 import type { BodyType, CarModel } from "./models";
-import { MODEL_NAMES } from "./models";
+import { MODEL_NAMES, MODELS } from "./models";
 import { MEDIA } from "./media";
 import { carPhoto } from "./photos";
 
@@ -148,6 +148,16 @@ export type LeadKind = "enquiry" | "test_drive" | "service" | "callback" | "exch
 const field = "w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-100";
 const today = () => new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10);
 
+// What happens after each kind of request, said plainly on the thank-you card.
+const NEXT: Record<LeadKind, { title: string; note: string }> = {
+  enquiry: { title: "Thank you! We will call you.", note: "A sales consultant calls you, usually within an hour in working hours (10 am to 7 pm), with prices, offers and availability." },
+  test_drive: { title: "Your test drive request is in.", note: "We call you to confirm the time and the car. Bring your driving licence; we can also come to your home." },
+  service: { title: "Your service request is in.", note: "Our service advisor calls you to confirm the slot and the work. Pick-up and drop can be arranged." },
+  callback: { title: "Thank you! We will call you back.", note: "Usually within an hour in working hours (10 am to 7 pm)." },
+  exchange: { title: "We have your car's details.", note: "Our evaluator calls you to fix a time to see the car. The valuation is free and you are under no obligation." },
+  finance: { title: "We have your finance request.", note: "Our finance team calls you with loan options from several banks and the documents needed." },
+};
+
 export function LeadForm({
   kind,
   title,
@@ -178,6 +188,7 @@ export function LeadForm({
   const outlets = useOutlets();
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
   const [error, setError] = useState<string | null>(null);
+  const [sentModel, setSentModel] = useState<string | null>(null);
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -212,17 +223,28 @@ export function LeadForm({
       setError(error.message.includes("fetch") ? "Could not send. Please check your connection and try again." : error.message);
       return;
     }
+    setSentModel(get("model") ?? model ?? null);
     setState("done");
   }
 
   if (state === "done") {
+    const next = NEXT[kind];
+    const sentSlug = MODELS.find((m) => m.name === sentModel)?.slug;
     return (
-      <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-center">
-        <p className="text-lg font-semibold text-emerald-900">Thank you! We have your request.</p>
-        <p className="mt-1 text-sm text-emerald-800">Our team will call you shortly, usually within working hours today.</p>
-        <button type="button" onClick={() => setState("idle")} className="mt-4 text-sm font-medium text-emerald-900 underline">
-          Send another request
-        </button>
+      <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6">
+        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-600 text-lg text-white">✓</div>
+        <p className="mt-3 text-lg font-semibold text-emerald-900">{next.title}</p>
+        <p className="mt-1 text-sm text-emerald-800">{next.note}</p>
+        <div className="mt-4 flex flex-wrap gap-3 text-sm">
+          {kind !== "service" && (
+            <Link to={sentSlug ? `/cars/${sentSlug}/price` : "/price"} className="rounded-lg bg-red-600 px-4 py-2 font-semibold text-white hover:bg-red-700">
+              See the on-road price meanwhile
+            </Link>
+          )}
+          <button type="button" onClick={() => setState("idle")} className="font-medium text-emerald-900 underline">
+            Send another request
+          </button>
+        </div>
       </div>
     );
   }

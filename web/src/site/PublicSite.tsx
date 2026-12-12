@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, NavLink, Outlet, Route, Routes, useLocation, useParams } from "react-router-dom";
+import { Link, NavLink, Outlet, Route, Routes, useLocation, useNavigate, useParams } from "react-router-dom";
 import { ADMIN_BASE, isLegacyStaffPath } from "@/base";
 import { SITE, telHref } from "./config";
 import { BODY_TYPES, MODELS, modelBySlug, type BodyType } from "./models";
@@ -56,6 +56,10 @@ const NAV = [
 function Layout() {
   const { pathname, hash } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
+  const onPricePage = pathname === "/price" || pathname.endsWith("/price");
+  // On a car's page the price button goes straight to that car's price.
+  const carSlug = /^\/cars\/([^/]+)/.exec(pathname)?.[1];
+  const priceHref = carSlug && modelBySlug(carSlug) ? `/cars/${carSlug}/price` : "/price";
 
   useEffect(() => {
     setMenuOpen(false);
@@ -125,7 +129,7 @@ function Layout() {
         )}
       </header>
 
-      <main className="flex-1">
+      <main className={`flex-1 ${onPricePage ? "" : "pb-16 lg:pb-0"}`}>
         <Outlet />
       </main>
 
@@ -136,14 +140,65 @@ function Layout() {
           href={`https://wa.me/${SITE.whatsapp}`}
           target="_blank"
           rel="noreferrer"
-          className="fixed bottom-5 right-5 z-30 rounded-full bg-emerald-500 px-4 py-3 text-sm font-semibold text-white shadow-lg hover:bg-emerald-600"
+          className="fixed bottom-5 right-5 z-30 hidden rounded-full bg-emerald-500 px-4 py-3 text-sm font-semibold text-white shadow-lg hover:bg-emerald-600 lg:block"
         >
           WhatsApp us
         </a>
       )}
+
+      {/* Phones: the three things a visitor comes for, always in thumb reach. The price page has its own bar. */}
+      {!onPricePage && (
+        <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t border-slate-200 bg-white/95 backdrop-blur lg:hidden" aria-label="Quick actions">
+          {SITE.salesPhone ? (
+            <a href={telHref(SITE.salesPhone)} className="flex flex-col items-center py-2.5 text-xs font-semibold text-slate-700">
+              <PhoneIcon />
+              Call
+            </a>
+          ) : (
+            <Link to="/contact" className="flex flex-col items-center py-2.5 text-xs font-semibold text-slate-700"><PhoneIcon />Contact</Link>
+          )}
+          {SITE.whatsapp ? (
+            <a href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noreferrer" className="flex flex-col items-center py-2.5 text-xs font-semibold text-emerald-700">
+              <ChatIcon />
+              WhatsApp
+            </a>
+          ) : (
+            <Link to="/test-drive" className="flex flex-col items-center py-2.5 text-xs font-semibold text-slate-700"><WheelIcon />Test drive</Link>
+          )}
+          <Link to={priceHref} className="m-1.5 flex flex-col items-center justify-center rounded-lg bg-red-600 text-xs font-semibold text-white">
+            <TagIcon />
+            On-road price
+          </Link>
+        </nav>
+      )}
     </div>
   );
 }
+
+const ico = "mb-0.5 h-5 w-5";
+const PhoneIcon = () => (
+  <svg viewBox="0 0 24 24" className={ico} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M5 4h3.5l1.5 4-2 1.5a11 11 0 0 0 6.5 6.5L16 14l4 1.5V19a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z" />
+  </svg>
+);
+const ChatIcon = () => (
+  <svg viewBox="0 0 24 24" className={ico} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z" />
+  </svg>
+);
+const WheelIcon = () => (
+  <svg viewBox="0 0 24 24" className={ico} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="8.5" />
+    <circle cx="12" cy="12" r="2" />
+    <path d="M12 14v6.5M10.2 11 3.8 9.6M13.8 11l6.4-1.4" />
+  </svg>
+);
+const TagIcon = () => (
+  <svg viewBox="0 0 24 24" className={ico} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M4 12.5V5a1 1 0 0 1 1-1h7.5L21 12.5 12.5 21z" />
+    <circle cx="8.5" cy="8.5" r="1.5" />
+  </svg>
+);
 
 function Footer() {
   const outlets = useOutlets();
@@ -216,24 +271,33 @@ const QUICK = [
 function Home() {
   useTitle();
   const hero = modelBySlug("innova-hycross")!;
+  const outlets = useOutlets();
+  const [type, setType] = useState<"all" | BodyType | "green">("all");
+  const shown = MODELS.filter((m) => (type === "all" ? !m.luxury : type === "green" ? m.fuels.some((f) => f === "Strong Hybrid" || f === "Electric") : m.body === type));
+  const types: { id: typeof type; label: string }[] = [
+    { id: "all", label: "All" },
+    { id: "SUV", label: "SUV" },
+    { id: "MPV", label: "MPV" },
+    { id: "Hatchback", label: "Hatchback" },
+    { id: "green", label: "Hybrid & electric" },
+  ];
   return (
     <>
       <div className="relative overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-red-950 text-white">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:py-24">
+        <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 pb-10 pt-8 sm:px-6 lg:grid-cols-2 lg:gap-10 lg:py-20">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-widest text-red-400">{SITE.tagline}</p>
-            <h1 className="mt-3 text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">
-              Drive home your Toyota with {SITE.brand}
-            </h1>
-            <p className="mt-4 max-w-xl text-lg text-slate-300">
-              Every Toyota, from Glanza to Land Cruiser. Test drives, on-road quotes, finance, exchange and service, near you.
+            <p className="text-xs font-semibold uppercase tracking-widest text-red-400 sm:text-sm">{SITE.tagline}</p>
+            <h1 className="mt-3 text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">Drive home your Toyota with {SITE.brand}</h1>
+            <p className="mt-3 max-w-xl text-base text-slate-300 sm:text-lg">
+              The full on-road price of any Toyota in a minute, with today&apos;s offers. Book online, or come in for a test drive.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link to="/cars" className="rounded-lg bg-red-600 px-6 py-3 text-sm font-semibold text-white hover:bg-red-700">Explore cars</Link>
-              <Link to="/test-drive" className="rounded-lg border border-white/30 px-6 py-3 text-sm font-semibold text-white hover:bg-white/10">Book a test drive</Link>
+            <PriceCheck />
+            <div className="mt-4 hidden flex-wrap gap-3 sm:flex">
+              <Link to="/test-drive" className="rounded-lg border border-white/30 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/10">Book a test drive</Link>
+              <Link to="/cars" className="rounded-lg border border-white/30 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/10">Explore cars</Link>
             </div>
           </div>
-          <div className="relative">
+          <div className="relative hidden lg:block">
             <div className="absolute inset-x-6 bottom-6 h-24 rounded-full bg-red-600/30 blur-3xl" />
             <div className="relative mx-auto max-w-xl overflow-hidden rounded-2xl bg-white p-4 shadow-2xl">
               <CarPhoto slug={hero.slug} body={hero.body} alt={hero.name} className="aspect-[16/9] w-full" artClassName="mx-auto w-full max-w-lg text-slate-700" />
@@ -241,24 +305,51 @@ function Home() {
             <p className="relative mt-2 text-center text-sm text-slate-400">{hero.name}: {hero.tagline}</p>
           </div>
         </div>
+        <div className="border-t border-white/10 bg-black/20">
+          <ul className="mx-auto grid max-w-6xl grid-cols-2 gap-x-4 gap-y-2 px-4 py-3 text-xs text-slate-300 sm:grid-cols-4 sm:px-6 sm:text-sm">
+            <li>✓ Authorised Toyota dealer</li>
+            <li>✓ {outlets.length > 1 ? `${outlets.length} showrooms` : "Showroom"} in Rajasthan</li>
+            <li>✓ Price with today&apos;s offers</li>
+            <li>✓ Book online from ₹5,100</li>
+          </ul>
+        </div>
       </div>
 
-      <div className="relative z-10 mx-auto -mt-8 max-w-6xl px-4 sm:px-6">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mx-auto max-w-6xl px-4 pt-6 sm:px-6">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {QUICK.map((q) => (
-            <Link key={q.to} to={q.to} className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-red-200 hover:shadow-md">
-              <p className="font-semibold text-slate-900">{q.title}</p>
-              <p className="mt-1 text-sm text-slate-500">{q.note}</p>
+            <Link key={q.to} to={q.to} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-red-200 hover:shadow-md sm:p-5">
+              <p className="text-sm font-semibold text-slate-900 sm:text-base">{q.title}</p>
+              <p className="mt-1 text-xs text-slate-500 sm:text-sm">{q.note}</p>
             </Link>
           ))}
         </div>
       </div>
 
-      <Section title="Find your Toyota" note="Hatchbacks, SUVs, MPVs, hybrids and electric. Tap a model for details and an on-road quote.">
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {MODELS.filter((m) => !m.luxury).slice(0, 6).map((m) => <ModelCard key={m.slug} m={m} />)}
+      <Section title="Find your Toyota" note="Tap a model for photos in every colour, brochures and the on-road price.">
+        <div className="-mx-4 mb-5 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0" role="tablist">
+          {types.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              aria-selected={type === t.id}
+              onClick={() => setType(t.id)}
+              className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium ${type === t.id ? "bg-slate-900 text-white" : "border border-slate-300 text-slate-700 hover:border-slate-400"}`}
+            >
+              {t.label}
+            </button>
+          ))}
         </div>
-        <div className="mt-8 text-center">
+        {/* A swipeable row on phones, a grid from tablets up. */}
+        <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-3">
+          {shown.map((m) => (
+            <div key={m.slug} className="w-[82%] shrink-0 snap-start sm:w-auto">
+              <ModelCard m={m} />
+            </div>
+          ))}
+        </div>
+        <div className="mt-6 text-center">
           <Link to="/cars" className="inline-block rounded-lg border border-slate-300 px-6 py-3 text-sm font-semibold text-slate-800 hover:border-red-300 hover:text-red-600">
             See all {MODELS.length} models
           </Link>
@@ -266,36 +357,63 @@ function Home() {
       </Section>
 
       <Section tone="grey" title={`Why ${SITE.brand}`}>
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-3 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
           {[
             ["Every Toyota, one dealer", "The full range in stock or on order, with transparent on-road prices."],
             ["Finance made easy", "Loans from leading banks, quick approval and help with paperwork."],
             ["Certified service", "Toyota-trained technicians, genuine parts and quick turnaround."],
             ["Fair exchange", "An honest valuation of your old car, any brand, set against your new Toyota."],
           ].map(([t, n]) => (
-            <div key={t} className="rounded-xl bg-white p-6 shadow-sm">
-              <div className="mb-3 h-1 w-10 rounded bg-red-600" />
+            <div key={t} className="rounded-xl bg-white p-4 shadow-sm sm:p-6">
+              <div className="mb-2 h-1 w-10 rounded bg-red-600 sm:mb-3" />
               <p className="font-semibold text-slate-900">{t}</p>
-              <p className="mt-2 text-sm text-slate-600">{n}</p>
+              <p className="mt-1 text-sm text-slate-600 sm:mt-2">{n}</p>
             </div>
           ))}
         </div>
       </Section>
 
-      <Section title="Hybrid and electric" note="Toyota self-charging hybrids never need plugging in, and the Urban Cruiser Ebella is fully electric.">
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {MODELS.filter((m) => m.fuels.some((f) => f === "Strong Hybrid" || f === "Electric")).slice(0, 4).map((m) => <ModelCard key={m.slug} m={m} />)}
-        </div>
-      </Section>
+      <OutletsSection />
 
-      <OutletsSection tone="grey" />
-
-      <Section id="enquire" title="Talk to us" note="Leave your number and we will call you with prices, offers and availability.">
+      <Section id="enquire" tone="grey" title="Talk to us" note="Leave your number and we will call you with prices, offers and availability.">
         <div className="max-w-3xl">
           <LeadForm kind="enquiry" submitLabel="Request a call" showMessage compact />
         </div>
       </Section>
     </>
+  );
+}
+
+// Pick a model, go straight to its price: the one thing most visitors come for.
+function PriceCheck() {
+  const navigate = useNavigate();
+  const [slug, setSlug] = useState("");
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (slug) navigate(`/cars/${slug}/price`);
+      }}
+      className="mt-6 rounded-2xl bg-white p-4 text-slate-900 shadow-xl sm:p-5"
+    >
+      <label htmlFor="price-model" className="text-sm font-semibold">
+        On-road price in a minute
+      </label>
+      <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+        <select id="price-model" value={slug} onChange={(e) => setSlug(e.target.value)} className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-3 text-base focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-100">
+          <option value="">Choose your Toyota</option>
+          {MODELS.map((m) => (
+            <option key={m.slug} value={m.slug}>
+              {m.name}
+            </option>
+          ))}
+        </select>
+        <button type="submit" disabled={!slug} className="rounded-lg bg-red-600 px-5 py-3 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50">
+          See the price
+        </button>
+      </div>
+      <p className="mt-2 text-xs text-slate-500">Every variant and colour, with registration, insurance and offers. No OTP.</p>
+    </form>
   );
 }
 
@@ -343,11 +461,11 @@ function CarDetail() {
   return (
     <>
       <div className="bg-gradient-to-b from-slate-100 to-white">
-        <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-12 sm:px-6 lg:grid-cols-2">
+        <div className="mx-auto grid max-w-6xl items-center gap-6 px-4 py-6 sm:px-6 lg:grid-cols-2 lg:gap-8 lg:py-12">
           <div>
             <Link to="/cars" className="text-sm text-slate-500 hover:text-red-600">← All cars</Link>
-            <h1 className="mt-3 text-4xl font-extrabold tracking-tight text-slate-900">{m.name}</h1>
-            <p className="mt-3 text-lg text-slate-600">{m.tagline}</p>
+            <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">{m.name}</h1>
+            <p className="mt-2 text-base text-slate-600 sm:text-lg">{m.tagline}</p>
             <dl className="mt-6 grid grid-cols-3 gap-4 text-sm">
               <div><dt className="text-slate-500">Body</dt><dd className="font-semibold">{m.body}</dd></div>
               <div><dt className="text-slate-500">Fuel</dt><dd className="font-semibold">{m.fuels.join(", ")}</dd></div>
@@ -360,15 +478,18 @@ function CarDetail() {
               </Link>
             </div>
           </div>
-          <ColourGallery slug={m.slug} body={m.body} name={m.name} />
+          <div className="order-first lg:order-none">
+            <ColourGallery slug={m.slug} body={m.body} name={m.name} />
+          </div>
         </div>
       </div>
       <Brochures slug={m.slug} name={m.name} />
       <Section title="Highlights">
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="grid gap-2 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
           {m.highlights.map((h) => (
-            <li key={h} className="rounded-xl border border-slate-200 p-5">
-              <div className="mb-3 h-1 w-8 rounded bg-red-600" />
+            <li key={h} className="flex items-start gap-3 rounded-xl border border-slate-200 p-4 sm:block sm:p-5">
+              <span className="mt-0.5 text-red-600 sm:hidden">✓</span>
+              <div className="mb-3 hidden h-1 w-8 rounded bg-red-600 sm:block" />
               <p className="font-medium text-slate-800">{h}</p>
             </li>
           ))}
@@ -462,11 +583,16 @@ function CarPrice() {
   if (!m) return <NotFound />;
   return (
     <>
-      <PageHero title={`${m.name} on-road price`} note="Ex-showroom, registration, insurance and today's offers, worked out for you. Book online in a few minutes." />
-      <Section>
-        <Link to={`/cars/${m.slug}`} className="mb-6 inline-block text-sm text-slate-500 hover:text-red-600">← About the {m.name}</Link>
+      <div className="border-b border-slate-200 bg-slate-50">
+        <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-6">
+          <Link to={`/cars/${m.slug}`} className="text-sm text-slate-500 hover:text-red-600">← {m.name}</Link>
+          <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">{m.name} on-road price</h1>
+          <p className="mt-1 text-sm text-slate-600">Ex-showroom, registration, insurance and today&apos;s offers, worked out for you. Book online in a few minutes.</p>
+        </div>
+      </div>
+      <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
         <PricePage m={m} />
-      </Section>
+      </div>
     </>
   );
 }

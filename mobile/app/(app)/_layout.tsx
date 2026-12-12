@@ -30,7 +30,8 @@ export default function AppLayout() {
 
   return (
     <Stack screenOptions={{ headerShown: true, headerBackTitle: "Back" }}>
-      <Stack.Screen name="index" options={{ title: "Rajesh Toyota" }} />
+      <Stack.Screen name="(tabs)" options={{ headerShown: false, title: "Back" }} />
+      <Stack.Screen name="customers/[id]" options={{ title: "Customer" }} />
       <Stack.Screen name="enquiries/index" options={{ title: "My Enquiries" }} />
       <Stack.Screen name="enquiries/new" options={{ title: "New Enquiry" }} />
       <Stack.Screen name="quotes/index" options={{ title: "My Quotes" }} />
@@ -57,7 +58,6 @@ export default function AppLayout() {
       <Stack.Screen name="stock/search" options={{ title: "Search" }} />
       <Stack.Screen name="stock/yard" options={{ title: "Yard" }} />
       <Stack.Screen name="stock/vehicle/[id]" options={{ title: "Car" }} />
-      <Stack.Screen name="profile" options={{ title: "Profile" }} />
     </Stack>
   );
 }

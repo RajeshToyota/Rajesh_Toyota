@@ -3,9 +3,10 @@ import { FlatList, Pressable, RefreshControl, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Link } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
-import { rpc, rpcRows } from "@/lib/rpc";
-import { CHANNELS, OUTCOMES, TEMPS, label } from "@/lib/crm-options";
-import { Button, Card, Choice, Chip, ContactLinks, Empty, ErrorText, Field, Loading, Tabs, WhenPicker, fmtDateTime, useAction } from "@/components/ui";
+import { rpcRows } from "@/lib/rpc";
+import { OUTCOMES, TEMPS, label } from "@/lib/crm-options";
+import { Button, Card, Chip, ContactLinks, Empty, ErrorText, Loading, Tabs, fmtDateTime } from "@/components/ui";
+import { LogContact } from "@/components/log-contact";
 
 type Row = {
   enquiry_id: string;
@@ -22,7 +23,6 @@ type Row = {
   last_note: string | null;
   followups: number;
 };
-type History = { id: string; created_at: string; employee: string; channel: string; outcome: string; note: string | null };
 
 const tempTone = (t: string) => (t === "HOT" ? "red" : t === "WRM" ? "amber" : "blue");
 
@@ -87,8 +87,9 @@ export default function FollowupsScreen() {
                 </Link>
               </View>
               {open === r.enquiry_id && (
-                <LogForm
-                  row={r}
+                <LogContact
+                  enquiryId={r.enquiry_id}
+                  temperature={r.temperature}
                   onSaved={() => {
                     setOpen(null);
                     q.refetch();
@@ -100,60 +101,5 @@ export default function FollowupsScreen() {
         }}
       />
     </SafeAreaView>
-  );
-}
-
-function LogForm({ row, onSaved }: { row: Row; onSaved: () => void }) {
-  const tomorrow = new Date(`${new Date(Date.now() + 5.5 * 3_600_000 + 86_400_000).toISOString().slice(0, 10)}T11:00:00+05:30`).toISOString();
-  const [channel, setChannel] = useState<string | null>("call");
-  const [outcome, setOutcome] = useState<string | null>(null);
-  const [temperature, setTemperature] = useState<string | null>(row.temperature);
-  const [next, setNext] = useState<string | null>(tomorrow);
-  const [note, setNote] = useState("");
-  const { busy, run } = useAction();
-  const history = useQuery({
-    queryKey: ["followup-history", row.enquiry_id],
-    queryFn: () => rpcRows<History>("enquiry_followup_history", { p_enquiry_id: row.enquiry_id }),
-  });
-
-  return (
-    <View className="mt-3 gap-3 border-t border-slate-100 pt-3">
-      <Choice label="How" options={CHANNELS} value={channel} onChange={setChannel} required />
-      <Choice label="Outcome" options={OUTCOMES} value={outcome} onChange={setOutcome} required />
-      <Choice label="Temperature" options={TEMPS} value={temperature} onChange={setTemperature} />
-      {outcome !== "not_interested" && <WhenPicker label="Next follow-up" value={next} onChange={setNext} />}
-      <Field label="What was said" value={note} onChangeText={setNote} multiline />
-      <Button
-        label="Save"
-        busy={busy === "save"}
-        disabled={!channel || !outcome}
-        onPress={() =>
-          run(
-            "save",
-            () =>
-              rpc("log_followup", {
-                p_enquiry_id: row.enquiry_id,
-                p_channel: channel,
-                p_outcome: outcome,
-                p_note: note.trim() || null,
-                p_next_at: outcome === "not_interested" ? null : next,
-                p_temperature: temperature ?? row.temperature,
-              }),
-            onSaved,
-          )
-        }
-      />
-      {(history.data ?? []).length > 0 && (
-        <View className="gap-1">
-          <Text className="text-xs font-medium text-slate-500">History</Text>
-          {history.data!.map((h) => (
-            <Text key={h.id} className="text-xs text-slate-600">
-              {fmtDateTime(h.created_at)} · {h.employee} · {label(CHANNELS, h.channel)} · {label(OUTCOMES, h.outcome)}
-              {h.note ? ` · ${h.note}` : ""}
-            </Text>
-          ))}
-        </View>
-      )}
-    </View>
   );
 }

@@ -41,10 +41,12 @@ npm install && npm run dev
 
 ## Staff mobile app (`mobile/`) on Expo Go
 
-Expo SDK 57, expo-router, NativeWind. Staff sign in with their CRM login. Home is grouped like the web
-menu: Today (Follow-ups, Tasks, Test Drives, Reception, Website Leads), Sell (enquiries, quotations with
-PDF / WhatsApp to the customer, bookings, approvals), Stock (Free Stock, Search, Yard) and Delivery
-(deliveries, PDI). The newer screens show only to staff with that module's right (`my_rights`, the same
+Expo SDK 57, expo-router, NativeWind. Staff sign in with their CRM login. A bottom tab bar
+(`app/(app)/(tabs)/`): **Today** (my day: overdue and due calls with Call / WhatsApp / Log, today's test
+drives, tasks, walk-ins waiting for me, new website requests), **Customers** (search and stage filter, each
+opens `customers/[id]` with the timeline, follow-up cadence, inline log and Quote / Book), **Sell**
+(approvals waiting, new enquiry / quote / booking, quotes and bookings in progress), **Stock** (one search
+box, free stock, yard) and **Me** (incentive this month, pipeline, links, sign out). The newer screens show only to staff with that module's right (`my_rights`, the same
 keys as the web menu), and call the same database functions as the web page they mirror.
 
 ```

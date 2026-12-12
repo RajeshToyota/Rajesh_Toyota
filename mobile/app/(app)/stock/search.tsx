@@ -35,7 +35,7 @@ export default function SearchScreen() {
   function open(h: Hit) {
     if (h.kind === "vehicle") router.push({ pathname: "/(app)/stock/vehicle/[id]", params: { id: h.id } });
     else if (h.kind === "booking") router.push({ pathname: "/(app)/bookings/[id]", params: { id: h.id } });
-    else router.push("/(app)/enquiries");
+    else router.push({ pathname: "/(app)/customers/[id]", params: { id: h.id } });
   }
 
   return (
