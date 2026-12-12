@@ -67,9 +67,6 @@ export const phaseRoutes: { path: string; module?: string; Component: ComponentT
   // Phase 21: stock extras
   { path: "/stock/price-diff", module: "price_diff", Component: lazy(() => import("@/pages/stockx/PriceDiff")) },
   { path: "/stock/control", module: "stock_control", Component: lazy(() => import("@/pages/stockx/StockControl")) },
-  { path: "/stock/transfers", module: "stock_transfers", Component: lazy(() => import("@/pages/stockx/Transfers")) },
-  { path: "/stock/yard", module: "vehicle_location", Component: lazy(() => import("@/pages/stockx/Yard")) },
-  { path: "/stock/other-dealers", module: "other_dealers", Component: lazy(() => import("@/pages/stockx/OtherDealers")) },
   { path: "/search", module: "search_console", Component: lazy(() => import("@/pages/stockx/Search")) },
 
   // Phase 22: exchange and used cars
@@ -94,9 +91,6 @@ export const phaseRoutes: { path: string; module?: string; Component: ComponentT
   { path: "/booking-docs", module: "booking_docs", Component: lazy(() => import("@/pages/bookings/BookingDocs")) },
 
   // Phase 27: stock, yard and Form 22
-  { path: "/stock/dealer-transfers", module: "dealer_transfers", Component: lazy(() => import("@/pages/stockx/DealerTransfers")) },
-  { path: "/stock/monitor", module: "stock_monitor", Component: lazy(() => import("@/pages/stockx/Monitor")) },
-  { path: "/stock/planning", module: "stock_planning", Component: lazy(() => import("@/pages/stockx/Planning")) },
 
   // Phase 28: pool extras
   { path: "/stock/pool/next-in-line", module: "stock_pool_extras", Component: lazy(() => import("@/pages/stockx/PoolExtras")) },

@@ -109,12 +109,11 @@ const WORKSPACES: WorkspaceDef[] = [
       {
         title: "Yard & planning",
         entries: [
-          e("vehicle_location", "Yard & Location", "/stock/yard"),
-          e("stock_transfers", "Branch Transfers", "/stock/transfers"),
-          e("dealer_transfers", "Dealer Transfers", "/stock/dealer-transfers"),
-          e("other_dealers", "Other Dealers", "/stock/other-dealers"),
-          e("stock_monitor", "Chassis Monitor", "/stock/monitor"),
-          e("stock_planning", "Stock Planning", "/stock/planning"),
+          e("vehicle_location", "Yard", "/yard/map"),
+          e("stock_transfers", "Transfers", "/yard/transfers"),
+          e("stock_planning", "Ordering", "/yard/ordering"),
+          e("stock_monitor", "Stock exceptions", "/yard/exceptions"),
+          e("other_dealers", "Other dealers", "/yard/other-dealers"),
         ],
       },
     ],

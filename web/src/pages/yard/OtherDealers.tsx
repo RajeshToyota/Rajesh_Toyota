@@ -3,7 +3,7 @@ import { supabase } from "@/lib/supabase/client";
 import { must, useQuery } from "@/lib/query";
 import { useRightGate } from "@/lib/rbac";
 import { parseCsv } from "@/lib/csv";
-import { Card, Chip, EmptyRow, ErrorBox, Loaded, PageHeader, RunButton, Table, Td, fmtDate, inputCls, rpc, rpcRows } from "@/ui";
+import { Card, Chip, EmptyRow, ErrorBox, Loaded, RunButton, Table, Td, fmtDate, inputCls, rpc, rpcRows } from "@/ui";
 
 type Match = {
   booking_id: string;
@@ -49,7 +49,7 @@ export default function OtherDealers() {
   const wide = useQuery(() => rpcRows<Wide>("vna_other_dealer_matches_wide", { p_outlet_id: null }), []);
   return (
     <div>
-      <PageHeader title="Other Dealers' Stock" note="Cars other Toyota dealers can transfer, matched to our customers waiting beyond free stock (VNA)." />
+      <p className="mb-3 text-sm text-slate-600">Cars other Toyota dealers can transfer, matched to our customers waiting beyond free stock (VNA). Ask for one under Transfers.</p>
       <Card title="Close matches" note="Same model: the exact car, the same suffix in another colour, or a nearby suffix — to offer the customer.">
         <Loaded q={wide}>
           {(rows) => (

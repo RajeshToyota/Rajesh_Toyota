@@ -143,6 +143,21 @@ export const tabbedScreens: TabbedScreen[] = [
       screen("closed", "Cancelled", "cancelled_customers", lazy(() => import("@/pages/bookings/hold-cancel/Queues").then((m) => ({ default: m.ClosedTab })))),
     ],
   },
+  // Yard & stock (docs/ui-briefs/13): where every car is, transfers, what to order, and the exceptions.
+  {
+    path: "/yard",
+    module: "vehicle_location",
+    title: "Yard & stock",
+    note: "Where every car physically is, moving cars between branches and dealers, what to order from TKM, and what needs fixing.",
+    tabs: [
+      screen("map", "Yard", "vehicle_location", lazy(() => import("@/pages/yard/YardMap"))),
+      screen("transit", "Transit", "vehicle_location", lazy(() => import("@/pages/yard/Transit"))),
+      screen("transfers", "Transfers", "stock_transfers", lazy(() => import("@/pages/yard/Transfers"))),
+      screen("ordering", "Ordering", "stock_planning", lazy(() => import("@/pages/yard/Ordering"))),
+      screen("exceptions", "Exceptions", "stock_monitor", lazy(() => import("@/pages/yard/Exceptions"))),
+      screen("other-dealers", "Other dealers", "other_dealers", lazy(() => import("@/pages/yard/OtherDealers"))),
+    ],
+  },
   // Exchange (docs/ui-briefs/12): one board from the request to the sale; outside cars and the
   // quotes / bookings still to send for evaluation.
   {
@@ -176,6 +191,13 @@ export function masterTabFor(slug: string): { href: string; modules: string[] } 
 // Old addresses of screens that are now a tab: they only redirect, so bookmarks and old links work.
 // (Old ?tab= links on a tabbed screen are redirected by the screen itself.)
 export const movedScreens: Record<string, string> = {
+  // Brief 13: the yard and stock-planning screens are tabs of /yard.
+  "/stock/yard": "/yard/map",
+  "/stock/transfers": "/yard/transfers",
+  "/stock/dealer-transfers": "/yard/transfers",
+  "/stock/monitor": "/yard/exceptions",
+  "/stock/planning": "/yard/ordering",
+  "/stock/other-dealers": "/yard/other-dealers",
   "/stock/billing": "/ops-billing/desk/billing",
   // Brief 09: the old desk screens are tabs of one desk page now.
   "/ops-billing/crm-billing": "/ops-billing/desk/billing",
