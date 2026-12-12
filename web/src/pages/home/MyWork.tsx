@@ -149,7 +149,7 @@ const QUEUES: Queue[] = [
     section: "Deals",
     title: "Cancellations to approve",
     hint: "Asked by the consultant, waiting for the Outlet Head",
-    href: "/cancellations",
+    href: "/hold-cancel/requests",
     module: "cancellations",
     count: async (c) => ({ n: await sumSnap(c, "cancel_requested") }),
   },
@@ -158,7 +158,7 @@ const QUEUES: Queue[] = [
     section: "Deals",
     title: "Refunds to pay",
     hint: "Due within 7 working days of cancellation",
-    href: "/refunds",
+    href: "/hold-cancel/refunds",
     module: "refunds",
     urgentLabel: "late",
     count: async (c) => {
@@ -174,7 +174,7 @@ const QUEUES: Queue[] = [
     section: "Deals",
     title: "Bookings on hold",
     hint: "Win them back: matching free cars are listed",
-    href: "/hold-customers",
+    href: "/hold-cancel/hold",
     module: "hold_customers",
     count: async (c) => ({ n: await sumSnap(c, "on_hold") }),
   },
@@ -443,7 +443,7 @@ function OpenNow({ snapshot }: { snapshot: () => Promise<Snapshot[]> }) {
     { label: "Car allotted", key: "allotted", href: "/stock/allotted" },
     { label: "With Accounts", key: "with_accounts", href: "/ops-billing/desk/billing" },
     { label: "Billed, not delivered", key: "billed_not_delivered", href: "/ops-billing" },
-    { label: "On hold", key: "on_hold", href: "/hold-customers" },
+    { label: "On hold", key: "on_hold", href: "/hold-cancel/hold" },
   ];
   return (
     <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">

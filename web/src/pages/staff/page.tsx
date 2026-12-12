@@ -91,10 +91,10 @@ export default async function DashboardHome({ searchParams }: { searchParams: Pr
     },
     { show: outstandingRows.length > 0, text: `${outstandingRows.length} allotted cars with ${inr(outstandingSum)} still to collect`, href: "/ops-billing/receipts/clearance" },
     { show: (chequesPending.count ?? 0) > 0, text: `${chequesPending.count} cheques / DDs waiting for clearance`, href: "/ops-billing/receipts/clearance" },
-    { show: (refundsOverdue.count ?? 0) > 0, text: `${refundsOverdue.count} refunds past their 7-working-day due date`, href: "/cancellations" },
+    { show: (refundsOverdue.count ?? 0) > 0, text: `${refundsOverdue.count} refunds past their 7-working-day due date`, href: "/hold-cancel/refunds" },
     { show: oldCars > 0, text: `${oldCars} cars in stock for more than 90 days`, href: "/reports/stock-ageing" },
     { show: (financeOpen.count ?? 0) > 0, text: `${financeOpen.count} finance cases in progress`, href: "/finance/pipeline" },
-    { show: open.cancel_requested > 0, text: `${open.cancel_requested} cancellations waiting for the Outlet Head`, href: "/cancellations" },
+    { show: open.cancel_requested > 0, text: `${open.cancel_requested} cancellations waiting for the Outlet Head`, href: "/hold-cancel/requests" },
     { show: open.quotes_awaiting_approval > 0, text: `${open.quotes_awaiting_approval} quotes waiting for approval`, href: "/reports/approvals" },
   ].filter((a) => a.show);
 
@@ -144,8 +144,8 @@ export default async function DashboardHome({ searchParams }: { searchParams: Pr
               { label: "Car allotted", value: open.allotted, href: "/stock/allotted" },
               { label: "With Accounts to bill", value: open.with_accounts, href: "/ops-billing/desk/billing" },
               { label: "Billed, not delivered", value: open.billed_not_delivered, href: "/reports/bookings" },
-              { label: "On hold", value: open.on_hold, href: "/cancellations" },
-              { label: "Cancellation asked", value: open.cancel_requested, href: "/cancellations" },
+              { label: "On hold", value: open.on_hold, href: "/hold-cancel/hold" },
+              { label: "Cancellation asked", value: open.cancel_requested, href: "/hold-cancel/requests" },
             ]}
           />
         </Panel>

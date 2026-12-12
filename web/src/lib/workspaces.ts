@@ -66,10 +66,10 @@ const WORKSPACES: WorkspaceDef[] = [
       {
         title: "Hold & cancel",
         entries: [
-          e("hold_customers", "Hold Customers", "/hold-customers"),
-          e("cancellations", "Cancellation Approvals", "/cancellations"),
-          e("cancelled_customers", "Cancelled Customers", "/cancelled-customers"),
-          e("refunds", "Refunds", "/refunds"),
+          e("hold_customers", "!On hold", "/hold-cancel/hold"),
+          e("cancellations", "!Cancellation requests", "/hold-cancel/requests"),
+          e("refunds", "!Refunds to pay", "/hold-cancel/refunds"),
+          e("cancelled_customers", "!Cancelled", "/hold-cancel/closed"),
         ],
       },
     ],

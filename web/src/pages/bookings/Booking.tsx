@@ -16,7 +16,7 @@ import { DocketDetails } from "./DocketDetails";
 const PaymentsTab = lazy(() => import("@/pages/ops/receipts").then((m) => ({ default: m.BookingPayments })));
 const InsuranceRtoTab = ported(() => import("@/pages/staff/reports/bookings/[id]/insurance-rto/page"));
 const ReadinessCard = lazy(() => import("@/pages/ops/readiness").then((m) => ({ default: m.ReadinessCard })));
-const HoldCancelTab = ported(() => import("@/pages/staff/reports/bookings/[id]/hold-cancel/page"));
+const HoldCancelSheet = lazy(() => import("./hold-cancel/Sheet"));
 
 type Page = {
   booking: {
@@ -167,6 +167,7 @@ function Header({ d, reload }: { d: Page; reload: () => void }) {
   const cur = d.steps.find((s) => s.is_current);
   const outstanding = Number(d.account?.outstanding ?? 0);
   const paid = Number(d.account?.cleared ?? 0) || Number(b.received_amount ?? 0);
+  const [sheet, setSheet] = useState(false);
   return (
     <div className="rounded-lg border border-slate-200 bg-white">
       <div className="flex flex-wrap items-start justify-between gap-3 px-4 pt-4">
@@ -206,6 +207,7 @@ function Header({ d, reload }: { d: Page; reload: () => void }) {
             )}
           </p>
         </div>
+        <div className="flex flex-col items-end gap-2">
         {cur && (
           <div className={`rounded-md px-3 py-2 text-sm ${cur.overdue ? "bg-red-50 text-red-800" : "bg-amber-50 text-amber-900"}`}>
             <p className="font-semibold">
@@ -218,7 +220,24 @@ function Header({ d, reload }: { d: Page; reload: () => void }) {
             </p>
           </div>
         )}
+          {b.status !== "delivered" && (
+            <button
+              type="button"
+              onClick={() => setSheet(true)}
+              className={`rounded-md border px-3 py-1.5 text-sm font-medium ${
+                d.hold ? "border-amber-300 bg-amber-50 text-amber-900" : d.cancellation?.status === "pending" ? "border-red-300 bg-red-50 text-red-800" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+              }`}
+            >
+              {b.status === "cancelled" ? "Cancellation & refunds" : d.hold ? "On hold: resume or win back" : d.cancellation?.status === "pending" ? "Cancellation waiting" : "Hold / cancel"}
+            </button>
+          )}
+        </div>
       </div>
+      {sheet && (
+        <Suspense fallback={null}>
+          <HoldCancelSheet bookingId={b.id} onClose={() => setSheet(false)} onChanged={reload} />
+        </Suspense>
+      )}
       {d.hold && (
         <p className="mx-4 mt-3 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
           On hold since {fmtDate(d.hold.since)}
@@ -623,7 +642,6 @@ function DeliveryPane({ d }: { d: Page }) {
       <Suspense fallback={null}>
         <ReadinessCard bookingId={d.booking.id} action />
       </Suspense>
-      <HoldCancelTab />
     </div>
   );
 }

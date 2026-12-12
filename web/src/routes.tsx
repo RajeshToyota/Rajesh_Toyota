@@ -90,9 +90,6 @@ export const phaseRoutes: { path: string; module?: string; Component: ComponentT
 
   // Phase 26: booking documents, cancelled customers, refunds, hold
   { path: "/booking-docs", module: "booking_docs", Component: lazy(() => import("@/pages/bookings/BookingDocs")) },
-  { path: "/cancelled-customers", module: "cancelled_customers", Component: lazy(() => import("@/pages/bookings/CancelledCustomers")) },
-  { path: "/refunds", module: "refunds", Component: lazy(() => import("@/pages/bookings/Refunds")) },
-  { path: "/hold-customers", module: "hold_customers", Component: lazy(() => import("@/pages/bookings/HoldCustomers")) },
 
   // Phase 27: stock, yard and Form 22
   { path: "/stock/dealer-transfers", module: "dealer_transfers", Component: lazy(() => import("@/pages/stockx/DealerTransfers")) },

@@ -9,11 +9,3 @@ export const CANCEL_REASONS = [
 ];
 
 export const cancelReasonLabel = (id: string) => CANCEL_REASONS.find((r) => r.id === id)?.name ?? id;
-
-export const EVENT_LABELS: Record<string, string> = {
-  hold: "Put on hold",
-  resume: "Resumed",
-  cancel_requested: "Cancellation requested",
-  cancel_approved: "Cancellation approved",
-  cancel_rejected: "Cancellation rejected",
-};

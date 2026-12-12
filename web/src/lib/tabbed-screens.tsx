@@ -130,6 +130,19 @@ export const tabbedScreens: TabbedScreen[] = [
       screen("clearance", "Clearance & dues", "payments", lazy(() => import("@/pages/ops/receipts").then((m) => ({ default: m.ClearancePage })))),
     ],
   },
+  // Hold & cancel (docs/ui-briefs/11): every queue of a paused or cancelled booking, each behind its own module.
+  {
+    path: "/hold-cancel",
+    module: "hold_customers",
+    title: "Hold & cancel",
+    note: "Pausing or cancelling a booking, from the request to the refund. Hold or cancel a booking from its page.",
+    tabs: [
+      screen("hold", "On hold", "hold_customers", lazy(() => import("@/pages/bookings/hold-cancel/Queues").then((m) => ({ default: m.HoldTab })))),
+      screen("requests", "Cancellation requests", "cancellations", lazy(() => import("@/pages/bookings/hold-cancel/Queues").then((m) => ({ default: m.RequestsTab })))),
+      screen("refunds", "Refunds to pay", "refunds", lazy(() => import("@/pages/bookings/hold-cancel/Queues").then((m) => ({ default: m.RefundsTab })))),
+      screen("closed", "Cancelled", "cancelled_customers", lazy(() => import("@/pages/bookings/hold-cancel/Queues").then((m) => ({ default: m.ClosedTab })))),
+    ],
+  },
   // Exchange: evaluations (request, value, buy in) and the deal desk.
   {
     path: "/used-cars/exchange",
@@ -172,6 +185,11 @@ export const movedScreens: Record<string, string> = {
   "/ops-billing/schemes": "/ops-billing/desk/scheme",
   "/ops-billing/scrap": "/ops-billing/desk/scrap",
   "/payments": "/ops-billing/receipts/clearance",
+  // Brief 11: the hold, cancellation and refund screens are tabs of Hold & cancel.
+  "/hold-customers": "/hold-cancel/hold",
+  "/cancellations": "/hold-cancel/requests",
+  "/refunds": "/hold-cancel/refunds",
+  "/cancelled-customers": "/hold-cancel/closed",
   "/used-cars/evaluations": "/used-cars/exchange/evaluations",
   // Raw table editors replaced by the Schemes tab.
   "/admin/schemes": "/masters/schemes/revisions",
