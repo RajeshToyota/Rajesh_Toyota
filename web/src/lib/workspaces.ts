@@ -184,16 +184,16 @@ const WORKSPACES: WorkspaceDef[] = [
     id: "people",
     label: "People",
     sections: [
-      { title: "Staff", entries: [e("hr", "Employees", "/hr"), e("hr_new", "Add Employee", "/hr/new")] },
+      { title: "Staff", entries: [e("hr", "People", "/people"), e("hr_new", "Add employee", "/people/new")] },
+      { title: "Mine", entries: [e("my_incentive", "My incentive", "/incentives/me")] },
       {
-        title: "Pay",
+        title: "Pay & incentives",
         entries: [
-          e("my_incentive", "My Incentive", "/incentives/me"),
-          e("targets", "Targets", "/targets"),
-          e("incentives", "Incentive Runs", "/incentives"),
-          e("incentive_schemes", "Incentive Schemes", "/incentives/schemes"),
-          e("bank_payouts", "Bank Payouts to CA", "/incentives/bank-payouts"),
           e("payroll", "Payroll", "/payroll"),
+          e("incentives", "Incentive runs", "/payroll/incentives"),
+          e("targets", "Targets", "/payroll/targets"),
+          e("incentive_schemes", "Incentive schemes", "/payroll/schemes"),
+          e("bank_payouts", "Bank payouts", "/payroll/bank-payouts"),
         ],
       },
     ],

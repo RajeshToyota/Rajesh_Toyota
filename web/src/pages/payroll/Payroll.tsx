@@ -2,11 +2,12 @@ import { useState } from "react";
 import { supabase } from "@/lib/supabase/client";
 import { must, useQuery } from "@/lib/query";
 import { useRightGate } from "@/lib/rbac";
-import { ActionForm, Card, Chip, EmptyRow, Loaded, PageHeader, RunButton, Select, Table, Tabs, Td, inputCls, inr, monthIst, num, rpc, rpcRows, str } from "@/ui";
+import { ActionForm, Card, Chip, EmptyRow, Loaded, RunButton, Table, Td, inr, num, rpc, rpcRows, str } from "@/ui";
+import { TabBar, useMonthParam } from "@/pages/incentives/shared";
 
-type Emp = { id: string; name: string; employee_code: string | null; role_id: string | null; roles: { name: string } | null };
-type Salary = { employee_id: string; monthly_salary: number; salary_type: string; pay_components: string | null; payment_type: string; bank_account_no: string | null; bank_ifsc: string | null };
-type Entry = {
+export type Emp = { id: string; name: string; employee_code: string | null; role_id: string | null; roles: { name: string } | null };
+export type Salary = { employee_id: string; monthly_salary: number; salary_type: string; pay_components: string | null; payment_type: string; bank_account_no: string | null; bank_ifsc: string | null };
+export type Entry = {
   employee_id: string;
   pay_components: string;
   base_salary: number;
@@ -30,153 +31,160 @@ type Entry = {
   basis: Record<string, unknown>;
 };
 
-const COMPONENTS = [
+export const COMPONENTS = [
   { id: "base", name: "Base only" },
   { id: "variable", name: "Variable only" },
   { id: "both", name: "Base + variable" },
   { id: "base_finance", name: "Base + finance" },
 ];
 
-function useEmployees() {
+export function useEmployees() {
   return useQuery(async () => must(await supabase.from("employees").select("id, name, employee_code, role_id, roles(name)").eq("is_active", true).order("name")) as unknown as Emp[], []);
 }
 
-// Techwheels' Payroll Management: salary set-up, attendance, advances, incentive rules, processing
-// with locks and overrides, the bank file and salary slips.
-export default function Payroll() {
-  const [tab, setTab] = useState("process");
-  const [month, setMonth] = useState(monthIst());
+// Pay pieces shared by the Pay & incentives tabs (docs/ui-briefs/15): the payroll lines for a month,
+// the bank file, salary slips, advances and the pay set-up. Month-end itself is MonthEnd.tsx.
+
+export function Advances() {
+  const [month, setMonth] = useMonthParam();
   return (
     <div>
-      <PageHeader
-        title="Payroll"
-        note="Net = base − leave beyond the paid allowance + incentive (released by the approved incentive run) + car, model, above-target, finance, used-car and accessories payouts − advance."
-        actions={<input type="month" className={inputCls} value={month} onChange={(e) => setMonth(e.target.value)} />}
-      />
-      <Tabs
-        current={tab}
-        onChange={setTab}
-        tabs={[
-          { id: "process", label: "Processing" },
-          { id: "salary", label: "Salary set-up" },
-          { id: "attendance", label: "Attendance" },
-          { id: "advances", label: "Advances" },
-          { id: "rules", label: "Incentive rules" },
-          { id: "slips", label: "Salary slips" },
-        ]}
-      />
-      {tab === "process" ? (
-        <Processing month={`${month}-01`} />
-      ) : tab === "salary" ? (
-        <SalarySetup />
-      ) : tab === "attendance" ? (
-        <Attendance month={`${month}-01`} />
-      ) : tab === "advances" ? (
-        <Advances month={`${month}-01`} />
-      ) : tab === "rules" ? (
-        <Rules month={`${month}-01`} />
-      ) : (
-        <Slips month={`${month}-01`} />
-      )}
+      <TabBar month={month} onMonth={setMonth} note="Advances given and how they are recovered. A new advance starts recovering in the month shown." />
+      <AdvanceList month={`${month}-01`} />
     </div>
   );
 }
 
-function Processing({ month }: { month: string }) {
+export function PaySetup() {
+  const [month, setMonth] = useMonthParam();
+  return (
+    <div>
+      <TabBar month={month} onMonth={setMonth} note="Which parts of pay apply to each person, where it is paid, the incentive rules and this month's model bonus. The salary itself is on the employee's Pay tab." />
+      <SalarySetup />
+      <Rules month={`${month}-01`} />
+    </div>
+  );
+}
+
+export async function exportBank(month: string, type: "NEFT" | "DCR") {
+  const rows = await rpcRows<{ employee_code: string | null; employee: string; account_no: string | null; ifsc: string | null; amount: number }>("payroll_bank_export", { p_month: month, p_payment_type: type });
+  const csv = ["Employee code,Name,Account,IFSC,Amount", ...rows.map((r) => [r.employee_code ?? "", r.employee, r.account_no ?? "", r.ifsc ?? "", r.amount].map((v) => `"${String(v).replace(/"/g, '""')}"`).join(","))].join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+  a.download = `payroll-${month.slice(0, 7)}-${type}.csv`;
+  a.click();
+  return rows.length;
+}
+
+// The month's payroll lines. While the month is open, "Adjust" opens the per-category locks and the
+// override for that person in a row underneath, so the table stays one line per person.
+const CATEGORIES = [
+  ["car_sales", "Car sales"],
+  ["finance", "Finance"],
+  ["used_car", "Used car"],
+  ["accessories", "Accessories"],
+] as const;
+const money = (n: number, minus = false) => (Number(n) ? <span className="whitespace-nowrap">{`${minus ? "−" : ""}${inr(n)}`}</span> : <span className="text-slate-300">—</span>);
+
+export function PayLines({ month, locked, rows, name, reload }: { month: string; locked: boolean; rows: Entry[]; name: (id: string) => string; reload: () => void }) {
   const canEdit = useRightGate("payroll", "edit");
   const canApprove = useRightGate("payroll", "approve");
-  const emps = useEmployees();
-  const run = useQuery(async () => (must(await supabase.from("payroll_runs").select("status, calculated_at, locked_at").eq("month", month).maybeSingle()) as { status: string; calculated_at: string | null } | null), [month]);
-  const q = useQuery(async () => must(await supabase.from("payroll_entries").select("*").eq("month", month)) as Entry[], [month]);
-  const name = (id: string) => emps.data?.find((e) => e.id === id)?.name ?? id;
-  const locked = run.data?.status === "locked";
-
-  async function exportBank(type: "NEFT" | "DCR") {
-    const rows = await rpcRows<{ employee_code: string | null; employee: string; account_no: string | null; ifsc: string | null; amount: number }>("payroll_bank_export", { p_month: month, p_payment_type: type });
-    const csv = ["Employee code,Name,Account,IFSC,Amount", ...rows.map((r) => [r.employee_code ?? "", r.employee, r.account_no ?? "", r.ifsc ?? "", r.amount].map((v) => `"${String(v).replace(/"/g, '""')}"`).join(","))].join("\n");
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-    a.download = `payroll-${month.slice(0, 7)}-${type}.csv`;
-    a.click();
-  }
-
+  const [open, setOpen] = useState<string | null>(null);
+  const lockIcon = (on: boolean) => (on ? <span title="Locked: kept on recalculation"> 🔒</span> : null);
   return (
-    <>
-      <div className="mb-3 flex flex-wrap items-center gap-2">
-        {run.data && <Chip tone={locked ? "emerald" : "amber"}>{locked ? "Locked" : "Draft"}</Chip>}
-        {canEdit && !locked && <RunButton label={run.data ? "Recalculate" : "Calculate"} run={() => rpc("calculate_payroll", { p_month: month })} />}
-        {canApprove && run.data && !locked && <RunButton tone="danger" label="Lock & finalise" confirm="Apply advances and lock this month?" run={() => rpc("lock_payroll", { p_month: month })} />}
-        <RunButton tone="light" label="NEFT file" run={() => exportBank("NEFT")} />
-        <RunButton tone="light" label="DCR file" run={() => exportBank("DCR")} />
-      </div>
-      <Card>
-        <Loaded q={q}>
-          {(rows) => (
-            <Table head={["Employee", "Base", "Leave", "Incentive", "Cars", "Model", "Above target", "Finance", "Used car", "Accessories", "Advance", "Net", ""]}>
-              {rows.length === 0 ? (
-                <EmptyRow cols={13} text="Not calculated yet." />
-              ) : (
-                rows.map((e) => (
-                  <tr key={e.employee_id}>
-                    <Td>
-                      {name(e.employee_id)}
-                      <div className="text-xs text-slate-500">{COMPONENTS.find((c) => c.id === e.pay_components)?.name}</div>
-                    </Td>
-                    <Td right>{inr(e.base_salary)}</Td>
-                    <Td right>{e.leave_deduction ? `−${inr(e.leave_deduction)}` : ""}<div className="text-xs text-slate-400">{e.leave_days} days</div></Td>
-                    <Td right>{inr(e.incentive_release)}</Td>
-                    <Td right>{inr(e.car_payout)} {e.car_sales_locked && "🔒"}<div className="text-xs text-slate-400">{String(e.basis?.cars ?? 0)} cars</div></Td>
-                    <Td right>{inr(e.model_bonus)}</Td>
-                    <Td right>{inr(e.above_target)}</Td>
-                    <Td right>{inr(e.finance_payout)} {e.finance_locked && "🔒"}</Td>
-                    <Td right>{inr(e.used_car_payout)} {e.used_car_locked && "🔒"}</Td>
-                    <Td right>{inr(e.accessories_payout)} {e.accessories_locked && "🔒"}</Td>
-                    <Td right>{e.advance_deduction ? `−${inr(e.advance_deduction)}` : ""}</Td>
-                    <Td right className="font-semibold">{inr(e.net_payable)}</Td>
-                    <Td>
-                      {!locked && (
-                        <div className="flex flex-col gap-1">
-                          {(["car_sales", "finance", "used_car", "accessories"] as const).map((c) => {
-                            const isLocked = e[`${c}_locked` as keyof Entry] as boolean;
-                            return (
-                              <button
-                                key={c}
-                                type="button"
-                                className="text-left text-xs text-slate-600 underline decoration-dotted"
-                                onClick={() => rpc("set_payroll_lock", { p_month: month, p_employee_id: e.employee_id, p_category: c, p_locked: !isLocked }).then(() => q.reload()).catch((err) => alert(err.message))}
-                              >
-                                {isLocked ? "Unlock" : "Lock"} {c.replace("_", " ")}
-                              </button>
-                            );
-                          })}
-                          {canApprove && (
-                            <ActionForm
-                              tone="light"
-                              label="Override"
-                              hidden={{}}
-                              fields={[
-                                { name: "f", placeholder: "Which", options: [{ id: "above_target", name: "Above target" }, { id: "model_bonus", name: "Model bonus" }], required: true, width: "w-28" },
-                                { name: "amt", placeholder: "Amount", type: "number", required: true, width: "w-20" },
-                                { name: "why", placeholder: "Reason", required: true, width: "w-28" },
-                              ]}
-                              action={async (fd) => {
-                                await rpc("payroll_override", { p_month: month, p_employee_id: e.employee_id, p_field: str(fd, "f"), p_amount: num(fd, "amt"), p_note: str(fd, "why") });
-                                q.reload();
-                              }}
+    <Table head={["Employee", "Base", "Leave", "Incentive", "Cars", "Model", "Above target", "Finance", "Used car", "Accessories", "Advance", "Net", ""]}>
+      {rows.length === 0 ? (
+        <EmptyRow cols={13} text="Not calculated yet." />
+      ) : (
+        rows.flatMap((e) => {
+          const isOpen = open === e.employee_id;
+          const row = (
+            <tr key={e.employee_id} className={isOpen ? "bg-slate-50" : ""}>
+              <Td className="whitespace-nowrap">
+                {name(e.employee_id)}
+                <div className="text-xs text-slate-500">{COMPONENTS.find((c) => c.id === e.pay_components)?.name}</div>
+              </Td>
+              <Td right>{money(e.base_salary)}</Td>
+              <Td right>
+                {money(e.leave_deduction, true)}
+                {Number(e.leave_days) > 0 && <div className="whitespace-nowrap text-xs text-slate-400">{e.leave_days} day{Number(e.leave_days) === 1 ? "" : "s"}</div>}
+              </Td>
+              <Td right>{money(e.incentive_release)}</Td>
+              <Td right>
+                {money(e.car_payout)}
+                {lockIcon(e.car_sales_locked)}
+                {Number(e.basis?.cars) > 0 && <div className="text-xs text-slate-400">{String(e.basis.cars)} cars</div>}
+              </Td>
+              <Td right>{money(e.model_bonus)}</Td>
+              <Td right>{money(e.above_target)}</Td>
+              <Td right>{money(e.finance_payout)}{lockIcon(e.finance_locked)}</Td>
+              <Td right>{money(e.used_car_payout)}{lockIcon(e.used_car_locked)}</Td>
+              <Td right>{money(e.accessories_payout)}{lockIcon(e.accessories_locked)}</Td>
+              <Td right>{money(e.advance_deduction, true)}</Td>
+              <Td right className="whitespace-nowrap font-semibold">
+                {inr(e.net_payable)}
+                {e.override_notes && <div className="text-xs font-normal text-slate-500">overridden</div>}
+              </Td>
+              <Td>
+                {!locked && (canEdit || canApprove) && (
+                  <button type="button" className="text-xs text-slate-600 underline" onClick={() => setOpen(isOpen ? null : e.employee_id)}>
+                    {isOpen ? "Close" : "Adjust"}
+                  </button>
+                )}
+              </Td>
+            </tr>
+          );
+          if (!isOpen) return [row];
+          return [
+            row,
+            <tr key={`${e.employee_id}-adjust`} className="bg-slate-50">
+              <td colSpan={13} className="px-3 pb-3">
+                <div className="flex flex-wrap items-start gap-6 text-sm">
+                  {canEdit && (
+                    <div>
+                      <div className="mb-1 text-xs font-medium text-slate-500">Keep on recalculation</div>
+                      <div className="flex flex-wrap gap-1">
+                        {CATEGORIES.map(([c, label]) => {
+                          const on = e[`${c}_locked` as keyof Entry] as boolean;
+                          return (
+                            <RunButton
+                              key={c}
+                              tone={on ? "dark" : "light"}
+                              label={`${on ? "🔒 " : ""}${label}`}
+                              run={() => rpc("set_payroll_lock", { p_month: month, p_employee_id: e.employee_id, p_category: c, p_locked: !on }).then(reload)}
                             />
-                          )}
-                          {e.override_notes && <span className="text-xs text-slate-500">{e.override_notes}</span>}
-                        </div>
-                      )}
-                    </Td>
-                  </tr>
-                ))
-              )}
-            </Table>
-          )}
-        </Loaded>
-      </Card>
-    </>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                  {canApprove && (
+                    <div>
+                      <div className="mb-1 text-xs font-medium text-slate-500">Override an amount</div>
+                      <ActionForm
+                        tone="light"
+                        label="Override"
+                        hidden={{}}
+                        fields={[
+                          { name: "f", placeholder: "Which", options: [{ id: "above_target", name: "Above target" }, { id: "model_bonus", name: "Model bonus" }], required: true, width: "w-32" },
+                          { name: "amt", placeholder: "Amount", type: "number", required: true, width: "w-24" },
+                          { name: "why", placeholder: "Reason", required: true, width: "w-56" },
+                        ]}
+                        action={async (fd) => {
+                          await rpc("payroll_override", { p_month: month, p_employee_id: e.employee_id, p_field: str(fd, "f"), p_amount: num(fd, "amt"), p_note: str(fd, "why") });
+                          reload();
+                        }}
+                      />
+                    </div>
+                  )}
+                  {e.override_notes && <p className="max-w-sm text-xs text-slate-600">Earlier override: {e.override_notes}</p>}
+                </div>
+              </td>
+            </tr>,
+          ];
+        })
+      )}
+    </Table>
   );
 }
 
@@ -229,53 +237,9 @@ function SalarySetup() {
   );
 }
 
-function Attendance({ month }: { month: string }) {
-  const canEdit = useRightGate("payroll", "edit");
-  const emps = useEmployees();
-  const q = useQuery(async () => must(await supabase.from("payroll_attendance").select("employee_id, present_days, leave_days").eq("month", month)) as { employee_id: string; present_days: number; leave_days: number }[], [month]);
-  const cfg = useQuery(async () => must(await supabase.from("payroll_config").select("paid_leave_allowance").single()) as { paid_leave_allowance: number }, []);
-  return (
-    <Card note={`Half days count as 0.5. ${cfg.data?.paid_leave_allowance ?? 4} paid leaves a month; leave beyond them is deducted from base.`}>
-      <Loaded q={emps}>
-        {(list) => (
-          <Table head={["Employee", "Present", "Leave", ""]}>
-            {list.map((e) => {
-              const a = q.data?.find((x) => x.employee_id === e.id);
-              return (
-                <tr key={e.id}>
-                  <Td>{e.name}</Td>
-                  <Td right>{a?.present_days ?? "—"}</Td>
-                  <Td right>{a?.leave_days ?? "—"}</Td>
-                  <Td>
-                    {canEdit && (
-                      <ActionForm
-                        tone="light"
-                        label="Save"
-                        hidden={{}}
-                        fields={[
-                          { name: "p", placeholder: "Present", type: "number", required: true, width: "w-20", initial: a ? String(a.present_days) : "" },
-                          { name: "l", placeholder: "Leave", type: "number", width: "w-20", initial: a ? String(a.leave_days) : "" },
-                        ]}
-                        action={async (fd) => {
-                          must(await supabase.from("payroll_attendance").upsert({ employee_id: e.id, month, present_days: num(fd, "p"), leave_days: num(fd, "l") ?? 0 }));
-                          q.reload();
-                        }}
-                      />
-                    )}
-                  </Td>
-                </tr>
-              );
-            })}
-          </Table>
-        )}
-      </Loaded>
-    </Card>
-  );
-}
-
 type Advance = { id: string; employee_id: string; total_amount: number; recovered_amount: number; deduction_type: string; start_month: string; status: string; reason: string | null; payroll_advance_deductions: { month: string; amount: number; applied_amount: number | null }[] };
 
-function Advances({ month }: { month: string }) {
+function AdvanceList({ month }: { month: string }) {
   const canEdit = useRightGate("payroll", "edit");
   const emps = useEmployees();
   const q = useQuery(async () => must(await supabase.from("payroll_advances").select("id, employee_id, total_amount, recovered_amount, deduction_type, start_month, status, reason, payroll_advance_deductions(month, amount, applied_amount)").order("created_at", { ascending: false })) as Advance[], []);
@@ -440,35 +404,22 @@ function Rules({ month }: { month: string }) {
   );
 }
 
-function Slips({ month }: { month: string }) {
-  const emps = useEmployees();
-  const q = useQuery(async () => must(await supabase.from("payroll_entries").select("*").eq("month", month)) as Entry[], [month]);
-  const [who, setWho] = useState("");
-  function print(entries: Entry[]) {
-    const label = new Date(month).toLocaleDateString("en-IN", { month: "long", year: "numeric" });
-    const row = (k: string, v: number, minus = false) => (v ? `<tr><td>${k}</td><td style="text-align:right">${minus ? "−" : ""}${Math.round(v).toLocaleString("en-IN")}</td></tr>` : "");
-    const slips = entries
-      .map((e) => {
-        const emp = emps.data?.find((x) => x.id === e.employee_id);
-        return `<div style="page-break-after:always"><h2>Rajesh Toyota — Salary slip, ${label}</h2><p>${emp?.name ?? ""} ${emp?.employee_code ? `(${emp.employee_code})` : ""} · ${emp?.roles?.name ?? ""}</p>
-        <table border="1" cellpadding="6" style="border-collapse:collapse;min-width:360px">
-        ${row("Base salary", e.base_salary)}${row("Incentive", e.incentive_release)}${row("Car payout", e.car_payout)}${row("Model bonus", e.model_bonus)}
-        ${row("Above target", e.above_target)}${row("Finance payout", e.finance_payout)}${row("Used car", e.used_car_payout)}${row("Accessories", e.accessories_payout)}
-        ${row(`Leave (${e.leave_days} days)`, e.leave_deduction, true)}${row("Advance recovery", e.advance_deduction, true)}
-        <tr><td><b>Net payable</b></td><td style="text-align:right"><b>${Math.round(e.net_payable).toLocaleString("en-IN")}</b></td></tr></table></div>`;
-      })
-      .join("");
-    const w = window.open("", "_blank");
-    if (!w) return;
-    w.document.write(`<!doctype html><html><head><title>Salary slips ${label}</title><style>body{font-family:Arial,sans-serif;margin:32px;font-size:14px}</style></head><body>${slips}<script>window.print()</script></body></html>`);
-    w.document.close();
-  }
-  return (
-    <Card title="Salary slips">
-      <div className="flex flex-wrap items-center gap-2 px-3 py-2">
-        <Select value={who} onChange={setWho} placeholder="Everyone (consolidated)" options={(q.data ?? []).map((e) => ({ id: e.employee_id, name: emps.data?.find((x) => x.id === e.employee_id)?.name ?? e.employee_id }))} />
-        <RunButton label="Print" disabled={!q.data?.length} run={async () => print((q.data ?? []).filter((e) => !who || e.employee_id === who))} />
-      </div>
-    </Card>
-  );
+export function printSlips(month: string, entries: Entry[], emps: Emp[]) {
+  const label = new Date(month).toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+  const row = (k: string, v: number, minus = false) => (v ? `<tr><td>${k}</td><td style="text-align:right">${minus ? "−" : ""}${Math.round(v).toLocaleString("en-IN")}</td></tr>` : "");
+  const slips = entries
+    .map((e) => {
+      const emp = emps.find((x) => x.id === e.employee_id);
+      return `<div style="page-break-after:always"><h2>Rajesh Toyota — Salary slip, ${label}</h2><p>${emp?.name ?? ""} ${emp?.employee_code ? `(${emp.employee_code})` : ""} · ${emp?.roles?.name ?? ""}</p>
+      <table border="1" cellpadding="6" style="border-collapse:collapse;min-width:360px">
+      ${row("Base salary", e.base_salary)}${row("Incentive", e.incentive_release)}${row("Car payout", e.car_payout)}${row("Model bonus", e.model_bonus)}
+      ${row("Above target", e.above_target)}${row("Finance payout", e.finance_payout)}${row("Used car", e.used_car_payout)}${row("Accessories", e.accessories_payout)}
+      ${row(`Leave (${e.leave_days} days)`, e.leave_deduction, true)}${row("Advance recovery", e.advance_deduction, true)}
+      <tr><td><b>Net payable</b></td><td style="text-align:right"><b>${Math.round(e.net_payable).toLocaleString("en-IN")}</b></td></tr></table></div>`;
+    })
+    .join("");
+  const w = window.open("", "_blank");
+  if (!w) return;
+  w.document.write(`<!doctype html><html><head><title>Salary slips ${label}</title><style>body{font-family:Arial,sans-serif;margin:32px;font-size:14px}</style></head><body>${slips}<script>window.print()</script></body></html>`);
+  w.document.close();
 }

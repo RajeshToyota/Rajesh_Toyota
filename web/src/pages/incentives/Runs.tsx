@@ -2,9 +2,9 @@ import { useState } from "react";
 import { supabase } from "@/lib/supabase/client";
 import { must, useQuery } from "@/lib/query";
 import { useRightGate } from "@/lib/rbac";
-import { ActionForm, Card, Chip, EmptyRow, Loaded, PageHeader, RunButton, Stat, Table, Td, fmtDateTime, inputCls, inr, monthIst, rpc, rpcRows, str } from "@/ui";
+import { ActionForm, Card, Chip, EmptyRow, Loaded, RunButton, Stat, Table, Td, fmtDateTime, inputCls, inr, rpc, rpcRows, str } from "@/ui";
 import { OutletPicker, useOutlets } from "@/pages/ops/shared";
-import { HELD, KINDS, firstOfMonth, monthLabel } from "./shared";
+import { HELD, KINDS, TabBar, firstOfMonth, monthLabel, useMonthParam } from "./shared";
 
 type Run = { id: string; month: string; status: string; inputs: { gm_sm_amounts?: Record<string, number> }; calculated_at: string | null; approved_at: string | null; note: string | null };
 type Line = {
@@ -35,10 +35,21 @@ const basisText = (kind: string, b: Record<string, unknown>) => {
   return "";
 };
 
-// Techwheels' payroll incentive engine for one month: calculate, check, approve; later release what was held.
+// The month's incentive run: calculate from invoiced cars and the schemes in force, check each line,
+// approve. Held parts are released on TKM settlement or bank payment.
 export default function Runs() {
-  const [month, setMonth] = useState(monthIst());
-  const first = firstOfMonth(month);
+  const [month, setMonth] = useMonthParam();
+  return (
+    <div>
+      <TabBar month={month} onMonth={setMonth} note="Calculate from invoiced cars and the schemes in force, check each line, approve. Held parts are released on TKM settlement or bank payment." />
+      <RunPanel month={firstOfMonth(month)} />
+      <HeldPanel />
+    </div>
+  );
+}
+
+// One month's run, its lines and the CA gates. Also the incentives step of payroll month-end.
+export function RunPanel({ month: first }: { month: string }) {
   const run = useQuery(async () => (must(await supabase.from("incentive_runs").select("*").eq("month", first).neq("status", "cancelled").maybeSingle()) as Run | null) ?? null, [first]);
   const outlets = useOutlets();
   const canEdit = useRightGate("incentives", "edit");
@@ -51,53 +62,45 @@ export default function Runs() {
   };
 
   return (
-    <div>
-      <PageHeader
-        title="Incentive Runs"
-        note="Calculate the month from invoiced cars and the schemes in force, check each line, approve. Held parts are released on TKM settlement or bank payment."
-        actions={<input type="month" value={month} onChange={(e) => setMonth(e.target.value)} className={inputCls} />}
-      />
-      <Loaded q={run}>
-        {(r) => (
-          <>
-            <Card
-              title={`${monthLabel(first)}: ${r ? r.status : "not calculated"}`}
-              note={r ? `Calculated ${fmtDateTime(r.calculated_at)}${r.approved_at ? ` · approved ${fmtDateTime(r.approved_at)}` : ""}` : "Enter TKM's GM/SM amount per branch (if any), then calculate."}
-              aside={
-                <div className="flex gap-2">
-                  {canEdit && r?.status !== "approved" && <RunButton label={r ? "Recalculate" : "Calculate"} run={calc} />}
-                  {canApprove && r?.status === "draft" && <RunButton label="Approve" confirm="Approve this month's incentives?" run={() => rpc("approve_incentive_run", { p_run_id: r.id })} />}
-                  {canApprove && r && (
-                    <RunButton tone="danger" label="Cancel run" confirm="Cancel this run? It can then be calculated again." run={() => rpc("cancel_incentive_run", { p_run_id: r.id, p_note: "Cancelled to recalculate" })} />
-                  )}
-                </div>
-              }
-            >
-              {canEdit && r?.status !== "approved" && (
-                <div className="flex flex-wrap gap-3 px-3 py-2 text-sm">
-                  <span className="text-slate-500">TKM GM/SM incentive:</span>
-                  {(outlets.data ?? []).map((o) => (
-                    <label key={o.id} className="flex items-center gap-1">
-                      <span className="text-slate-600">{o.name.replace("Rajesh Toyota - ", "")}</span>
-                      <input
-                        type="number"
-                        className={`${inputCls} w-28`}
-                        value={amounts[o.id] ?? String(r?.inputs.gm_sm_amounts?.[o.id] ?? "")}
-                        onChange={(e) => setAmounts((a) => ({ ...a, [o.id]: e.target.value }))}
-                        placeholder="₹"
-                      />
-                    </label>
-                  ))}
-                </div>
-              )}
-            </Card>
-            {r && <RunLines runId={r.id} />}
-            {canEdit && r?.status !== "approved" && <Gates month={first} />}
-          </>
-        )}
-      </Loaded>
-      <HeldPanel />
-    </div>
+    <Loaded q={run}>
+      {(r) => (
+        <>
+          <Card
+            title={`${monthLabel(first)}: ${r ? r.status : "not calculated"}`}
+            note={r ? `Calculated ${fmtDateTime(r.calculated_at)}${r.approved_at ? ` · approved ${fmtDateTime(r.approved_at)}` : ""}` : "Enter TKM's GM/SM amount per branch (if any), then calculate."}
+            aside={
+              <div className="flex gap-2">
+                {canEdit && r?.status !== "approved" && <RunButton label={r ? "Recalculate" : "Calculate"} run={calc} />}
+                {canApprove && r?.status === "draft" && <RunButton label="Approve" confirm="Approve this month's incentives?" run={() => rpc("approve_incentive_run", { p_run_id: r.id })} />}
+                {canApprove && r && (
+                  <RunButton tone="danger" label="Cancel run" confirm="Cancel this run? It can then be calculated again." run={() => rpc("cancel_incentive_run", { p_run_id: r.id, p_note: "Cancelled to recalculate" })} />
+                )}
+              </div>
+            }
+          >
+            {canEdit && r?.status !== "approved" && (
+              <div className="flex flex-wrap gap-3 px-3 py-2 text-sm">
+                <span className="text-slate-500">TKM GM/SM incentive:</span>
+                {(outlets.data ?? []).map((o) => (
+                  <label key={o.id} className="flex items-center gap-1">
+                    <span className="text-slate-600">{o.name.replace("Rajesh Toyota - ", "")}</span>
+                    <input
+                      type="number"
+                      className={`${inputCls} w-28`}
+                      value={amounts[o.id] ?? String(r?.inputs.gm_sm_amounts?.[o.id] ?? "")}
+                      onChange={(e) => setAmounts((a) => ({ ...a, [o.id]: e.target.value }))}
+                      placeholder="₹"
+                    />
+                  </label>
+                ))}
+              </div>
+            )}
+          </Card>
+          {r && <RunLines runId={r.id} />}
+          {canEdit && r?.status !== "approved" && <Gates month={first} />}
+        </>
+      )}
+    </Loaded>
   );
 }
 

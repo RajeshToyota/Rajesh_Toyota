@@ -2,7 +2,8 @@ import { useState } from "react";
 import { supabase } from "@/lib/supabase/client";
 import { must, useQuery } from "@/lib/query";
 import { useRightGate } from "@/lib/rbac";
-import { ActionForm, Card, Chip, EmptyRow, Loaded, PageHeader, RunButton, Table, Tabs, Td, fmtDate, inr, rpc, rpcRows, str, titleCase, todayIst } from "@/ui";
+import { TabBar } from "./shared";
+import { ActionForm, Card, Chip, EmptyRow, Loaded, RunButton, Table, Tabs, Td, fmtDate, inr, rpc, rpcRows, str, titleCase, todayIst } from "@/ui";
 
 type Payout = {
   id: string;
@@ -43,7 +44,7 @@ export default function BankPayouts() {
 
   return (
     <div>
-      <PageHeader title="Bank Payouts to CA" note="In-house loans only. Every payout a CA receives is listed here, case by case." />
+      <TabBar note="In-house loans only. Every payout a CA receives is listed here, case by case." />
       <Card title={`Cases to claim (${candidates.data?.length ?? 0})`} note="In-house loans at DO or disbursed with no payout invoice yet.">
         <Loaded q={candidates}>
           {(rows) => (

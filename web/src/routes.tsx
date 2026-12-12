@@ -15,6 +15,11 @@ function ToQueue() {
   const { variant = "", color = "" } = useParams();
   return <Navigate to={`/stock/queue/${variant}/${color}`} replace />;
 }
+// Old HR record links open the person's page.
+function ToPerson() {
+  const { id = "" } = useParams();
+  return <Navigate to={`/people/${id}`} replace />;
+}
 const StockInbox = lazy(() => import("@/pages/stock/Inbox"));
 const ToBilling = () => <StockInbox initial="billing" />;
 const OpsDesk = lazy(() => import("@/pages/ops/Desk"));
@@ -45,11 +50,7 @@ export const phaseRoutes: { path: string; module?: string; Component: ComponentT
   { path: "/reports/bookings/:id/delivery", Component: toBooking("delivery") },
   { path: "/reports/bookings/:id/hold-cancel", Component: toBooking("delivery") },
 
-  // Phase 20: targets and incentives
-  { path: "/targets", module: "targets", Component: lazy(() => import("@/pages/incentives/Targets")) },
-  { path: "/incentives", module: "incentives", Component: lazy(() => import("@/pages/incentives/Runs")) },
-  { path: "/incentives/schemes", module: "incentive_schemes", Component: lazy(() => import("@/pages/incentives/Schemes")) },
-  { path: "/incentives/bank-payouts", module: "bank_payouts", Component: lazy(() => import("@/pages/incentives/BankPayouts")) },
+  // My incentive (docs/ui-briefs/15); the rest of targets and incentives are tabs of /payroll.
   { path: "/incentives/me", module: "my_incentive", Component: lazy(() => import("@/pages/incentives/MyIncentive")) },
 
   // Stock and allotment (docs/ui-briefs/07): the variant × colour overview, the queue for one variant +
@@ -61,6 +62,12 @@ export const phaseRoutes: { path: string; module?: string; Component: ComponentT
   { path: "/stock/vehicle/:id", module: "stock_free", Component: lazy(() => import("@/pages/stock/Car")) },
   { path: "/stock/match", module: "stock_match", Component: StockInbox },
   { path: "/stock/allotted", module: "stock_allotted", Component: ToBilling },
+
+  // People (docs/ui-briefs/15): adding someone and one person's page. /people/directory and
+  // /people/org-chart are tabs (lib/tabbed-screens) and win over /people/:id.
+  { path: "/people/new", module: "hr_new", Component: lazy(() => import("@/pages/people/NewEmployee")) },
+  { path: "/people/:id", module: "hr", Component: lazy(() => import("@/pages/people/Employee")) },
+  { path: "/hr/:id", Component: ToPerson },
 
   // Phase 21: stock extras
   { path: "/stock/price-diff", module: "price_diff", Component: lazy(() => import("@/pages/stockx/PriceDiff")) },
@@ -114,9 +121,6 @@ export const phaseRoutes: { path: string; module?: string; Component: ComponentT
   { path: "/ops-billing/desk/accessories", module: "ops_accessories", Component: OpsDesk },
   { path: "/ops-billing/desk/scheme", module: "ops_scheme", Component: OpsDesk },
   { path: "/ops-billing/desk/scrap", module: "ops_scrap", Component: OpsDesk },
-
-  // Phase 32: payroll
-  { path: "/payroll", module: "payroll", Component: lazy(() => import("@/pages/payroll/Payroll")) },
 
   // Phase 33: used cars and reception (Exchange is a tabbed screen: lib/tabbed-screens)
   { path: "/kiosk", module: "kiosk", Component: lazy(() => import("@/pages/crm/Kiosk")) },

@@ -1,3 +1,4 @@
+// HR constants and rules shared by the People pages (docs/ui-briefs/15).
 import type { CurrentEmployee } from "@/lib/auth";
 
 // HR, Business Head and Admin manage staff (can_manage_hr() in 20261102000001_employee_management.sql).
@@ -46,8 +47,6 @@ export const DOCUMENT_KINDS = [
 
 export const label = (list: { id: string; name: string }[], id: string | null | undefined) =>
   list.find((x) => x.id === id)?.name ?? id ?? "—";
-
-export const fmtDate = (s: string | null | undefined) => (s ? new Date(s).toLocaleDateString("en-IN") : "—");
 
 export const one = <T,>(v: T | T[] | null | undefined): T | null => (Array.isArray(v) ? (v[0] ?? null) : (v ?? null));
 

@@ -47,10 +47,6 @@ const routes: RouteDef[] = [
   { path: "/stock/pool/config", module: "stock_pool_config", Component: ported(() => import("@/pages/staff/stock/pool/config/page"), [stockLayout]) },
   { path: "/stock/pool/audit", module: "stock_pool", Component: ported(() => import("@/pages/staff/stock/pool/audit/page"), [stockLayout]) },
 
-  // People
-  { path: "/hr", module: "hr", Component: ported(() => import("@/pages/staff/hr/page")) },
-  { path: "/hr/new", module: "hr_new", Component: ported(() => import("@/pages/staff/hr/new/page")) },
-  { path: "/hr/:id", module: "hr", Component: ported(() => import("@/pages/staff/hr/[id]/page")) },
 
   // Reporting
   { path: "/reports/quotes", module: "rpt_quotes", Component: ported(() => import("@/pages/staff/reports/quotes/page"), [reportsLayout]) },

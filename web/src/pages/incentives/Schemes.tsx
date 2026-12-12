@@ -2,8 +2,8 @@ import { useState } from "react";
 import { supabase } from "@/lib/supabase/client";
 import { must, useQuery } from "@/lib/query";
 import { useRightGate } from "@/lib/rbac";
-import { Card, Chip, ErrorBox, Loaded, PageHeader, RunButton, inputCls, rpc } from "@/ui";
-import { KINDS, monthLabel } from "./shared";
+import { Card, Chip, ErrorBox, Loaded, RunButton, inputCls, rpc } from "@/ui";
+import { KINDS, TabBar, monthLabel } from "./shared";
 
 type Scheme = { id: string; name: string; kind: string; month_from: string; month_to: string | null; outlet_id: string | null; rules: Record<string, unknown>; is_active: boolean };
 
@@ -30,7 +30,7 @@ export default function Schemes() {
   const canEdit = useRightGate("incentive_schemes", "edit");
   return (
     <div>
-      <PageHeader title="Incentive Schemes" note="Each scheme applies from its start month. To change an SOP, edit the rules; runs already approved keep their numbers." />
+      <TabBar note="Each scheme applies from its start month. To change an SOP, edit the rules; runs already approved keep their numbers." />
       <Loaded q={q}>{(rows) => <>{rows.map((s) => <SchemeCard key={s.id} s={s} canEdit={canEdit} />)}</>}</Loaded>
     </div>
   );

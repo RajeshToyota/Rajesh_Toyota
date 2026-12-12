@@ -1,8 +1,7 @@
-import { useState } from "react";
 import { useQuery } from "@/lib/query";
 import { useRightGate } from "@/lib/rbac";
-import { ActionForm, Card, Chip, EmptyRow, Loaded, PageHeader, Table, Td, inputCls, monthIst, rpc, rpcRows, str } from "@/ui";
-import { firstOfMonth } from "./shared";
+import { ActionForm, Card, Chip, EmptyRow, Loaded, Table, Td, rpc, rpcRows, str } from "@/ui";
+import { TabBar, firstOfMonth, useMonthParam } from "./shared";
 
 type Row = {
   employee_id: string;
@@ -19,17 +18,13 @@ type Row = {
 
 // Techwheels' employee target settings: a monthly car target per consultant (and per model), against retail.
 export default function Targets() {
-  const [month, setMonth] = useState(monthIst());
+  const [month, setMonth] = useMonthParam();
   const q = useQuery(() => rpcRows<Row>("target_vs_actual", { p_month: firstOfMonth(month) }), [month]);
   const canSet = useRightGate("targets", "edit");
 
   return (
     <div>
-      <PageHeader
-        title="Targets"
-        note="Retail = cars invoiced to the customer in the month, credited to the booking's consultant."
-        actions={<input type="month" value={month} onChange={(e) => setMonth(e.target.value)} className={inputCls} />}
-      />
+      <TabBar month={month} onMonth={setMonth} note="Retail = cars invoiced to the customer in the month, credited to the booking's consultant." />
       <Card>
         <Loaded q={q}>
           {(rows) => (

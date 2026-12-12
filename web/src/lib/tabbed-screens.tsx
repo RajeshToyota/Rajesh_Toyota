@@ -143,6 +143,33 @@ export const tabbedScreens: TabbedScreen[] = [
       screen("closed", "Cancelled", "cancelled_customers", lazy(() => import("@/pages/bookings/hold-cancel/Queues").then((m) => ({ default: m.ClosedTab })))),
     ],
   },
+  // People (docs/ui-briefs/15): everyone who works here, as a list or as the reporting tree.
+  {
+    path: "/people",
+    module: "hr",
+    title: "People",
+    note: "Everyone who works here. Open a person for their record, CRM login, documents, onboarding, assets, pay and exit.",
+    tabs: [
+      screen("directory", "Directory", "hr", lazy(() => import("@/pages/people/Directory"))),
+      screen("org-chart", "Org chart", "hr", lazy(() => import("@/pages/people/OrgChart"))),
+    ],
+  },
+  // Pay & incentives (docs/ui-briefs/15): month-end payroll as a stepper, then the incentive and pay set-up.
+  {
+    path: "/payroll",
+    module: "payroll",
+    title: "Pay & incentives",
+    note: "Month-end payroll step by step, the incentive run, targets and schemes, advances and the pay set-up.",
+    tabs: [
+      screen("month-end", "Month-end", "payroll", lazy(() => import("@/pages/payroll/MonthEnd"))),
+      screen("incentives", "Incentive run", "incentives", lazy(() => import("@/pages/incentives/Runs"))),
+      screen("targets", "Targets", "targets", lazy(() => import("@/pages/incentives/Targets"))),
+      screen("schemes", "Schemes", "incentive_schemes", lazy(() => import("@/pages/incentives/Schemes"))),
+      screen("advances", "Advances", "payroll", lazy(() => import("@/pages/payroll/Payroll").then((m) => ({ default: m.Advances })))),
+      screen("setup", "Pay set-up", "payroll", lazy(() => import("@/pages/payroll/Payroll").then((m) => ({ default: m.PaySetup })))),
+      screen("bank-payouts", "Bank payouts", "bank_payouts", lazy(() => import("@/pages/incentives/BankPayouts"))),
+    ],
+  },
   // Insights (docs/ui-briefs/14): the reports, in one template. A tab opens to anyone with any of its reports.
   {
     path: "/insights",
@@ -205,6 +232,13 @@ export function masterTabFor(slug: string): { href: string; modules: string[] } 
 // Old addresses of screens that are now a tab: they only redirect, so bookmarks and old links work.
 // (Old ?tab= links on a tabbed screen are redirected by the screen itself.)
 export const movedScreens: Record<string, string> = {
+  // Brief 15: HR is People; targets, incentives and payroll are tabs of Pay & incentives.
+  "/hr": "/people/directory",
+  "/hr/new": "/people/new",
+  "/targets": "/payroll/targets",
+  "/incentives": "/payroll/incentives",
+  "/incentives/schemes": "/payroll/schemes",
+  "/incentives/bank-payouts": "/payroll/bank-payouts",
   // Brief 14: the reports are tabs of /insights.
   "/pipeline": "/insights/overview",
   "/reports/consultants": "/insights/sales",
