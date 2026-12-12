@@ -54,7 +54,6 @@ const routes: RouteDef[] = [
   { path: "/reports/bookings", module: "rpt_bookings", Component: ported(() => import("@/pages/staff/reports/bookings/page"), [reportsLayout]) },
 
   // Masters
-  { path: "/admin/price-list/import", module: "masters", Component: ported(() => import("@/pages/staff/admin/price-list/import/page")) },
   { path: "/admin/:entity", module: "masters", Component: ported(() => import("@/pages/staff/admin/[entity]/page")) },
 
   // Admin

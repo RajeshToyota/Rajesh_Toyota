@@ -252,7 +252,6 @@ function masterTableSections(canView: (key: string) => boolean): NavSection[] {
       if (canView("masters")) links.push({ href: `/admin/${ent.slug}`, label: ent.title, key: `masters:${ent.slug}` });
     }
   }
-  if (canView("masters")) links.push({ href: "/admin/price-list/import", label: "Import Price List", key: "masters:price-list-import" });
   links.sort((a, b) => a.label.localeCompare(b.label));
   return links.length ? [{ title: "Master tables", links }] : [];
 }
@@ -351,6 +350,8 @@ export function buildWorkspaces(opts: { available: boolean; modules: AppModule[]
   const pricing = PRICING_SCREENS.filter((p) => p.modules.some(canView)).map((p) => ({ href: p.path, label: p.label, key: p.path }));
   if (pricing.length) settings.sections.unshift({ title: "Prices & offers", links: pricing });
   settings.sections.push(...masterTableSections(canView));
+  // Brief 16: the Settings home comes first, for anyone who sees any setting.
+  if (settings.sections.length) settings.sections.unshift({ links: [{ href: "/settings", label: "Settings home", key: "settings-home" }] });
 
   return result.filter((w) => w.id === "home" || w.sections.length > 0);
 }

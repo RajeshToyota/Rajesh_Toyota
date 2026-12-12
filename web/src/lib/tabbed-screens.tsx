@@ -59,6 +59,9 @@ export const tabbedScreens: TabbedScreen[] = [
       catalog.table("variants", "Variants", "variants"),
       catalog.table("colours", "Colours", "colors"),
       catalog.table("variant-colours", "Variant colours", "variant-colors"),
+      catalog.tool("prices", "Price list", () => import("@/pages/masters/catalog/PriceList"), "Price List"),
+      catalog.tool("price-update", "Update prices", () => import("@/pages/masters/catalog/PriceList").then((m) => ({ default: m.PriceUpdate })), "Update Prices"),
+      catalog.table("price-rows", "Price rows", "price-list"),
       catalog.tool("photos", "Colour photos", () => import("@/pages/masters/catalog/ColourPhotos"), "Colour Photos"),
       catalog.tool("content", "Variant content", () => import("@/pages/masters/catalog/VariantContent"), "Variant Content"),
       catalog.table("accessories", "Accessories", "accessories"),
@@ -104,6 +107,7 @@ export const tabbedScreens: TabbedScreen[] = [
     note: "Enter a scheme from its start date: it closes the revision it falls in and runs until the next one. One corporate and one loyalty scheme per deal; exchange and scrappage never together.",
     mastersGroup: "Schemes",
     tabs: [
+      schemes.tool("month", "This month", () => import("@/pages/masters/schemes/Month"), "Monthly Schemes"),
       schemes.tool("revisions", "Schemes", () => import("@/pages/masters/schemes/Revisions"), "Scheme Revisions"),
       schemes.tool("bulk", "Bulk entry (CSV)", () => import("@/pages/masters/schemes/Bulk"), "Bulk Scheme Entry"),
       schemes.table("categories", "Categories", "scheme-master"),
@@ -232,6 +236,8 @@ export function masterTabFor(slug: string): { href: string; modules: string[] } 
 // Old addresses of screens that are now a tab: they only redirect, so bookmarks and old links work.
 // (Old ?tab= links on a tabbed screen are redirected by the screen itself.)
 export const movedScreens: Record<string, string> = {
+  // Brief 16: the price list upload is the catalog's Update prices tab.
+  "/admin/price-list/import": "/masters/catalog/price-update",
   // Brief 15: HR is People; targets, incentives and payroll are tabs of Pay & incentives.
   "/hr": "/people/directory",
   "/hr/new": "/people/new",

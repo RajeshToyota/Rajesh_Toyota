@@ -30,6 +30,8 @@ export interface EntityConfig {
   // Still reachable at /admin/<slug>, but not listed under Masters (another menu has the full screen).
   hideInMenu?: boolean;
   table: string;
+  /** The column that identifies a row (default "id"); the change log is keyed on it too. */
+  key?: string;
   title: string;
   description?: string;
   orderBy?: string;
@@ -573,6 +575,65 @@ export const entityGroups: { title: string; entities: EntityConfig[] }[] = [
           { key: "outlet_id", label: "Outlet", type: "foreign_key", foreignTable: "outlets" },
           { key: "reports_to_employee_id", label: "Reports To", type: "foreign_key", foreignTable: "employees", foreignLabelKey: "name" },
           { key: "ctdms_name", label: "Name in CTDMS (Sales Officer / Team Leader)", type: "text", hideInTable: true },
+          { key: "is_active", label: "Active", type: "boolean" },
+        ],
+      },
+      {
+        slug: "yards",
+        table: "yards",
+        title: "Yards",
+        description: "Where cars are parked, per branch. The yard map and transit screens list the active ones.",
+        orderBy: "name",
+        fields: [
+          { key: "name", label: "Name", type: "text", required: true },
+          { key: "outlet_id", label: "Branch", type: "foreign_key", foreignTable: "outlets", required: true },
+          {
+            key: "kind",
+            label: "Kind",
+            type: "select",
+            options: [
+              { value: "normal", label: "Parking yard" },
+              { value: "delivery_bay", label: "Delivery bay" },
+              { value: "workshop", label: "Workshop" },
+              { value: "delivered", label: "Delivered (out of stock)" },
+            ],
+          },
+          { key: "capacity", label: "Capacity (cars)", type: "number" },
+          { key: "is_active", label: "Active", type: "boolean" },
+        ],
+      },
+      {
+        slug: "booking-document-types",
+        table: "booking_document_types",
+        title: "Booking Documents",
+        description: "The documents collected on a booking, in their groups. Switch one off rather than deleting it: bookings that have it keep it.",
+        orderBy: "sort_order",
+        fields: [
+          { key: "label", label: "Document", type: "text", required: true },
+          { key: "code", label: "Code", type: "text", required: true },
+          {
+            key: "grp",
+            label: "Group",
+            type: "select",
+            required: true,
+            options: ["kyc", "finance", "exchange", "scheme", "rto", "delivery", "other"].map((v) => ({ value: v, label: v === "kyc" ? "KYC" : v === "rto" ? "RTO" : v[0].toUpperCase() + v.slice(1) })),
+          },
+          { key: "sort_order", label: "Order", type: "number" },
+          { key: "is_active", label: "Active", type: "boolean" },
+        ],
+      },
+      {
+        slug: "pdi-checklist",
+        table: "pdi_checklist_items",
+        key: "code",
+        title: "PDI Checklist",
+        description: "The checks on every car's PDI, by section. Changes apply to PDIs started afterwards.",
+        orderBy: "sort_order",
+        fields: [
+          { key: "code", label: "Code", type: "text", required: true },
+          { key: "section", label: "Section", type: "text", required: true },
+          { key: "label", label: "Check", type: "text", required: true },
+          { key: "sort_order", label: "Order", type: "number" },
           { key: "is_active", label: "Active", type: "boolean" },
         ],
       },

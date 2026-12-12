@@ -97,7 +97,7 @@ export default function AccessStudio() {
           ) : tab === "modules" ? (
             <ModulesTab groups={d.groups} modules={d.modules} departments={d.departments} />
           ) : (
-            <LogTab />
+            <LogTab {...d} />
           )
         }
       </Loaded>
@@ -111,48 +111,228 @@ function grouped(groups: MenuGroup[], modules: AppModule[]) {
     .filter((g) => g.modules.length);
 }
 
-function RolesTab({ groups, modules, roles }: { groups: MenuGroup[]; modules: AppModule[]; roles: Role[] }) {
-  const me = useCurrentEmployee();
-  const editable = roles.filter((r) => r.rank > 0);
-  const [roleId, setRoleId] = useState(editable.find((r) => r.rank > 1)?.id ?? "");
-  const role = roles.find((r) => r.id === roleId);
-  const locked = !role || (role.rank <= 1 && me?.roleRank !== 0);
-  const rights = useQuery(async () => {
-    if (!roleId) return new Set<string>();
-    const rows = must(await supabase.from("role_module_rights").select("module_key, right").eq("role_id", roleId)) as {
+const SHORT: Record<Right, string> = { view: "V", create: "C", edit: "E", approve: "A", delete: "D" };
+
+// Every role's rights, loaded once for the matrix and the comparison.
+function useAllRights(roleIds: string[]) {
+  return useQuery(async () => {
+    const rows = must(await supabase.from("role_module_rights").select("role_id, module_key, right").in("role_id", roleIds)) as {
+      role_id: string;
       module_key: string;
       right: string;
     }[];
-    return new Set(rows.map((r) => `${r.module_key}:${r.right}`));
-  }, [roleId]);
+    return new Set(rows.map((r) => `${r.role_id}:${r.module_key}:${r.right}`));
+  }, [roleIds.join(",")]);
+}
+
+function matches(m: AppModule, groupTitle: string, q: string) {
+  const s = q.trim().toLowerCase();
+  return !s || m.label.toLowerCase().includes(s) || m.key.toLowerCase().includes(s) || groupTitle.toLowerCase().includes(s);
+}
+
+function RolesTab({ groups, modules, roles }: { groups: MenuGroup[]; modules: AppModule[]; roles: Role[] }) {
+  const me = useCurrentEmployee();
+  const editable = roles.filter((r) => r.rank > 0);
+  const [view, setView] = useState<"one" | "all" | "compare">("one");
+  const [search, setSearch] = useState("");
+  const [roleId, setRoleId] = useState(editable.find((r) => r.rank > 1)?.id ?? "");
+  const [a, setA] = useState(editable.find((r) => r.rank > 1)?.id ?? "");
+  const [b, setB] = useState(editable.filter((r) => r.rank > 1)[1]?.id ?? "");
+  const all = useAllRights(editable.map((r) => r.id));
+  const isLocked = (r: Role | undefined) => !r || (r.rank <= 1 && me?.roleRank !== 0);
+  const toggle = (rid: string, m: string, r: Right, on: boolean) =>
+    rpc("set_role_right", { p_role_id: rid, p_module: m, p_right: r, p_on: on }, { refresh: false })
+      .then(() => all.reload())
+      .catch((e) => alert(e.message));
+  const shownGroups = grouped(groups, modules)
+    .map((g) => ({ ...g, modules: g.modules.filter((m) => matches(m, g.group.title, search)) }))
+    .filter((g) => g.modules.length);
+  const role = roles.find((r) => r.id === roleId);
 
   return (
     <div>
-      <div className="mb-3 flex items-center gap-2 text-sm">
-        <span className="text-slate-500">Role</span>
-        <Select value={roleId} onChange={setRoleId} options={editable.map((r) => ({ id: r.id, name: r.name }))} />
-        {locked && role && <Chip tone="amber">Only the Admin can change this role</Chip>}
-      </div>
-      <Loaded q={rights}>
-        {(have) => (
-          <RightsMatrix
-            groups={grouped(groups, modules)}
-            cell={(m, r) => {
-              const on = have.has(`${m.key}:${r}`);
-              return (
-                <input
-                  type="checkbox"
-                  aria-label={`${m.label} ${r}`}
-                  checked={on}
-                  disabled={locked}
-                  onChange={() => rpc("set_role_right", { p_role_id: roleId, p_module: m.key, p_right: r, p_on: !on }).catch((e) => alert(e.message))}
-                />
-              );
-            }}
-          />
+      <div className="mb-3 flex flex-wrap items-center gap-3 text-sm">
+        <div className="inline-flex rounded-md border border-slate-300 bg-white p-0.5" role="group">
+          {(
+            [
+              ["one", "One role"],
+              ["all", "All roles"],
+              ["compare", "Compare two"],
+            ] as const
+          ).map(([id, label]) => (
+            <button key={id} type="button" aria-pressed={view === id} onClick={() => setView(id)} className={`rounded px-3 py-1 ${view === id ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100"}`}>
+              {label}
+            </button>
+          ))}
+        </div>
+        <input type="search" placeholder="Find a module" aria-label="Find a module" value={search} onChange={(e) => setSearch(e.target.value)} className="w-56 rounded-md border border-slate-300 px-2 py-1 text-sm" />
+        {view === "one" && (
+          <>
+            <Select value={roleId} onChange={setRoleId} options={editable.map((r) => ({ id: r.id, name: r.name }))} />
+            {isLocked(role) && role && <Chip tone="amber">Only the Admin can change this role</Chip>}
+          </>
         )}
+        {view === "compare" && (
+          <>
+            <Select value={a} onChange={setA} options={editable.map((r) => ({ id: r.id, name: r.name }))} />
+            <span className="text-slate-400">vs</span>
+            <Select value={b} onChange={setB} options={editable.map((r) => ({ id: r.id, name: r.name }))} />
+          </>
+        )}
+      </div>
+      <Loaded q={all}>
+        {(have) =>
+          view === "one" ? (
+            <RightsMatrix
+              groups={shownGroups}
+              cell={(m, r) => {
+                const on = have.has(`${roleId}:${m.key}:${r}`);
+                return <input type="checkbox" aria-label={`${m.label} ${r}`} checked={on} disabled={isLocked(role)} onChange={() => toggle(roleId, m.key, r, !on)} />;
+              }}
+            />
+          ) : view === "all" ? (
+            <AllRoles groups={shownGroups} roles={editable} have={have} locked={isLocked} toggle={toggle} />
+          ) : (
+            <Compare groups={shownGroups} a={roles.find((r) => r.id === a)} b={roles.find((r) => r.id === b)} have={have} locked={isLocked} toggle={toggle} />
+          )
+        }
       </Loaded>
     </div>
+  );
+}
+
+// Modules down, roles across; each cell holds the five rights as letters, lit when the role has them.
+function AllRoles({
+  groups,
+  roles,
+  have,
+  locked,
+  toggle,
+}: {
+  groups: { group: MenuGroup; modules: AppModule[] }[];
+  roles: Role[];
+  have: Set<string>;
+  locked: (r: Role) => boolean;
+  toggle: (rid: string, m: string, r: Right, on: boolean) => void;
+}) {
+  return (
+    <Card note="V view · C create · E edit · A approve · D delete. Click a letter to give or take that right.">
+      <div className="overflow-x-auto">
+        <table className="text-sm">
+          <thead>
+            <tr className="text-left text-xs text-slate-500">
+              <th className="sticky left-0 z-10 bg-white px-3 py-2 font-medium">Module</th>
+              {roles.map((r) => (
+                <th key={r.id} className="whitespace-nowrap px-2 py-2 text-center font-medium">
+                  {r.name}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {groups.map(({ group, modules }) => [
+              <tr key={`g:${group.key}`} className="bg-slate-50">
+                <td colSpan={roles.length + 1} className="sticky left-0 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  {group.title}
+                </td>
+              </tr>,
+              ...modules.map((m) => (
+                <tr key={m.key} className={`border-t border-slate-100 ${m.is_active ? "" : "opacity-50"}`}>
+                  <td className="sticky left-0 z-10 whitespace-nowrap bg-white px-3 py-1">{m.label}</td>
+                  {roles.map((role) => (
+                    <td key={role.id} className="px-2 py-1 text-center">
+                      <span className="inline-flex gap-px">
+                        {RIGHTS.map((r) => {
+                          const on = have.has(`${role.id}:${m.key}:${r}`);
+                          return (
+                            <button
+                              key={r}
+                              type="button"
+                              disabled={locked(role)}
+                              title={`${role.name} · ${m.label} · ${r}`}
+                              aria-pressed={on}
+                              onClick={() => toggle(role.id, m.key, r, !on)}
+                              className={`h-5 w-5 rounded text-[10px] font-semibold ${on ? "bg-slate-800 text-white" : "bg-slate-100 text-slate-300"} disabled:cursor-not-allowed`}
+                            >
+                              {SHORT[r]}
+                            </button>
+                          );
+                        })}
+                      </span>
+                    </td>
+                  ))}
+                </tr>
+              )),
+            ])}
+          </tbody>
+        </table>
+      </div>
+    </Card>
+  );
+}
+
+// Only the modules where the two roles differ, with a one-click "make B match A".
+function Compare({
+  groups,
+  a,
+  b,
+  have,
+  locked,
+  toggle,
+}: {
+  groups: { group: MenuGroup; modules: AppModule[] }[];
+  a: Role | undefined;
+  b: Role | undefined;
+  have: Set<string>;
+  locked: (r: Role) => boolean;
+  toggle: (rid: string, m: string, r: Right, on: boolean) => void;
+}) {
+  if (!a || !b || a.id === b.id) return <p className="text-sm text-slate-500">Pick two different roles.</p>;
+  const rows = groups.flatMap(({ group, modules }) =>
+    modules
+      .map((m) => ({
+        group,
+        m,
+        diff: RIGHTS.filter((r) => have.has(`${a.id}:${m.key}:${r}`) !== have.has(`${b.id}:${m.key}:${r}`)),
+      }))
+      .filter((x) => x.diff.length),
+  );
+  const letters = (role: Role, m: AppModule, diff: Right[]) => (
+    <span className="inline-flex gap-px">
+      {RIGHTS.map((r) => {
+        const on = have.has(`${role.id}:${m.key}:${r}`);
+        return (
+          <span key={r} title={r} className={`flex h-5 w-5 items-center justify-center rounded text-[10px] font-semibold ${on ? "bg-slate-800 text-white" : "bg-slate-100 text-slate-300"} ${diff.includes(r) ? "ring-2 ring-amber-400" : ""}`}>
+            {SHORT[r]}
+          </span>
+        );
+      })}
+    </span>
+  );
+  return (
+    <Card title={`${a.name} vs ${b.name}`} note={rows.length ? `${rows.length} module(s) differ. Ringed letters are the differences.` : "These two roles have the same rights."}>
+      {rows.length > 0 && (
+        <Table head={["Module", a.name, b.name, ""]}>
+          {rows.map(({ group, m, diff }) => (
+            <tr key={m.key}>
+              <Td>
+                {m.label}
+                <div className="text-xs text-slate-400">{group.title}</div>
+              </Td>
+              <Td>{letters(a, m, diff)}</Td>
+              <Td>{letters(b, m, diff)}</Td>
+              <Td right>
+                {!locked(b) && (
+                  <button type="button" className="text-xs text-slate-700 underline" onClick={() => diff.forEach((r) => toggle(b.id, m.key, r, have.has(`${a.id}:${m.key}:${r}`)))}>
+                    Give {b.name} the same
+                  </button>
+                )}
+              </Td>
+            </tr>
+          ))}
+        </Table>
+      )}
+    </Card>
   );
 }
 
@@ -238,7 +418,7 @@ function RightsMatrix({
     <Card>
       <Table head={["Module", ...RIGHTS]}>
         {groups.map(({ group, modules }) => [
-          <tr key={group.key} className="bg-slate-50">
+          <tr key={`g:${group.key}`} className="bg-slate-50">
             <td colSpan={RIGHTS.length + 1} className="px-3 py-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
               {group.title}
             </td>
@@ -293,42 +473,68 @@ function ModulesTab({ groups, modules, departments }: { groups: MenuGroup[]; mod
   );
 }
 
-function LogTab() {
+function LogTab({ roles, employees, modules, financiers, departments }: Base) {
+  const [filter, setFilter] = useState("");
   const log = useQuery(async () => {
     const rows = must(
       await supabase
         .from("access_audit_log")
         .select("id, action, detail, created_at, employees(name)")
         .order("created_at", { ascending: false })
-        .limit(200),
+        .limit(300),
     );
     return rows as unknown as { id: number; action: string; detail: Record<string, unknown>; created_at: string; employees: { name: string } | null }[];
   }, []);
+  const role = (id: unknown) => roles.find((r) => r.id === id)?.name ?? "a role since removed";
+  const person = (id: unknown) => employees.find((e) => e.id === id)?.name ?? "someone no longer active";
+  const mod = (k: unknown) => modules.find((m) => m.key === k)?.label ?? String(k);
+  const list = (v: unknown, f: (x: unknown) => string) => (Array.isArray(v) && v.length ? v.map(f).join(", ") : "none");
+  function describe(action: string, d: Record<string, unknown>): string {
+    switch (action) {
+      case "role_right":
+        return `${d.on ? "Gave" : "Took"} ${role(d.role_id)} ${d.on ? "the" : "its"} ${d.right} right on ${mod(d.module)}`;
+      case "employee_override":
+        return d.effect
+          ? `${d.effect === "grant" ? "Granted" : "Revoked"} ${d.right} on ${mod(d.module)} for ${person(d.employee_id)}${d.reason ? ` — “${d.reason}”` : ""}`
+          : `${person(d.employee_id)}'s ${d.right} on ${mod(d.module)} follows the role again`;
+      case "module":
+        return `Switched ${mod(d.module)} ${d.is_active ? "on" : "off"}${d.label ? ` (named “${d.label}”)` : ""}`;
+      case "module_visibility":
+        return `${mod(d.module)}: ${d.own_only ? "own records only" : "every record"}${d.scope === "limited" ? `, staff of ${list(d.departments, (c) => departments.find((x) => x.code === c)?.name ?? String(c))}` : ""}`;
+      case "employee_roles":
+        return `Set ${person(d.employee_id)}'s extra roles: ${list(d.roles, (r) => role((r as { role_id?: string })?.role_id ?? r))}`;
+      case "financier_scope":
+        return `Set ${person(d.employee_id)}'s banks: ${list(d.financiers, (f) => financiers.find((x) => x.id === f)?.name ?? "a bank")}`;
+      default:
+        return `${action.replace(/_/g, " ")}: ${Object.entries(d)
+          .filter(([, v]) => v !== null && v !== "")
+          .map(([k, v]) => `${k} ${String(v)}`)
+          .join(" · ")}`;
+    }
+  }
   if (log.error) return <ErrorBox message={log.error} />;
+  const rows = (log.data ?? []).map((l) => ({ ...l, text: describe(l.action, l.detail ?? {}) })).filter((l) => !filter || `${l.text} ${l.employees?.name ?? ""}`.toLowerCase().includes(filter.toLowerCase()));
   return (
-    <Card>
-      <Table head={["When", "Who", "Change"]}>
-        {(log.data ?? []).length === 0 ? (
-          <EmptyRow cols={3} text="No access changes yet." />
-        ) : (
-          log.data!.map((l) => (
-            <tr key={l.id}>
-              <Td muted>{fmtDateTime(l.created_at)}</Td>
-              <Td>{l.employees?.name ?? "—"}</Td>
-              <Td>
-                <span className="font-medium">{l.action.replace("_", " ")}</span>{" "}
-                <span className="text-xs text-slate-500">
-                  {Object.entries(l.detail)
-                    .filter(([, v]) => v !== null && v !== "")
-                    .map(([k, v]) => `${k}: ${String(v)}`)
-                    .join(" · ")}
-                </span>
-              </Td>
-            </tr>
-          ))
-        )}
-      </Table>
-    </Card>
+    <div>
+      <input type="search" placeholder="Find a role, person or module" aria-label="Find" value={filter} onChange={(e) => setFilter(e.target.value)} className="mb-3 w-72 rounded-md border border-slate-300 px-2 py-1 text-sm" />
+      <Card>
+        <Table head={["When", "By", "Change"]}>
+          {rows.length === 0 ? (
+            <EmptyRow cols={3} text={filter ? "Nothing matches." : "No access changes yet."} />
+          ) : (
+            rows.map((l) => (
+              <tr key={l.id}>
+                <Td muted className="whitespace-nowrap">
+                  {fmtDateTime(l.created_at)}
+                </Td>
+                <Td className="whitespace-nowrap">{l.employees?.name ?? "—"}</Td>
+                <Td>{l.text}</Td>
+              </tr>
+            ))
+          )}
+        </Table>
+      </Card>
+    </div>
   );
 }
 
