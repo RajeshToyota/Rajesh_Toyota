@@ -4,8 +4,22 @@ import { useCurrentEmployee } from "@/lib/auth";
 import { useQuery } from "@/lib/query";
 import { useRbacStore } from "@/lib/rbac";
 import { PIPELINE_PATH } from "@/lib/workspaces";
-import type { Snapshot } from "@/lib/pipeline";
 import { rpcRows, todayIst } from "@/ui";
+
+// One row of pipeline_snapshot: what is open right now per branch and person.
+type Snapshot = {
+  outlet_id: string;
+  employee_id: string | null;
+  open_enquiries: number;
+  quoted_enquiries: number;
+  quotes_awaiting_approval: number;
+  awaiting_car: number;
+  allotted: number;
+  with_accounts: number;
+  billed_not_delivered: number;
+  on_hold: number;
+  cancel_requested: number;
+};
 
 // "My work": every queue waiting on the signed-in person, by process, each opening the screen where
 // the work is done. A queue shows only to someone with the view right on that screen, and every count
@@ -366,7 +380,7 @@ export default function MyWork() {
         </div>
         {canView("pipeline") && (
           <Link to={PIPELINE_PATH} className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50">
-            Full pipeline →
+            Insights →
           </Link>
         )}
       </div>

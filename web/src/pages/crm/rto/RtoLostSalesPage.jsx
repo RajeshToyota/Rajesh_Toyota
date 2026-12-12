@@ -31,7 +31,7 @@ import {
 // cancelled). Rajesh Toyota's own registrations are never shown. The heavy
 // match runs on the server (migration 20261209000001_rto_lost_sales.sql), one
 // registration year (or month) at a time; the vehicle list is paged on the server.
-// RTO data: the monthly RTO dumps uploaded on Reporting → Lost to Competition.
+// RTO data: the monthly RTO dumps uploaded under Insights → Lost sales → Enquiry match & RTO uploads.
 
 const PAGE_SIZE = 50;
 const EXPORT_BATCH = 1000; // PostgREST max_rows
@@ -521,13 +521,12 @@ export default function RtoLostSalesPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-4">
       <div>
-        <h1 className="text-xl font-semibold text-slate-900">RTO Lost Sales</h1>
-        <p className="mt-1 text-sm text-slate-600">
+        <p className="text-sm text-slate-600">
           Vehicles registered in the selected period by <strong>other dealers or brands</strong> whose owner had reached you
           before buying — a CTDMS enquiry, CRM enquiry, showroom walk-in, test drive, quote, website lead, or a booking
           (live, on hold or cancelled). Touches count from 12 months before the registration up to 7 days after; CTDMS
           enquiries from the uploaded enquiry dump have no date and always count. Your own (Rajesh Toyota) sales are never
-          shown. RTO data comes from the monthly RTO dumps uploaded on Lost to Competition.
+          shown. RTO data comes from the monthly RTO dumps uploaded under Enquiry match &amp; RTO uploads.
         </p>
       </div>
 

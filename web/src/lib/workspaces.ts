@@ -25,7 +25,7 @@ type WorkspaceDef = { id: WorkspaceId; label: string; sections: SectionDef[] };
 const e = (key: string, label: string, path: string): Entry => ({ key, label, path });
 
 // The Reporting "Pipeline" used to be the home page. It now has its own address; "/" is My work.
-export const PIPELINE_PATH = "/pipeline";
+export const PIPELINE_PATH = "/insights/overview";
 const PATH_OVERRIDES: Record<string, string> = { pipeline: PIPELINE_PATH };
 
 const WORKSPACES: WorkspaceDef[] = [
@@ -168,26 +168,16 @@ const WORKSPACES: WorkspaceDef[] = [
     label: "Insights",
     sections: [
       {
-        title: "Sales",
+        title: "Reports",
         entries: [
-          e("pipeline", "Pipeline", PIPELINE_PATH),
-          e("rpt_consultants", "Consultants", "/reports/consultants"),
-          e("rpt_sources", "Sources & Reasons", "/reports/sources"),
-          e("rpt_walkins", "Walk-in Conversion", "/reports/walkins"),
-          e("rpt_followups", "Follow-up Compliance", "/reports/followups"),
-          e("rpt_quotes", "Quote Report", "/reports/quotes"),
-          e("rpt_margin", "Margin Summary", "/reports/margin"),
+          e("pipeline", "Overview", PIPELINE_PATH),
+          e("rpt_consultants", "Sales funnel", "/insights/sales"),
+          e("rpt_rto_lost_sales", "Lost sales", "/insights/lost"),
+          e("rpt_rto_pincode", "Market share", "/insights/market"),
+          e("rpt_stock_ageing", "Operations", "/insights/operations"),
         ],
       },
-      {
-        title: "Lost sales & market",
-        entries: [
-          e("rpt_lost_sales", "Lost to Competition", "/reports/lost-sales"),
-          e("rpt_rto_lost_sales", "RTO Lost Sales", "/reports/rto-lost-sales"),
-          e("rpt_rto_pincode", "RTO Pincode Sales", "/reports/rto-pincode-sales"),
-        ],
-      },
-      { title: "Stock", entries: [e("rpt_stock_ageing", "Stock Ageing", "/reports/stock-ageing")] },
+      { title: "Other reports", entries: [e("rpt_quotes", "Quote Report", "/reports/quotes")] },
     ],
   },
   {

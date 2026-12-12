@@ -143,6 +143,20 @@ export const tabbedScreens: TabbedScreen[] = [
       screen("closed", "Cancelled", "cancelled_customers", lazy(() => import("@/pages/bookings/hold-cancel/Queues").then((m) => ({ default: m.ClosedTab })))),
     ],
   },
+  // Insights (docs/ui-briefs/14): the reports, in one template. A tab opens to anyone with any of its reports.
+  {
+    path: "/insights",
+    module: "pipeline",
+    title: "Insights",
+    note: "How sales, stock and the team are doing, against the period before. Every number is limited to what you may see.",
+    tabs: [
+      screen("overview", "Overview", "pipeline", lazy(() => import("@/pages/insights/Overview"))),
+      { ...screen("sales", "Sales funnel", "rpt_consultants", lazy(() => import("@/pages/insights/Sales"))), modules: ["rpt_consultants", "rpt_sources", "rpt_walkins"] },
+      { ...screen("lost", "Lost sales", "rpt_rto_lost_sales", lazy(() => import("@/pages/insights/Lost"))), modules: ["rpt_rto_lost_sales", "rpt_lost_sales"] },
+      screen("market", "Market share", "rpt_rto_pincode", lazy(() => import("@/pages/crm/rto/RtoPincodeSalesPage"))),
+      { ...screen("operations", "Operations", "rpt_stock_ageing", lazy(() => import("@/pages/insights/Operations"))), modules: ["rpt_stock_ageing", "rpt_followups", "rpt_approvals", "rpt_margin"] },
+    ],
+  },
   // Yard & stock (docs/ui-briefs/13): where every car is, transfers, what to order, and the exceptions.
   {
     path: "/yard",
@@ -191,6 +205,17 @@ export function masterTabFor(slug: string): { href: string; modules: string[] } 
 // Old addresses of screens that are now a tab: they only redirect, so bookmarks and old links work.
 // (Old ?tab= links on a tabbed screen are redirected by the screen itself.)
 export const movedScreens: Record<string, string> = {
+  // Brief 14: the reports are tabs of /insights.
+  "/pipeline": "/insights/overview",
+  "/reports/consultants": "/insights/sales",
+  "/reports/sources": "/insights/sales",
+  "/reports/walkins": "/insights/sales",
+  "/reports/lost-sales": "/insights/lost?view=match",
+  "/reports/rto-lost-sales": "/insights/lost",
+  "/reports/rto-pincode-sales": "/insights/market",
+  "/reports/stock-ageing": "/insights/operations",
+  "/reports/followups": "/insights/operations?view=followups",
+  "/reports/margin": "/insights/operations?view=margin",
   // Brief 13: the yard and stock-planning screens are tabs of /yard.
   "/stock/yard": "/yard/map",
   "/stock/transfers": "/yard/transfers",

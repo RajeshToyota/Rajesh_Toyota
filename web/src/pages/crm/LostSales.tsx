@@ -17,7 +17,7 @@ import {
   type Match,
   type Outcome,
 } from "@/lib/lost-sales";
-import { Card, Chip, EmptyRow, ErrorBox, PageHeader, Stat, Table, Td, fmtDate, fmtDateTime, inputCls, inr } from "@/ui";
+import { Card, Chip, EmptyRow, ErrorBox, Stat, Table, Td, fmtDate, fmtDateTime, inputCls, inr } from "@/ui";
 
 type SavedFile = { id: string; kind: "rto" | "enquiry"; file_name: string; row_count: number; skipped_rows: number; uploaded_at: string; employees: { name: string } | null };
 
@@ -183,10 +183,7 @@ export default function LostSales() {
 
   return (
     <div>
-      <PageHeader
-        title="Lost to Competition"
-        note="Customers who enquired with us and then registered a car bought from another Toyota dealer or another brand, matched on mobile number."
-      />
+      <p className="mb-3 text-sm text-slate-600">Customers who enquired with us and then registered a car bought from another Toyota dealer or another brand, matched on mobile number.</p>
 
       {files !== null && (() => {
         const open = showFiles || files.length === 0;

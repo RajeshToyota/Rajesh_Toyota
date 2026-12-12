@@ -8,7 +8,7 @@ import MultiSelectDropdown from "./MultiSelectDropdown";
 // in each pin code, which dealer sold them, and which models — for the
 // chosen reg year / brand / model / amount band.
 // Ported from Techwheels (src/pages/admin/RtoPincodeSalesPage.jsx). Data: the
-// monthly RTO dumps uploaded on Lost to Competition (cars only); the pin code
+// monthly RTO dumps uploaded under Lost sales → Enquiry match &amp; RTO uploads (cars only); the pin code
 // is read from the owner's address. Server side: migration
 // 20261209000004_rto_pincode_report.sql.
 //
@@ -701,10 +701,9 @@ export default function RtoPincodeSalesPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-4">
       <div>
-        <h1 className="text-xl font-semibold text-slate-900">RTO Pincode Sales</h1>
-        <p className="mt-1 text-sm text-slate-600">
+        <p className="text-sm text-slate-600">
           How many cars were registered in each pin code and district (with area and city), which dealers sold them and which models,
-          from the RTO registration dumps uploaded on Lost to Competition (cars only; the pin code is read from the owner's
+          from the RTO registration dumps uploaded under Lost sales → Enquiry match &amp; RTO uploads (cars only; the pin code is read from the owner's
           address). Pick a registration year and brand, then click a row to see its breakdown.
         </p>
       </div>

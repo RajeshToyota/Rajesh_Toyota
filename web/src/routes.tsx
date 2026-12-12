@@ -44,8 +44,6 @@ export const phaseRoutes: { path: string; module?: string; Component: ComponentT
   { path: "/reports/bookings/:id/insurance-rto", Component: toBooking("car") },
   { path: "/reports/bookings/:id/delivery", Component: toBooking("delivery") },
   { path: "/reports/bookings/:id/hold-cancel", Component: toBooking("delivery") },
-  { path: "/reports/walkins", module: "rpt_walkins", Component: lazy(() => import("@/pages/crm/Reports").then((m) => ({ default: m.WalkinReport }))) },
-  { path: "/reports/followups", module: "rpt_followups", Component: lazy(() => import("@/pages/crm/Reports").then((m) => ({ default: m.FollowupReport }))) },
 
   // Phase 20: targets and incentives
   { path: "/targets", module: "targets", Component: lazy(() => import("@/pages/incentives/Targets")) },
@@ -125,9 +123,6 @@ export const phaseRoutes: { path: string; module?: string; Component: ComponentT
   { path: "/reception/ctdms-queue", module: "reception_ctdms", Component: lazy(() => import("@/pages/crm/CtdmsQueue")) },
 
   // Lost to Competition: RTO registration dump matched to the enquiry dump on mobile number
-  { path: "/reports/lost-sales", module: "rpt_lost_sales", Component: lazy(() => import("@/pages/crm/LostSales")) },
 
   // Techwheels' RTO Lost Sales and RTO Pincode Sales, over the same RTO dumps (pages/crm/rto)
-  { path: "/reports/rto-lost-sales", module: "rpt_rto_lost_sales", Component: lazy(() => import("@/pages/crm/rto/RtoLostSalesPage")) },
-  { path: "/reports/rto-pincode-sales", module: "rpt_rto_pincode", Component: lazy(() => import("@/pages/crm/rto/RtoPincodeSalesPage")) },
 ];

@@ -24,8 +24,6 @@ export type RouteDef = { path: string; module?: string; Component: ComponentType
 const routes: RouteDef[] = [
   // Home: what is waiting on the signed-in person (docs/ui-briefs/01). Open to everyone signed in.
   { path: "/", Component: lazy(() => import("@/pages/home/MyWork")) },
-  // The Pipeline dashboard (module "pipeline", whose menu path "/" the shell points here).
-  { path: "/pipeline", module: "pipeline", Component: ported(() => import("@/pages/staff/page")) },
 
   // Sales
   { path: "/enquiries", module: "enquiries", Component: ported(() => import("@/pages/staff/enquiries/page")) },
@@ -55,12 +53,8 @@ const routes: RouteDef[] = [
   { path: "/hr/:id", module: "hr", Component: ported(() => import("@/pages/staff/hr/[id]/page")) },
 
   // Reporting
-  { path: "/reports/consultants", module: "rpt_consultants", Component: ported(() => import("@/pages/staff/reports/consultants/page"), [reportsLayout]) },
-  { path: "/reports/sources", module: "rpt_sources", Component: ported(() => import("@/pages/staff/reports/sources/page"), [reportsLayout]) },
-  { path: "/reports/stock-ageing", module: "rpt_stock_ageing", Component: ported(() => import("@/pages/staff/reports/stock-ageing/page"), [reportsLayout]) },
   { path: "/reports/quotes", module: "rpt_quotes", Component: ported(() => import("@/pages/staff/reports/quotes/page"), [reportsLayout]) },
   { path: "/reports/approvals", module: "rpt_approvals", Component: ported(() => import("@/pages/staff/reports/approvals/page"), [reportsLayout]) },
-  { path: "/reports/margin", module: "rpt_margin", Component: ported(() => import("@/pages/staff/reports/margin/page"), [reportsLayout]) },
   { path: "/reports/bookings", module: "rpt_bookings", Component: ported(() => import("@/pages/staff/reports/bookings/page"), [reportsLayout]) },
 
   // Masters
@@ -127,7 +121,7 @@ export default function App() {
           {Object.entries(movedScreens).map(([from, to]) => (
             <Route key={from} path={from} element={<MovedScreen to={to} />} />
           ))}
-          <Route path="/reports" element={<Navigate to="/reports/quotes" replace />} />
+          <Route path="/reports" element={<Navigate to="/insights" replace />} />
           <Route path="*" element={<p className="py-10 text-center text-sm text-slate-500">Page not found.</p>} />
         </Route>
       </Routes>
