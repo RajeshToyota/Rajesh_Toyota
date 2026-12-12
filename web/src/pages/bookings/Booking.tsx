@@ -15,7 +15,7 @@ import { DocketDetails } from "./DocketDetails";
 
 const PaymentsTab = lazy(() => import("@/pages/ops/receipts").then((m) => ({ default: m.BookingPayments })));
 const InsuranceRtoTab = ported(() => import("@/pages/staff/reports/bookings/[id]/insurance-rto/page"));
-const DeliveryTab = ported(() => import("@/pages/staff/reports/bookings/[id]/delivery/page"));
+const ReadinessCard = lazy(() => import("@/pages/ops/readiness").then((m) => ({ default: m.ReadinessCard })));
 const HoldCancelTab = ported(() => import("@/pages/staff/reports/bookings/[id]/hold-cancel/page"));
 
 type Page = {
@@ -618,30 +618,11 @@ function CarTab({ d }: { d: Page }) {
 }
 
 function DeliveryPane({ d }: { d: Page }) {
-  const desk = d.steps.filter((s) => ["accessories", "pdi", "slot", "gate_pass", "delivered"].includes(s.step));
   return (
     <div className="space-y-4">
-      <Panel
-        title="Road to delivery"
-        aside={
-          <Link to="/delivery-scheduler" className="text-xs text-sky-700 underline">
-            Delivery scheduler
-          </Link>
-        }
-      >
-        <ul className="divide-y divide-slate-100">
-          {desk.map((s) => (
-            <li key={s.step} className="flex items-center justify-between gap-3 px-4 py-2 text-sm">
-              <span className="font-medium text-slate-900">{s.label}</span>
-              <span className={`text-right ${s.status === "done" ? "text-emerald-700" : s.status === "pending" ? "text-amber-800" : "text-slate-400"}`}>
-                {s.detail}
-                {s.status === "pending" && s.waiting_on ? ` · ${s.waiting_on}` : ""}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </Panel>
-      <DeliveryTab />
+      <Suspense fallback={null}>
+        <ReadinessCard bookingId={d.booking.id} action />
+      </Suspense>
       <HoldCancelTab />
     </div>
   );

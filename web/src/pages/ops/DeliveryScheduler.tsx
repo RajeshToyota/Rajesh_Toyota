@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { DeliveryDayBoard } from "./Flow";
+import DayBoard from "./DayBoard";
 import { Tabs as DTabs } from "@/ui";
 import { useState as useDTabState } from "react";
 import { Link } from "react-router-dom";
@@ -179,8 +179,8 @@ export default function DeliveryScheduler() {
   const [tab, setTab] = useDTabState("day");
   return (
     <div>
-      <DTabs current={tab} onChange={setTab} tabs={[{ id: "day", label: "Day board (bays)" }, { id: "week", label: "Week" }]} />
-      {tab === "day" ? <DeliveryDayBoard /> : <DeliveryWeek />}
+      <DTabs current={tab} onChange={setTab} tabs={[{ id: "day", label: "Day" }, { id: "week", label: "Week" }]} />
+      {tab === "day" ? <DayBoard /> : <DeliveryWeek />}
     </div>
   );
 }

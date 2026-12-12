@@ -133,9 +133,9 @@ const WORKSPACES: WorkspaceDef[] = [
       {
         title: "Handover",
         entries: [
-          e("pdi_board", "PDI Board", "/pdi-board"),
-          e("delivery_scheduler", "Delivery Scheduler", "/delivery-scheduler"),
-          e("gate_pass", "!Gate Pass", "/ops-billing/gate-pass"),
+          e("pdi_board", "!PDI", "/pdi-board"),
+          e("delivery_scheduler", "!Delivery Day", "/delivery-scheduler"),
+          e("gate_pass", "!Gate", "/ops-billing/gate-pass"),
         ],
       },
     ],
@@ -330,6 +330,13 @@ export function buildWorkspaces(opts: { available: boolean; modules: AppModule[]
     const billing = delivery.sections.find((s) => s.title === "Billing");
     if (billing) billing.links.splice(billing.links[0]?.key === "ops_billing" ? 1 : 0, 0, desks);
     else delivery.sections.unshift({ title: "Billing", links: [desks] });
+  }
+  // Brief 10: the RM's / consultant's handovers of the day, for whoever books or delivers cars.
+  if (delivery && ["rpt_bookings", "delivery_scheduler"].some(canView)) {
+    const mine: NavLink = { href: "/handover", label: "My handovers", key: "my-handovers" };
+    const hand = delivery.sections.find((s) => s.title === "Handover");
+    if (hand) hand.links.unshift(mine);
+    else delivery.sections.push({ title: "Handover", links: [mine] });
   }
   // Brief 03: the consultant's day and the Team Leader's board, ahead of the enquiry screens.
   const work = leads.sections.find((s) => s.title === "Work the enquiry");

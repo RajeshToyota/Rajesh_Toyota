@@ -83,11 +83,6 @@ export async function saveRto(fd: FormData) {
   await call("save_rto_registration", { p_booking_id: bookingId, p }, bookingId);
 }
 
-export async function completeDelivery(fd: FormData) {
-  const bookingId = str(fd, "booking_id");
-  await call("complete_delivery", { p_booking_id: bookingId, p_override_reason: str(fd, "override_reason") }, bookingId);
-}
-
 export async function holdBooking(fd: FormData) {
   const bookingId = str(fd, "booking_id");
   await call("hold_booking", { p_booking_id: bookingId, p_reason: str(fd, "reason"), p_expected_resume: str(fd, "expected_resume") }, bookingId);

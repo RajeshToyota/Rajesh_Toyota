@@ -109,6 +109,10 @@ export const phaseRoutes: { path: string; module?: string; Component: ComponentT
   { path: "/finance/emi", module: "finance_emi", Component: lazy(() => import("@/pages/finance/Emi")) },
   { path: "/finance/:id", module: "finance_cases", Component: lazy(() => import("@/pages/finance/Case")) },
 
+  // Brief 10: the handover with the customer (the database checks who may do it) and "My handovers".
+  { path: "/handover", Component: lazy(() => import("@/pages/ops/Handover").then((m) => ({ default: m.MyHandovers }))) },
+  { path: "/handover/:id", Component: lazy(() => import("@/pages/ops/Handover")) },
+
   // Brief 09: one desk page for every billing desk (the tabs show the desks a person has); each
   // address carries its desk's module so the rights check stays per desk.
   { path: "/ops-billing/desk", Component: lazy(() => import("@/pages/ops/Desk").then((m) => ({ default: m.DeskIndex }))) },
