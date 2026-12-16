@@ -184,11 +184,9 @@ function Login({ e, manage }: { e: Emp; manage: boolean }) {
               ? "Closed when they left."
               : e.auth_user_id
                 ? `Signs in as ${e.email ?? "—"}.`
-                : e.login_invited_at
-                  ? `Invite sent ${fmtDate(e.login_invited_at)}; not accepted yet.`
-                  : e.email
-                    ? `No login yet. The invite goes to ${e.email}.`
-                    : "No login yet, and no work email to send it to: add one on Profile."}
+                : e.email
+                  ? `No login yet. It will be ${e.email} with the starting password RM@12345.`
+                  : "No login yet, and no email to sign in with: add one on Profile."}
           </span>
         </div>
         {manage && e.is_active && (
@@ -197,12 +195,12 @@ function Login({ e, manage }: { e: Emp; manage: boolean }) {
               type="button"
               disabled={busy || !e.email}
               onClick={async () => {
-                if (!confirm(`Email a ${e.auth_user_id ? "set-password" : "login"} link to ${e.email}?`)) return;
+                if (!confirm(e.auth_user_id ? `Email a password-reset link to ${e.email}?` : `Create a login for ${e.email} with the starting password RM@12345? No email is sent.`)) return;
                 setBusy(true);
                 setErr(null);
                 try {
                   await sendLoginLink(e.id);
-                  setMsg("Sent. The link opens a page to choose a password.");
+                  setMsg(e.auth_user_id ? "Sent. The link opens a page to choose a new password." : `Login created. They sign in with ${e.email} and RM@12345.`);
                 } catch (x) {
                   setErr(x instanceof Error ? x.message : "Could not send");
                 } finally {
@@ -211,7 +209,7 @@ function Login({ e, manage }: { e: Emp; manage: boolean }) {
               }}
               className="rounded-md bg-slate-900 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-40"
             >
-              {busy ? "Sending…" : e.auth_user_id ? "Send set-password link" : "Send login invite"}
+              {busy ? "Working…" : e.auth_user_id ? "Email password-reset link" : "Create login"}
             </button>
             {msg && <p className="mt-2 text-sm text-emerald-700">{msg}</p>}
             {err && <p className="mt-2 text-sm text-red-600">{err}</p>}

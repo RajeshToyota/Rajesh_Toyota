@@ -2,7 +2,7 @@
 // dashboard's server actions (dashboard/src/app/(app)/hr/actions.ts) when the dashboard became a
 // browser-only Vite app (web/).
 //
-//   { action: "send_link", employee_id, redirect_to }  invite a new login, or send a set-password link
+//   { action: "send_link", employee_id, redirect_to }  create a login (starting password), or email a set-password link
 //   { action: "block_login", employee_id }              block a leaver's login after offboard_employee
 //
 // The caller's own token is checked first with can_manage_hr() (HR, Business Head, Admin), exactly as
@@ -75,11 +75,14 @@ Deno.serve(async (req: Request) => {
   }
 });
 
+// Every new login starts with this password; staff change it from "Forgot password" / set-password.
+const DEFAULT_PASSWORD = "RM@12345";
+
 // deno-lint-ignore no-explicit-any
 type Client = any;
 
-// No login yet: invite by email and link the new user to the employee. Already linked: send a
-// set-password link instead (forgotten password, or the invite expired).
+// No login yet: create it with the starting password (no email) and link it to the employee.
+// Already linked: email a set-password link (the only mail this function sends).
 async function sendLoginLink(caller: Client, admin: Client, employeeId: string, redirectTo: string) {
   const { data: emp, error } = await caller
     .from("employees")
@@ -95,26 +98,27 @@ async function sendLoginLink(caller: Client, admin: Client, employeeId: string, 
     const { error: resetError } = await admin.auth.resetPasswordForEmail(emp.email, { redirectTo });
     if (resetError) throw new Refusal(resetError.message);
   } else {
+    // No email goes out: the login is created confirmed, with the shared starting password. Mail is
+    // only ever sent for a password reset (the branch above).
     let userId: string | null = null;
-    const { data: invited, error: inviteError } = await admin.auth.admin.inviteUserByEmail(emp.email, { redirectTo });
-    if (inviteError) {
-      if (!/already.*registered|already exists/i.test(inviteError.message)) throw new Refusal(inviteError.message);
-      // A login with this email exists but was never linked: link it and send a set-password link.
-      const { data: link, error: linkError } = await admin.auth.admin.generateLink({ type: "recovery", email: emp.email });
+    const { data: created, error: createError } = await admin.auth.admin.createUser({
+      email: emp.email,
+      password: DEFAULT_PASSWORD,
+      email_confirm: true,
+    });
+    if (createError) {
+      if (!/already.*registered|already exists/i.test(createError.message)) throw new Refusal(createError.message);
+      // A login with this email exists but was never linked: link it and give it the starting password.
+      const { data: link, error: linkError } = await admin.auth.admin.generateLink({ type: "magiclink", email: emp.email });
       if (linkError) throw new Refusal(linkError.message);
       userId = link.user.id;
-      const { error: resetError } = await admin.auth.resetPasswordForEmail(emp.email, { redirectTo });
-      if (resetError) throw new Refusal(resetError.message);
+      await assertUnclaimed(admin, userId!, emp.id);
+      const { error: pwError } = await admin.auth.admin.updateUserById(userId, { password: DEFAULT_PASSWORD, email_confirm: true });
+      if (pwError) throw new Refusal(pwError.message);
     } else {
-      userId = invited.user.id;
+      userId = created.user.id;
     }
-    const { data: taken } = await admin
-      .from("employees")
-      .select("name")
-      .eq("auth_user_id", userId)
-      .neq("id", emp.id)
-      .maybeSingle();
-    if (taken) throw new Refusal(`That login already belongs to ${taken.name}`);
+    await assertUnclaimed(admin, userId!, emp.id);
     const { error: updateError } = await admin
       .from("employees")
       .update({ auth_user_id: userId })
@@ -125,4 +129,14 @@ async function sendLoginLink(caller: Client, admin: Client, employeeId: string, 
 
   const { error: markError } = await caller.rpc("mark_login_invited", { p_employee_id: emp.id });
   if (markError) throw new Refusal(markError.message);
+}
+
+async function assertUnclaimed(admin: Client, userId: string, employeeId: string) {
+  const { data: taken } = await admin
+    .from("employees")
+    .select("name")
+    .eq("auth_user_id", userId)
+    .neq("id", employeeId)
+    .maybeSingle();
+  if (taken) throw new Refusal(`That login already belongs to ${taken.name}`);
 }
