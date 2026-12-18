@@ -6,7 +6,7 @@ import { useAuth } from "@/contexts/auth-context";
 import { WizardShell } from "@/components/wizard-shell";
 import { VehicleSelectionStep } from "@/components/vehicle-selection-step";
 import { useVehicleSelection, VEHICLE_STEP_TITLES } from "@/hooks/use-vehicle-selection";
-import { priceQuote } from "@/lib/pricing";
+import { priceQuote, pricingExtrasFor } from "@/lib/pricing";
 import { createScrapCertificate, linkScrapCertificate } from "@/lib/scrap";
 
 // The quote starts at its basic (list) price: company schemes and any dealer discount are added
@@ -56,7 +56,8 @@ export default function NewQuoteScreen() {
     setPricingError(null);
     try {
       // Priced without schemes: the basic price. The database prices the row again on insert.
-      const result = await priceQuote({ ...vs.buildSelections(), selected_scheme_line_item_ids: [] });
+      const selections = vs.buildSelections();
+      const result = await priceQuote({ ...selections, selected_scheme_line_item_ids: [] });
 
       const { data: inserted, error: insertError } = await supabase
         .from("quotes")
@@ -78,6 +79,7 @@ export default function NewQuoteScreen() {
           insurance_addon_ids: vs.insuranceChoice === "rajesh_toyota" ? vs.insuranceAddonIds : [],
           accessory_ids: vs.accessoryIds,
           vas_product_ids: vs.vasProductIds,
+          pricing_extras: pricingExtrasFor(selections),
           priced_snapshot: result,
           total_amount: result.total_amount,
           priced_as_of: result.priced_as_of,

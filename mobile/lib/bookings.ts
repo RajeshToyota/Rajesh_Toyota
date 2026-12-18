@@ -1,5 +1,6 @@
 import { supabase } from "@/lib/supabase";
 import { requestBookingApproval } from "@/lib/approvals";
+import { pricingExtrasFor } from "@/lib/pricing";
 import type { PricingResult, QuoteSelections } from "@/lib/types";
 import type { BookingForm } from "@/hooks/use-booking-form";
 
@@ -48,6 +49,8 @@ export async function confirmBooking(params: {
       accessory_ids: params.selections.accessory_ids ?? [],
       vas_product_ids: params.selections.vas_product_ids ?? [],
       selected_scheme_line_item_ids: params.selections.selected_scheme_line_item_ids ?? [],
+      // A booking from a quote takes the quote's pricing_extras in the database instead.
+      pricing_extras: pricingExtrasFor(params.selections),
       priced_snapshot: params.pricing,
       total_amount: params.pricing.total_amount,
       priced_as_of: params.pricing.priced_as_of,

@@ -40,6 +40,7 @@ export function useVehicleSelection(state: string) {
   const [scrapSource, setScrapSource] = useState<"Self" | "Rajesh Toyota" | null>(null);
   const [scrapAmount, setScrapAmount] = useState("");
   const [scrapCertificateNumber, setScrapCertificateNumber] = useState("");
+  const [trcAmount, setTrcAmount] = useState("");
 
   const [schemeLineItems, setSchemeLineItems] = useState<Row[]>([]);
   const [schemeGroups, setSchemeGroups] = useState<Record<string, string>>({});
@@ -260,6 +261,9 @@ export function useVehicleSelection(state: string) {
   const selectedModelName = models.find((m) => m.id === modelId)?.name ?? "";
   const selectedRtoName = rtoCategories.find((r) => r.id === rtoCategoryId)?.name ?? "";
   const isScrapLinkedRto = selectedRtoName.toLowerCase().includes("scrap");
+  const isTrcRto = selectedRtoName.trim().toUpperCase() === "TRC";
+  const trcAmountValue = Number(trcAmount.replace(/[₹,\s]/g, ""));
+  const trcAmountValid = Number.isFinite(trcAmountValue) && trcAmountValue > 0;
 
   function toggleScheme(id: string) {
     const group = schemeGroups[id];
@@ -284,6 +288,7 @@ export function useVehicleSelection(state: string) {
       interior_color_id: interiorColorId,
       state,
       rto_category_id: rtoCategoryId!,
+      ...(isTrcRto ? { rto_type: "TRC" as const, trc_amount: trcAmountValue } : {}),
       list_type: priceListType,
       insurance_option: usesListInsurance ? insuranceOption : null,
       include_extended_warranty: includeExtendedWarranty,
@@ -307,7 +312,7 @@ export function useVehicleSelection(state: string) {
     2: !!transmissionId,
     3: !!variantId,
     4: !!colorId && (interiors.length === 0 || !!interiorColorId),
-    5: !!rtoCategoryId && (!isScrapLinkedRto || !!scrapSource),
+    5: !!rtoCategoryId && (!isScrapLinkedRto || !!scrapSource) && (!isTrcRto || trcAmountValid),
     6: true,
     7:
       insuranceChoice === "self" ||
@@ -326,6 +331,7 @@ export function useVehicleSelection(state: string) {
     rtoCategories, rtoCategoryId, setRtoCategoryId,
     scrapSource, setScrapSource, scrapAmount, setScrapAmount,
     scrapCertificateNumber, setScrapCertificateNumber,
+    trcAmount, setTrcAmount, isTrcRto,
     schemeLineItems, selectedSchemeIds, toggleScheme,
     hasExchange, setHasExchange,
     insuranceChoice, setInsuranceChoice,

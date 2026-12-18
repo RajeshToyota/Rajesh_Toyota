@@ -85,6 +85,9 @@ export default function ProceedToBookingScreen() {
         interior_color_id: quoteRow.interior_color_id ?? null,
         state: quoteRow.outlets?.state ?? "Rajasthan",
         rto_category_id: quoteRow.rto_category_id,
+        ...(quoteRow.pricing_extras?.rto_type === "TRC"
+          ? { rto_type: "TRC" as const, trc_amount: Number(quoteRow.pricing_extras.trc_amount) || 0 }
+          : {}),
         list_type: quoteRow.price_list_type ?? "private",
         insurance_option: quoteRow.insurance_option ?? null,
         include_extended_warranty: quoteRow.include_extended_warranty ?? false,

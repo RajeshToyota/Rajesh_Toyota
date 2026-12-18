@@ -49,6 +49,9 @@ export interface QuoteSelections {
   interior_color_id?: string | null;
   state: string;
   rto_category_id: string;
+  // TRC registration: the amount is typed in by the consultant and replaces the RTO figure.
+  rto_type?: "TRC";
+  trc_amount?: number;
   list_type?: PriceListType;
   insurance_option?: string | null;
   include_extended_warranty?: boolean;

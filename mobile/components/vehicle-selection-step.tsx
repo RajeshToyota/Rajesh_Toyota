@@ -125,6 +125,20 @@ export function VehicleSelectionStep({ step, vs }: { step: number; vs: VehicleSe
             }}
           />
 
+          {vs.isTrcRto && (
+            <View className="gap-2 rounded-xl border border-slate-200 bg-slate-50 p-4">
+              <Text className="font-medium text-slate-800">TRC amount</Text>
+              <Text className="text-sm text-slate-500">Used on the quote in place of the RTO amount.</Text>
+              <TextInput
+                value={vs.trcAmount}
+                onChangeText={vs.setTrcAmount}
+                keyboardType="numeric"
+                placeholder="Amount in ₹"
+                className="rounded-lg border border-slate-300 bg-white px-4 py-3 text-base"
+              />
+            </View>
+          )}
+
           {vs.isScrapLinkedRto && (
             <View className="gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4">
               <Text className="font-medium text-amber-900">Scrap Certificate</Text>

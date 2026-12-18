@@ -5,6 +5,12 @@ import type { PricingResult, QuoteSelections } from "@/lib/types";
 // always calls the shared price-quote Edge Function, which wraps the same calculate_price
 // Postgres function used at the "Proceed to Booking" re-pricing checkpoint, and strips
 // dealer_margin from the response for roles that shouldn't see it.
+// The part of the selections kept on the quote / booking row in pricing_extras (calculate_price
+// reads it back from there whenever the row is re-priced).
+export function pricingExtrasFor(selections: QuoteSelections): Record<string, unknown> {
+  return selections.rto_type === "TRC" ? { rto_type: "TRC", trc_amount: selections.trc_amount ?? 0 } : {};
+}
+
 export async function priceQuote(selections: QuoteSelections): Promise<PricingResult> {
   const { data, error } = await supabase.functions.invoke<PricingResult>("price-quote", {
     body: { selections },

@@ -29,6 +29,7 @@ const RTO_TYPES = [
   { id: "BH", name: "BH series" },
   { id: "SCRAP", name: "Against scrap" },
   { id: "TRANSFER", name: "Transfer" },
+  { id: "TRC", name: "TRC" },
 ];
 const field = "w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 text-sm";
 const label = "mb-1 block text-xs font-medium text-slate-600";
@@ -108,6 +109,7 @@ export default function QuoteBuilder({ onSaved, enquiryId }: { onSaved: () => vo
     price_list_type: "private",
     rto_category_id: "00000000-0000-0000-000b-000000000001",
     rto_type: "NORMAL",
+    trc_amount: 0,
     insurance: "",
     include_extended_warranty: false,
     quantity: 1,
@@ -206,6 +208,7 @@ export default function QuoteBuilder({ onSaved, enquiryId }: { onSaved: () => vo
     return {
       model_year: f.model_year,
       rto_type: f.rto_type,
+      ...(f.rto_type === "TRC" ? { trc_amount: f.trc_amount } : {}),
       has_exchange: f.exchange_interest,
       has_scrap: scrap,
       ...(providerId ? { insurance_provider_id: providerId } : {}),
@@ -227,7 +230,7 @@ export default function QuoteBuilder({ onSaved, enquiryId }: { onSaved: () => vo
     vas_product_ids: vasIds,
     pricing_extras: extras,
   };
-  const ready = !!(f.variant_id && f.color_id && f.outlet_id && (interiors.length === 0 || interiorId));
+  const ready = !!(f.variant_id && f.color_id && f.outlet_id && (interiors.length === 0 || interiorId) && (f.rto_type !== "TRC" || f.trc_amount > 0));
   const payload = { ...base, selected_scheme_line_item_ids: schemeIds, dealer_discount: f.dealer_discount };
   const price = useQuery(() => (ready ? rpc<Priced>("preview_quote_price", { p: payload }, { refresh: false }) : Promise.resolve(null)), [ready, JSON.stringify(payload)]);
   const schemeAmount = Number(price.data?.scheme_discount_customer_facing ?? 0) + (picked.some((s) => s.is_foc) ? Number(price.data?.foc_amount ?? 0) : 0);
@@ -432,6 +435,12 @@ export default function QuoteBuilder({ onSaved, enquiryId }: { onSaved: () => vo
               <span className={label}>Registration</span>
               <Pills value={f.rto_type} options={RTO_TYPES} onChange={(v) => set({ rto_type: v })} />
             </div>
+            {f.rto_type === "TRC" && (
+              <div>
+                <label className={label}>TRC amount (₹, replaces RTO)</label>
+                <input type="number" min={0} step="1" className={`${field} w-40`} value={f.trc_amount || ""} onChange={(e) => set({ trc_amount: Number(e.target.value) || 0 })} />
+              </div>
+            )}
           </div>
         </Section>
 
