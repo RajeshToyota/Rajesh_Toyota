@@ -17,7 +17,16 @@ export async function priceQuote(selections: QuoteSelections): Promise<PricingRe
   });
 
   if (error) {
-    throw new Error(error.message ?? "Failed to price quote");
+    // A non-2xx reply carries the real reason (e.g. "Enter the TRC amount for this vehicle") in its
+    // body; supabase-js only says "Edge Function returned a non-2xx status code".
+    let message: string | undefined;
+    try {
+      const body = await (error as { context?: Response }).context?.json();
+      message = typeof body?.error === "string" ? body.error : undefined;
+    } catch {
+      // not JSON: fall back to the generic message
+    }
+    throw new Error(message ?? error.message ?? "Failed to price quote");
   }
   if (!data) {
     throw new Error("Empty pricing response");
